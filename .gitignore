@@ -1,0 +1,14 @@
+# Rust
+core/target/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+
+# Dati cartografici: grandi e rigenerabili
+tiles/data/
+tiles/build/
