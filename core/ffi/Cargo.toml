@@ -8,10 +8,14 @@ license.workspace = true
 name = "montagna_ffi"
 crate-type = ["cdylib", "lib"]
 
+[features]
+cli = ["uniffi/cli"]
+
 [[bin]]
 name = "uniffi-bindgen"
 path = "uniffi-bindgen.rs"
+required-features = ["cli"]
 
 [dependencies]
 montagna-geo = { path = "../geo" }
-uniffi = { version = "0.32", features = ["cli"] }
+uniffi = "0.32"
