@@ -9,15 +9,15 @@ import org.maplibre.android.maps.Style
 
 @Composable
 fun MapLibreMap(
-    styleUri: String,
+    style: Style.Builder,
     initialCamera: CameraPosition,
     modifier: Modifier = Modifier,
 ) {
     val mapView = rememberMapViewWithLifecycle()
 
-    LaunchedEffect(mapView, styleUri) {
+    LaunchedEffect(mapView, style) {
         mapView.getMapAsync { map ->
-            map.setStyle(Style.Builder().fromUri(styleUri))
+            map.setStyle(style)
             map.cameraPosition = initialCamera
         }
     }
