@@ -4,4 +4,14 @@ version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 
+[lib]
+name = "montagna_ffi"
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+
 [dependencies]
+montagna-geo = { path = "../geo" }
+uniffi = { version = "0.32", features = ["cli"] }
