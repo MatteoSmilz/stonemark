@@ -12,3 +12,9 @@ android/.idea/
 # Dati cartografici: grandi e rigenerabili
 tiles/data/
 tiles/build/
+
+# Python
+tiles/.venv/
+__pycache__/
+tiles/.pytest_cache
+tiles/.ruff_cache
