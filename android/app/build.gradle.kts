@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val coreDir = rootProject.file("../core")
+val rustJniLibsDir = layout.buildDirectory.dir("rustJniLibs")
+val uniffiBindingsDir = layout.buildDirectory.dir("generated/uniffi")
+
 android {
     namespace = "app.montagna"
     compileSdk {
@@ -34,6 +38,15 @@ android {
     buildFeatures {
         compose = true
     }
+
+    ndkVersion = "30.0.16248370"
+
+    sourceSets {
+        named("main") {
+            kotlin.directories.add(uniffiBindingsDir.get().asFile.absolutePath)
+            jniLibs.directories.add(rustJniLibsDir.get().asFile.absolutePath)
+        }
+    }
 }
 
 dependencies {
@@ -45,6 +58,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.jna) {
+        artifact { type = "aar" }
+    }
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -52,4 +68,45 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+val cargoBuild = tasks.register<Exec>("cargoBuild") {
+    group = "rust"
+    description = "Compila il core Rust per le architetture Android"
+    workingDir(coreDir)
+    environment(
+        "ANDROID_NDK_HOME",
+        androidComponents.sdkComponents.ndkDirectory.get().asFile.absolutePath,
+    )
+    commandLine(
+        "cargo", "ndk",
+        "-t", "arm64-v8a",
+        "-t", "armeabi-v7a",
+        "-t", "x86_64",
+        "-o", rustJniLibsDir.get().asFile.absolutePath,
+        "build", "--release", "-p", "montagna-ffi",
+    )
+}
+
+val cargoBuildHost = tasks.register<Exec>("cargoBuildHost") {
+    group = "rust"
+    description = "Compila il core Rust per il PC, solo per leggerne i metadati UniFFI"
+    workingDir(coreDir)
+    commandLine("cargo", "build", "-p", "montagna-ffi", "--features", "cli")
+}
+
+val generateUniffiBindings = tasks.register<Exec>("generateUniffiBindings") {
+    group = "rust"
+    description = "Genera il codice Kotlin per chiamare il core Rust"
+    dependsOn(cargoBuildHost)
+    workingDir(coreDir)
+    commandLine(
+        "cargo", "run", "-p", "montagna-ffi", "--features", "cli", "--bin", "uniffi-bindgen", "--",
+        "generate", "--language", "kotlin", "--no-format",
+        "--out-dir", uniffiBindingsDir.get().asFile.absolutePath,
+        File(coreDir, "target/debug/libmontagna_ffi.so").absolutePath,
+    )
+}
+
+tasks.named("preBuild") {
+    dependsOn(cargoBuild, generateUniffiBindings)
 }
