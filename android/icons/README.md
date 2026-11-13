@@ -2,6 +2,8 @@
 
 Set: [Lucide](https://lucide.dev), licenza ISC (copia in `app/src/main/assets/licenses/`).
 
+L'icona dell'app e lo script che ne genera il sentiero sono in `app-icon/`.
+
 Per aggiungere un'icona:
 
 1. aggiungi il suo nome Lucide a `icons.txt`;
