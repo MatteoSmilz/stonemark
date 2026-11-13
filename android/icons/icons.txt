@@ -1,0 +1,17 @@
+search
+layers
+locate-fixed
+route
+map
+mountain
+ellipsis
+chevron-left
+share
+pause
+square
+download
+trash
+pencil
+sliders-horizontal
+undo-2
+image
