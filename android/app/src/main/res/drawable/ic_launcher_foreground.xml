@@ -10,8 +10,8 @@
     <group
         android:pivotX="54"
         android:pivotY="59"
-        android:scaleX="1.06"
-        android:scaleY="1.06"
+        android:scaleX="0.92"
+        android:scaleY="0.92"
         android:translateY="-5">
 
         <!-- Sasso in basso -->
