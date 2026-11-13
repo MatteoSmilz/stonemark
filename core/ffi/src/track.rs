@@ -1,5 +1,5 @@
 use crate::types::{TrackPoint, TrackSummary};
-use montagna_geo as geo;
+use stonemark_geo as geo;
 
 #[uniffi::export]
 pub fn summarize_track(points: Vec<TrackPoint>, threshold_m: f64) -> TrackSummary {

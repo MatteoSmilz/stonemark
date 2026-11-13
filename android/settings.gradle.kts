@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "montagna"
+rootProject.name = "Stonemark"
 include(":app")

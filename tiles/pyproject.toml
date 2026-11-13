@@ -1,13 +1,13 @@
 [project]
-name = "montagna-tiles"
+name = "stonemark-tiles"
 version = "0.1.0"
-description = "Pipeline che genera le mappe dell'app Montagna"
+description = "Pipeline che genera le mappe dell'app Stonemark"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = []
 
 [project.scripts]
-montagna-tiles = "montagna_tiles.cli:main"
+stonemark-tiles = "stonemark_tiles.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.9,<0.10"]

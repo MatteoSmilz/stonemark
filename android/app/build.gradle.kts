@@ -8,13 +8,13 @@ val rustJniLibsDir = layout.buildDirectory.dir("rustJniLibs")
 val uniffiBindingsDir = layout.buildDirectory.dir("generated/uniffi")
 
 android {
-    namespace = "app.montagna"
+    namespace = "io.github.matteosmilz.stonemark"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "app.montagna"
+        applicationId = "io.github.matteosmilz.stonemark"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -84,7 +84,7 @@ val cargoBuild = tasks.register<Exec>("cargoBuild") {
         "-t", "armeabi-v7a",
         "-t", "x86_64",
         "-o", rustJniLibsDir.get().asFile.absolutePath,
-        "build", "--release", "-p", "montagna-ffi",
+        "build", "--release", "-p", "stonemark-ffi",
     )
 }
 
@@ -92,7 +92,7 @@ val cargoBuildHost = tasks.register<Exec>("cargoBuildHost") {
     group = "rust"
     description = "Compila il core Rust per il PC, solo per leggerne i metadati UniFFI"
     workingDir(coreDir)
-    commandLine("cargo", "build", "-p", "montagna-ffi", "--features", "cli")
+    commandLine("cargo", "build", "-p", "stonemark-ffi", "--features", "cli")
 }
 
 val generateUniffiBindings = tasks.register<Exec>("generateUniffiBindings") {
@@ -101,10 +101,10 @@ val generateUniffiBindings = tasks.register<Exec>("generateUniffiBindings") {
     dependsOn(cargoBuildHost)
     workingDir(coreDir)
     commandLine(
-        "cargo", "run", "-p", "montagna-ffi", "--features", "cli", "--bin", "uniffi-bindgen", "--",
+        "cargo", "run", "-p", "stonemark-ffi", "--features", "cli", "--bin", "uniffi-bindgen", "--",
         "generate", "--language", "kotlin", "--no-format",
         "--out-dir", uniffiBindingsDir.get().asFile.absolutePath,
-        File(coreDir, "target/debug/libmontagna_ffi.so").absolutePath,
+        File(coreDir, "target/debug/libstonemark_ffi.so").absolutePath,
     )
 }
 

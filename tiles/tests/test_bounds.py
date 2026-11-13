@@ -1,6 +1,6 @@
 import pytest
 
-from montagna_tiles.bounds import Bounds
+from stonemark_tiles.bounds import Bounds
 
 
 def test_parse_valid_bounds():

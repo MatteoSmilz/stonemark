@@ -6,7 +6,7 @@ Requisiti: uv, Java 21.
 
 Generare l'area di test del Gran Paradiso:
 
-    uv run montagna-tiles build-area gran-paradiso 7.10,45.40,7.50,45.65
+    uv run stonemark-tiles build-area gran-paradiso 7.10,45.40,7.50,45.65
 
 Il risultato è in `build/`. I dati scaricati sono in `data/`.
 Nessuna delle due cartelle va committata.

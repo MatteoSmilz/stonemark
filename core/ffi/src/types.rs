@@ -1,4 +1,4 @@
-use montagna_geo as geo;
+use stonemark_geo as geo;
 
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct TrackPoint {

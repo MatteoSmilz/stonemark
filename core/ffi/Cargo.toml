@@ -1,11 +1,11 @@
 [package]
-name = "montagna-ffi"
+name = "stonemark-ffi"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "montagna_ffi"
+name = "stonemark_ffi"
 crate-type = ["cdylib", "lib"]
 
 [features]
@@ -17,5 +17,5 @@ path = "uniffi-bindgen.rs"
 required-features = ["cli"]
 
 [dependencies]
-montagna-geo = { path = "../geo" }
+stonemark-geo = { path = "../geo" }
 uniffi = "0.32"

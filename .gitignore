@@ -18,3 +18,5 @@ tiles/.venv/
 __pycache__/
 tiles/.pytest_cache
 tiles/.ruff_cache
+
+/.idea
