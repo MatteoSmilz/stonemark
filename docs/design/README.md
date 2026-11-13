@@ -4,6 +4,7 @@
 - `structure.md`: le schermate dell'app e come ci si muove tra loro.
 - `research/`: note sulle app esistenti.
 - `mockups/`: prime ipotesi di interfaccia (esportate dalla tela di design).
+- `app-icon/`: proposte, varianti e versione finale dell'icona dell'app.
 
 ## Mockup
 
