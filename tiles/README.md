@@ -12,6 +12,10 @@ Preparare il modello del terreno (servono i riquadri TINITALY in `data/dem/tinit
 
     uv run stonemark-tiles dem gran-paradiso 7.10,45.40,7.50,45.65
 
+Generare l'ombreggiatura:
+
+    uv run stonemark-tiles hillshade gran-paradiso 7.10,45.40,7.50,45.65
+
 Il risultato è in `build/`. I dati scaricati sono in `data/`.
 Nessuna delle due cartelle va committata.
 

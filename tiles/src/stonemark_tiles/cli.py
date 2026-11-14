@@ -1,6 +1,6 @@
 import argparse
 
-from stonemark_tiles import dem, download, planetiler
+from stonemark_tiles import dem, download, hillshade, planetiler
 from stonemark_tiles.bounds import Bounds
 
 
@@ -26,6 +26,12 @@ def add_area_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("bounds", type=Bounds.parse, help="riquadro ovest,sud,est,nord")
 
 
+def run_hillshade(args: argparse.Namespace) -> None:
+    pmtiles_bin = download.fetch_pmtiles()
+    output = hillshade.build(args.name, args.bounds, pmtiles_bin)
+    print(f"Creato {output}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="stonemark-tiles",
@@ -43,6 +49,10 @@ def main() -> None:
     terrain = commands.add_parser("dem", help="prepara il modello del terreno di un riquadro")
     add_area_arguments(terrain)
     terrain.set_defaults(handler=run_dem)
+
+    shade = commands.add_parser("hillshade", help="genera l'ombreggiatura di un riquadro")
+    add_area_arguments(shade)
+    shade.set_defaults(handler=run_hillshade)
 
     args = parser.parse_args()
     args.handler(args)

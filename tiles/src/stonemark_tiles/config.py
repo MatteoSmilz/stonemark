@@ -18,3 +18,11 @@ OSM_FILE = DATA_DIR / f"{Path(OSM_REGION).name}.osm.pbf"
 
 DEM_DIR = DATA_DIR / "dem"
 TINITALY_DIR = DEM_DIR / "tinitaly"
+
+PMTILES_VERSION = "1.31.2"
+PMTILES_URL = (
+    "https://github.com/protomaps/go-pmtiles/releases/download/"
+    f"v{PMTILES_VERSION}/go-pmtiles_{PMTILES_VERSION}_Linux_x86_64.tar.gz"
+)
+PMTILES_ARCHIVE = DATA_DIR / f"go-pmtiles-{PMTILES_VERSION}.tar.gz"
+PMTILES_BIN = DATA_DIR / f"pmtiles-{PMTILES_VERSION}"
