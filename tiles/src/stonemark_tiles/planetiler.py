@@ -17,6 +17,7 @@ def build_area(name: str, bounds: Bounds, jar: Path, osm_file: Path) -> Path:
             f"--osm-path={osm_file}",
             f"--bounds={bounds}",
             "--download",
+            "--transportation-z13-paths=true",
             f"--output={output}",
             "--force",
         ],
