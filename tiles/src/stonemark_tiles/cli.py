@@ -1,6 +1,6 @@
 import argparse
 
-from stonemark_tiles import dem, download, hillshade, planetiler
+from stonemark_tiles import contours, dem, download, hillshade, planetiler
 from stonemark_tiles.bounds import Bounds
 
 
@@ -32,6 +32,11 @@ def run_hillshade(args: argparse.Namespace) -> None:
     print(f"Creato {output}")
 
 
+def run_contours(args: argparse.Namespace) -> None:
+    output = contours.build(args.name, args.bounds)
+    print(f"Creato {output}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="stonemark-tiles",
@@ -53,6 +58,10 @@ def main() -> None:
     shade = commands.add_parser("hillshade", help="genera l'ombreggiatura di un riquadro")
     add_area_arguments(shade)
     shade.set_defaults(handler=run_hillshade)
+
+    lines = commands.add_parser("contours", help="genera le curve di livello di un riquadro")
+    add_area_arguments(lines)
+    lines.set_defaults(handler=run_contours)
 
     args = parser.parse_args()
     args.handler(args)
