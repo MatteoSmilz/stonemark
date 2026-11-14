@@ -1,12 +1,8 @@
-"""Riquadri geografici."""
-
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Bounds:
-    """Riquadro in gradi: longitudini e latitudini minime e massime."""
-
     west: float
     south: float
     east: float
@@ -14,7 +10,6 @@ class Bounds:
 
     @classmethod
     def parse(cls, text: str) -> "Bounds":
-        """Legge un riquadro scritto come 'ovest,sud,est,nord' e ne controlla la validità."""
         parts = text.split(",")
         if len(parts) != 4:
             raise ValueError(f"servono 4 numeri separati da virgole, trovato: {text!r}")
@@ -24,6 +19,14 @@ class Bounds:
         if not -90 <= south < north <= 90:
             raise ValueError("latitudini non valide: serve -90 <= sud < nord <= 90")
         return cls(west, south, east, north)
+
+    def expanded(self, margin: float) -> "Bounds":
+        return Bounds(
+            self.west - margin,
+            self.south - margin,
+            self.east + margin,
+            self.north + margin,
+        )
 
     def __str__(self) -> str:
         return f"{self.west},{self.south},{self.east},{self.north}"

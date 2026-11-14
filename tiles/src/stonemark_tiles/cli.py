@@ -1,9 +1,29 @@
-"""Comandi da terminale della pipeline cartografica."""
-
 import argparse
 
-from stonemark_tiles import download, planetiler
+from stonemark_tiles import dem, download, planetiler
 from stonemark_tiles.bounds import Bounds
+
+
+def run_fetch(args: argparse.Namespace) -> None:
+    download.fetch_planetiler()
+    download.fetch_osm()
+
+
+def run_build_area(args: argparse.Namespace) -> None:
+    jar = download.fetch_planetiler()
+    osm_file = download.fetch_osm()
+    output = planetiler.build_area(args.name, args.bounds, jar, osm_file)
+    print(f"Creato {output}")
+
+
+def run_dem(args: argparse.Namespace) -> None:
+    output = dem.prepare(args.name, args.bounds)
+    print(f"Creato {output}")
+
+
+def add_area_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("name", help="nome dell'area, es. gran-paradiso")
+    parser.add_argument("bounds", type=Bounds.parse, help="riquadro ovest,sud,est,nord")
 
 
 def main() -> None:
@@ -13,17 +33,16 @@ def main() -> None:
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
-    commands.add_parser("fetch", help="scarica Planetiler e l'estratto OSM")
+    fetch = commands.add_parser("fetch", help="scarica Planetiler e l'estratto OSM")
+    fetch.set_defaults(handler=run_fetch)
 
     build = commands.add_parser("build-area", help="genera il PMTiles di un riquadro")
-    build.add_argument("name", help="nome del file da generare, es. gran-paradiso")
-    build.add_argument("bounds", type=Bounds.parse, help="riquadro ovest,sud,est,nord")
+    add_area_arguments(build)
+    build.set_defaults(handler=run_build_area)
+
+    terrain = commands.add_parser("dem", help="prepara il modello del terreno di un riquadro")
+    add_area_arguments(terrain)
+    terrain.set_defaults(handler=run_dem)
 
     args = parser.parse_args()
-
-    jar = download.fetch_planetiler()
-    osm_file = download.fetch_osm()
-
-    if args.command == "build-area":
-        output = planetiler.build_area(args.name, args.bounds, jar, osm_file)
-        print(f"Creato {output}")
+    args.handler(args)

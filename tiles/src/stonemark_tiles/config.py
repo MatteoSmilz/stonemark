@@ -1,5 +1,3 @@
-"""Versioni, indirizzi e percorsi condivisi dalla pipeline cartografica."""
-
 from pathlib import Path
 
 PLANETILER_VERSION = "0.10.2"
@@ -17,3 +15,6 @@ BUILD_DIR = TILES_DIR / "build"
 
 PLANETILER_JAR = DATA_DIR / f"planetiler-{PLANETILER_VERSION}.jar"
 OSM_FILE = DATA_DIR / f"{Path(OSM_REGION).name}.osm.pbf"
+
+DEM_DIR = DATA_DIR / "dem"
+TINITALY_DIR = DEM_DIR / "tinitaly"
