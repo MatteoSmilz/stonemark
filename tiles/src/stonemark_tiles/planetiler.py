@@ -6,7 +6,7 @@ from stonemark_tiles.bounds import Bounds
 
 
 def build_area(name: str, bounds: Bounds, jar: Path, osm_file: Path) -> Path:
-    output = config.BUILD_DIR / f"{name}.pmtiles"
+    output = config.BUILD_DIR / name / "base.pmtiles"
     output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [

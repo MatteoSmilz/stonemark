@@ -37,6 +37,12 @@ def run_contours(args: argparse.Namespace) -> None:
     print(f"Creato {output}")
 
 
+def run_area(args: argparse.Namespace) -> None:
+    run_build_area(args)
+    run_hillshade(args)
+    run_contours(args)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="stonemark-tiles",
@@ -62,6 +68,10 @@ def main() -> None:
     lines = commands.add_parser("contours", help="genera le curve di livello di un riquadro")
     add_area_arguments(lines)
     lines.set_defaults(handler=run_contours)
+
+    area = commands.add_parser("area", help="genera tutti i file di un'area")
+    add_area_arguments(area)
+    area.set_defaults(handler=run_area)
 
     args = parser.parse_args()
     args.handler(args)
