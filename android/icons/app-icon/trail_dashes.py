@@ -35,12 +35,16 @@ def bezier(p0: Point, p1: Point, p2: Point, p3: Point, t: float) -> Point:
 def sample(curves: list[Curve]) -> list[Point]:
     points: list[Point] = []
     for curve in curves:
-        points += [bezier(*curve, i / SAMPLES_PER_CURVE) for i in range(SAMPLES_PER_CURVE)]
+        points += [
+            bezier(*curve, i / SAMPLES_PER_CURVE) for i in range(SAMPLES_PER_CURVE)
+        ]
     points.append(curves[-1][3])
     return points
 
 
-def split_into_dashes(points: list[Point], dash: float, gap: float) -> list[list[Point]]:
+def split_into_dashes(
+    points: list[Point], dash: float, gap: float
+) -> list[list[Point]]:
     """Percorre la linea alternando tratti disegnati (dash) e pause (gap)."""
     dashes: list[list[Point]] = []
     current = [points[0]]

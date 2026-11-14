@@ -11,5 +11,14 @@ object OfflineMaps {
         return File(base, DIRECTORY).apply { mkdirs() }
     }
 
-    fun file(context: Context, name: String): File = File(directory(context), "$name.pmtiles")
+    fun areaDirectory(context: Context, area: String): File = File(directory(context), area)
+
+    fun areaFiles(context: Context, area: String): MapAreaFiles {
+        val dir = areaDirectory(context, area)
+        return MapAreaFiles(
+            base = File(dir, "base.pmtiles"),
+            hillshade = File(dir, "hillshade.pmtiles"),
+            contours = File(dir, "contours.pmtiles"),
+        )
+    }
 }

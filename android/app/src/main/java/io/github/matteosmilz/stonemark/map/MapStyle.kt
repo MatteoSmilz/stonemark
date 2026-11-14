@@ -6,13 +6,16 @@ import org.maplibre.android.maps.Style
 
 object MapStyle {
     private const val BASE_STYLE_ASSET = "styles/base.json"
-    private const val SOURCE_PLACEHOLDER = "{PMTILES_URI}"
 
-    fun base(context: Context, pmtiles: File): Style.Builder {
+    fun base(context: Context, files: MapAreaFiles): Style.Builder {
         val json = context.assets.open(BASE_STYLE_ASSET)
             .bufferedReader()
             .use { it.readText() }
-            .replace(SOURCE_PLACEHOLDER, "pmtiles://file://${pmtiles.absolutePath}")
+            .replace("{BASE_URI}", pmtilesUri(files.base))
+            .replace("{HILLSHADE_URI}", pmtilesUri(files.hillshade))
+            .replace("{CONTOURS_URI}", pmtilesUri(files.contours))
         return Style.Builder().fromJson(json)
     }
+
+    private fun pmtilesUri(file: File): String = "pmtiles://file://${file.absolutePath}"
 }

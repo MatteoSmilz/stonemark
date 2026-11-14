@@ -19,7 +19,7 @@ private val GRAN_PARADISO = CameraPosition.Builder()
 fun MapScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val style = remember {
-        MapStyle.base(context, OfflineMaps.file(context, TEST_AREA))
+        MapStyle.base(context, OfflineMaps.areaFiles(context, TEST_AREA))
     }
     MapLibreMap(
         style = style,
