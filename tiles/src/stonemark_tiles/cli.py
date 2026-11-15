@@ -1,6 +1,6 @@
 import argparse
 
-from stonemark_tiles import contours, dem, download, hillshade, planetiler
+from stonemark_tiles import contours, dem, download, hillshade, planetiler, trails
 from stonemark_tiles.bounds import Bounds
 
 
@@ -37,8 +37,15 @@ def run_contours(args: argparse.Namespace) -> None:
     print(f"Creato {output}")
 
 
+def run_trails(args: argparse.Namespace) -> None:
+    osm_file = download.fetch_osm()
+    output = trails.build(args.name, args.bounds, osm_file)
+    print(f"Creato {output}")
+
+
 def run_area(args: argparse.Namespace) -> None:
     run_build_area(args)
+    run_trails(args)
     run_hillshade(args)
     run_contours(args)
 
@@ -68,6 +75,10 @@ def main() -> None:
     lines = commands.add_parser("contours", help="genera le curve di livello di un riquadro")
     add_area_arguments(lines)
     lines.set_defaults(handler=run_contours)
+
+    paths = commands.add_parser("trails", help="estrae i sentieri di un riquadro")
+    add_area_arguments(paths)
+    paths.set_defaults(handler=run_trails)
 
     area = commands.add_parser("area", help="genera tutti i file di un'area")
     add_area_arguments(area)
