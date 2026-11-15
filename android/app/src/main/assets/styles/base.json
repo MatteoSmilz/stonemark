@@ -7,6 +7,11 @@
             "url": "{BASE_URI}",
             "attribution": "© OpenMapTiles © OpenStreetMap contributors"
         },
+        "trails": {
+            "type": "vector",
+            "url": "{TRAILS_URI}",
+            "attribution": "© OpenStreetMap contributors"
+        },
         "hillshade": {
             "type": "raster",
             "url": "{HILLSHADE_URI}",
@@ -123,26 +128,25 @@
         {
             "id": "paths-casing",
             "type": "line",
-            "source": "openmaptiles",
-            "source-layer": "transportation",
-            "filter": ["==", ["get", "class"], "path"],
+            "source": "trails",
+            "source-layer": "trail",
             "layout": { "line-cap": "round", "line-join": "round" },
             "paint": {
                 "line-color": "#ffffff",
                 "line-opacity": 0.85,
-                "line-width": ["interpolate", ["linear"], ["zoom"], 13, 3.5, 16, 6.5]
+                "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2, 13, 3.5, 16, 6.5]
             }
         },
         {
             "id": "paths",
             "type": "line",
-            "source": "openmaptiles",
-            "source-layer": "transportation",
-            "filter": ["==", ["get", "class"], "path"],
+            "source": "trails",
+            "source-layer": "trail",
+            "layout": { "line-cap": "round", "line-join": "round" },
             "paint": {
                 "line-color": "#c0392b",
-                "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1.8, 16, 3.2],
-                "line-dasharray": [2, 1]
+                "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.9, 13, 1.8, 16, 3.2],
+                "line-dasharray": [4, 2.5]
             }
         },
         {
@@ -150,6 +154,7 @@
             "type": "circle",
             "source": "openmaptiles",
             "source-layer": "mountain_peak",
+            "filter": ["==", ["geometry-type"], "Point"],
             "paint": { "circle-radius": 3, "circle-color": "#5a4632" }
         }
     ]

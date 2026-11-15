@@ -12,6 +12,7 @@ object MapStyle {
             .bufferedReader()
             .use { it.readText() }
             .replace("{BASE_URI}", pmtilesUri(files.base))
+            .replace("{TRAILS_URI}", pmtilesUri(files.trails))
             .replace("{HILLSHADE_URI}", pmtilesUri(files.hillshade))
             .replace("{CONTOURS_URI}", pmtilesUri(files.contours))
         return Style.Builder().fromJson(json)
