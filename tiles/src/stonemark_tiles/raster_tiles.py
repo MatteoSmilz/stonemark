@@ -1,10 +1,11 @@
-import subprocess
 from pathlib import Path
+
+from stonemark_tiles import gdal
 
 
 def with_transparency(source: Path, output: Path) -> Path:
     output.unlink(missing_ok=True)
-    subprocess.run(
+    gdal.run(
         [
             "gdal_translate",
             "-of",
@@ -22,7 +23,6 @@ def with_transparency(source: Path, output: Path) -> Path:
             str(source),
             str(output),
         ],
-        check=True,
     )
     return output
 
@@ -30,7 +30,7 @@ def with_transparency(source: Path, output: Path) -> Path:
 def to_mbtiles(source: Path, output: Path, name: str) -> Path:
     rgba = with_transparency(source, output.with_suffix(".rgba.vrt"))
     output.unlink(missing_ok=True)
-    subprocess.run(
+    gdal.run(
         [
             "gdal_translate",
             "-of",
@@ -46,13 +46,16 @@ def to_mbtiles(source: Path, output: Path, name: str) -> Path:
             str(rgba),
             str(output),
         ],
-        check=True,
     )
-    subprocess.run(["gdaladdo", "-r", "average", str(output)], check=True)
+    gdal.run(
+        ["gdaladdo", "-r", "average", str(output)],
+    )
     return output
 
 
 def to_pmtiles(mbtiles: Path, output: Path, pmtiles_bin: Path) -> Path:
     output.unlink(missing_ok=True)
-    subprocess.run([str(pmtiles_bin), "convert", str(mbtiles), str(output)], check=True)
+    gdal.run(
+        [str(pmtiles_bin), "convert", str(mbtiles), str(output)],
+    )
     return output

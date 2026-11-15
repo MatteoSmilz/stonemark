@@ -1,10 +1,9 @@
 import json
-import subprocess
 from pathlib import Path
 
 import geopandas
 
-from stonemark_tiles import config, dem, smoothing
+from stonemark_tiles import config, dem, gdal, smoothing
 from stonemark_tiles.bounds import Bounds
 
 INTERVAL_M = 20
@@ -22,7 +21,7 @@ LAYER_ZOOMS = {
 def smooth(dem_file: Path, output: Path) -> Path:
     output.unlink(missing_ok=True)
     resolution = str(SMOOTHING_RESOLUTION_M)
-    subprocess.run(
+    gdal.run(
         [
             "gdal_translate",
             "-of",
@@ -35,7 +34,6 @@ def smooth(dem_file: Path, output: Path) -> Path:
             str(dem_file),
             str(output),
         ],
-        check=True,
     )
     return output
 
@@ -54,7 +52,7 @@ def smooth_lines(source: Path, output: Path) -> Path:
 
 def contour_lines(dem_file: Path, output: Path, interval: int, layer: str) -> Path:
     output.unlink(missing_ok=True)
-    subprocess.run(
+    gdal.run(
         [
             "gdal_contour",
             "-f",
@@ -68,7 +66,6 @@ def contour_lines(dem_file: Path, output: Path, interval: int, layer: str) -> Pa
             str(dem_file),
             str(output),
         ],
-        check=True,
     )
     return output
 
@@ -76,9 +73,9 @@ def contour_lines(dem_file: Path, output: Path, interval: int, layer: str) -> Pa
 def merge(sources: list[Path], output: Path) -> Path:
     output.unlink(missing_ok=True)
     first, *rest = sources
-    subprocess.run(["ogr2ogr", "-f", "GPKG", str(output), str(first)], check=True)
+    gdal.run(["ogr2ogr", "-f", "GPKG", str(output), str(first)])
     for source in rest:
-        subprocess.run(["ogr2ogr", "-update", str(output), str(source)], check=True)
+        gdal.run(["ogr2ogr", "-update", str(output), str(source)])
     return output
 
 
@@ -94,7 +91,7 @@ def to_pmtiles(source: Path, output: Path) -> Path:
     output.unlink(missing_ok=True)
     minzoom = min(zooms[0] for zooms in LAYER_ZOOMS.values())
     maxzoom = max(zooms[1] for zooms in LAYER_ZOOMS.values())
-    subprocess.run(
+    gdal.run(
         [
             "ogr2ogr",
             "-f",
@@ -108,7 +105,6 @@ def to_pmtiles(source: Path, output: Path) -> Path:
             str(output),
             str(source),
         ],
-        check=True,
     )
     return output
 

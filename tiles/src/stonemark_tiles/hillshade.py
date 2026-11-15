@@ -1,13 +1,12 @@
-import subprocess
 from pathlib import Path
 
-from stonemark_tiles import config, dem, raster_tiles
+from stonemark_tiles import config, dem, gdal, raster_tiles
 from stonemark_tiles.bounds import Bounds
 
 
 def compute(dem_file: Path, output: Path) -> Path:
     output.unlink(missing_ok=True)
-    subprocess.run(
+    gdal.run(
         [
             "gdaldem",
             "hillshade",
@@ -20,7 +19,6 @@ def compute(dem_file: Path, output: Path) -> Path:
             str(dem_file),
             str(output),
         ],
-        check=True,
     )
     return output
 

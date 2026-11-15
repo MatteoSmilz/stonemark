@@ -1,7 +1,6 @@
-import subprocess
 from pathlib import Path
 
-from stonemark_tiles import config
+from stonemark_tiles import config, gdal
 from stonemark_tiles.bounds import Bounds
 
 NODATA = -9999
@@ -10,7 +9,6 @@ MARGIN_DEGREES = 0.02
 
 
 def find_tiles(directory: Path) -> list[Path]:
-    """I riquadri GeoTIFF presenti in una cartella."""
     tiles = sorted(directory.glob("*.tif"))
     if not tiles:
         raise FileNotFoundError(f"nessun file .tif in {directory}")
@@ -19,7 +17,7 @@ def find_tiles(directory: Path) -> list[Path]:
 
 def build_mosaic(tiles: list[Path], output: Path) -> Path:
     output.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
+    gdal.run(
         [
             "gdalbuildvrt",
             "-overwrite",
@@ -30,7 +28,6 @@ def build_mosaic(tiles: list[Path], output: Path) -> Path:
             str(output),
             *(str(tile) for tile in tiles),
         ],
-        check=True,
     )
     return output
 
@@ -38,7 +35,7 @@ def build_mosaic(tiles: list[Path], output: Path) -> Path:
 def crop(source: Path, bounds: Bounds, output: Path) -> Path:
     area = bounds.expanded(MARGIN_DEGREES)
     output.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
+    gdal.run(
         [
             "gdalwarp",
             "-overwrite",
@@ -58,7 +55,6 @@ def crop(source: Path, bounds: Bounds, output: Path) -> Path:
             str(source),
             str(output),
         ],
-        check=True,
     )
     return output
 
