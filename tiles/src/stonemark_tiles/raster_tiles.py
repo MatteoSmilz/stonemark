@@ -3,32 +3,7 @@ from pathlib import Path
 from stonemark_tiles import gdal
 
 
-def with_transparency(source: Path, output: Path) -> Path:
-    output.unlink(missing_ok=True)
-    gdal.run(
-        [
-            "gdal_translate",
-            "-of",
-            "VRT",
-            "-b",
-            "1",
-            "-b",
-            "1",
-            "-b",
-            "1",
-            "-b",
-            "mask",
-            "-colorinterp",
-            "red,green,blue,alpha",
-            str(source),
-            str(output),
-        ],
-    )
-    return output
-
-
 def to_mbtiles(source: Path, output: Path, name: str) -> Path:
-    rgba = with_transparency(source, output.with_suffix(".rgba.vrt"))
     output.unlink(missing_ok=True)
     gdal.run(
         [
@@ -42,8 +17,10 @@ def to_mbtiles(source: Path, output: Path, name: str) -> Path:
             "-co",
             "RESAMPLING=BILINEAR",
             "-co",
+            "ZOOM_LEVEL_STRATEGY=UPPER",
+            "-co",
             f"NAME={name}",
-            str(rgba),
+            str(source),
             str(output),
         ],
     )
