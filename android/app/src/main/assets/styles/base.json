@@ -67,7 +67,7 @@
             "type": "raster",
             "source": "hillshade",
             "paint": {
-                "raster-opacity": 0.35,
+                "raster-opacity": 0.55,
                 "raster-resampling": "linear"
             }
         },
