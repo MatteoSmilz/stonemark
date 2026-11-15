@@ -20,3 +20,9 @@ tiles/.pytest_cache
 tiles/.ruff_cache
 
 /.idea
+
+# Profilo Planetiler
+tiles/profile/.gradle/
+tiles/profile/build/
+tiles/profile/.idea/
+tiles/profile/.kotlin/

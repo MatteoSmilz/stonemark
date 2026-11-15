@@ -1,0 +1,29 @@
+package io.github.matteosmilz.stonemark.tiles.layers
+
+import com.onthegomap.planetiler.FeatureCollector
+import com.onthegomap.planetiler.reader.SourceFeature
+
+class WaterLayer : Layer {
+
+    override fun process(source: SourceFeature, features: FeatureCollector) {
+        if (!source.canBePolygon() || !isWater(source)) return
+        features.polygon(NAME)
+            .setMinZoom(MIN_ZOOM)
+            .setMinPixelSize(MIN_PIXEL_SIZE)
+            .setAttr("class", waterClass(source))
+    }
+
+    private fun isWater(source: SourceFeature): Boolean =
+        source.hasTag("natural", "water") ||
+            source.hasTag("waterway", "riverbank") ||
+            source.hasTag("landuse", "reservoir")
+
+    private fun waterClass(source: SourceFeature): String =
+        if (source.hasTag("water", "river") || source.hasTag("waterway", "riverbank")) "river" else "lake"
+
+    companion object {
+        const val NAME = "water"
+        const val MIN_ZOOM = 6
+        const val MIN_PIXEL_SIZE = 2.0
+    }
+}
