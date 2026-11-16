@@ -1,4 +1,75 @@
 package io.github.matteosmilz.stonemark.tiles.layers
 
-class PoiLayer {
+import com.onthegomap.planetiler.FeatureCollector
+import com.onthegomap.planetiler.reader.SourceFeature
+
+class PoiLayer : Layer {
+
+    override val name = NAME
+
+    override fun process(source: SourceFeature, features: FeatureCollector) {
+        val poi = classify(source) ?: return
+        val feature = when {
+            source.isPoint -> features.point(NAME)
+            source.canBePolygon() -> features.pointOnSurface(NAME)
+            else -> return
+        }
+        feature
+            .setMinZoom(poi.minZoom)
+            .setSortKey(poi.rank)
+            .setAttr("class", poi.poiClass)
+            .setAttr("name", source.getString("name"))
+            .setAttr("ele", Tags.meters(source.getString("ele")))
+            .setAttr("operator", source.getString("operator"))
+            .setAttr("phone", Tags.firstOf(source, "phone", "contact:phone", "contact:mobile"))
+            .setAttr("website", Tags.firstOf(source, "website", "contact:website", "url"))
+            .setAttr("capacity", Tags.digits(source.getString("capacity")))
+            .setAttr("opening_hours", source.getString("opening_hours"))
+            .setAttr("drinkable", drinkable(source, poi))
+    }
+
+    private fun classify(source: SourceFeature): Poi? = when {
+        source.hasTag("tourism", "alpine_hut") -> ALPINE_HUT
+        source.hasTag("tourism", "wilderness_hut") -> WILDERNESS_HUT
+        source.hasTag("amenity", "shelter") && source.getString("shelter_type") !in NOT_HIKING_SHELTERS -> SHELTER
+        source.hasTag("natural", "spring") -> SPRING
+        source.hasTag("amenity", "drinking_water") -> DRINKING_WATER
+        source.hasTag("tourism", "viewpoint") -> VIEWPOINT
+        source.hasTag("aerialway", "station") -> LIFT_STATION
+        source.hasTag("tourism", "camp_site") -> CAMP_SITE
+        source.hasTag("amenity", "parking") -> PARKING
+        source.hasTag("tourism", "information") && source.hasTag("information", "guidepost") -> GUIDEPOST
+        else -> null
+    }
+
+    private fun drinkable(source: SourceFeature, poi: Poi): Boolean? {
+        val tagged = Tags.yesNo(source.getString("drinking_water"))
+        return tagged ?: if (poi == DRINKING_WATER) true else null
+    }
+
+    private data class Poi(val poiClass: String, val minZoom: Int, val rank: Int)
+
+    companion object {
+        const val NAME = "poi"
+
+        private val ALPINE_HUT = Poi("alpine_hut", 11, 0)
+        private val WILDERNESS_HUT = Poi("wilderness_hut", 12, 1)
+        private val SHELTER = Poi("shelter", 13, 2)
+        private val SPRING = Poi("spring", 13, 3)
+        private val DRINKING_WATER = Poi("drinking_water", 14, 4)
+        private val VIEWPOINT = Poi("viewpoint", 13, 5)
+        private val LIFT_STATION = Poi("lift_station", 13, 6)
+        private val CAMP_SITE = Poi("camp_site", 13, 7)
+        private val PARKING = Poi("parking", 13, 8)
+        private val GUIDEPOST = Poi("guidepost", 14, 9)
+
+        private val NOT_HIKING_SHELTERS = setOf(
+            "public_transport",
+            "picnic_shelter",
+            "field_shelter",
+            "sun_shelter",
+            "gazebo",
+            "changing_rooms",
+        )
+    }
 }
