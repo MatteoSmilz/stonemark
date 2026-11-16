@@ -1,9 +1,10 @@
-package io.github.matteosmilz.stonemark.tiles.layers
+package io.github.matteosmilz.stonemark.tiles.layers.nature
 
 import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.FeatureMerge
 import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
+import io.github.matteosmilz.stonemark.tiles.layers.Layer
 
 class LandcoverLayer : Layer {
 

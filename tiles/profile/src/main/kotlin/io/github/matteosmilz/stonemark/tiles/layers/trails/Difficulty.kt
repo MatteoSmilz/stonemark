@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tiles.layers
+package io.github.matteosmilz.stonemark.tiles.layers.trails
 
 object Difficulty {
 

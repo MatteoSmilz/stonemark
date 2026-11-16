@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tiles.layers
+package io.github.matteosmilz.stonemark.tiles.layers.places
 
 import io.github.matteosmilz.stonemark.tiles.TestFeatures
 import kotlin.test.Test

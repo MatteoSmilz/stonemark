@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tiles.layers
+package io.github.matteosmilz.stonemark.tiles.utils
 
 import com.onthegomap.planetiler.FeatureMerge
 import com.onthegomap.planetiler.VectorTile

@@ -1,8 +1,10 @@
-package io.github.matteosmilz.stonemark.tiles.layers
+package io.github.matteosmilz.stonemark.tiles.layers.transport
 
 import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
+import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.LineMerging
 
 class RoadLayer : Layer {
 

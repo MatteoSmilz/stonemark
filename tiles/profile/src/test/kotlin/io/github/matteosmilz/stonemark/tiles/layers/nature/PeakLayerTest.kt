@@ -1,10 +1,9 @@
-package io.github.matteosmilz.stonemark.tiles.layers
+package io.github.matteosmilz.stonemark.tiles.layers.nature
 
 import com.onthegomap.planetiler.collection.FeatureGroup
 import io.github.matteosmilz.stonemark.tiles.TestFeatures
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PeakLayerTest {

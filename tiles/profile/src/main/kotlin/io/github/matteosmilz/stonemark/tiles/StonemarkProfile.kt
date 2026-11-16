@@ -6,17 +6,17 @@ import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
 import com.onthegomap.planetiler.reader.osm.OsmElement
 import com.onthegomap.planetiler.reader.osm.OsmRelationInfo
-import io.github.matteosmilz.stonemark.tiles.layers.AerialwayLayer
-import io.github.matteosmilz.stonemark.tiles.layers.HikingRoutes
-import io.github.matteosmilz.stonemark.tiles.layers.LandcoverLayer
+import io.github.matteosmilz.stonemark.tiles.layers.transport.AerialwayLayer
+import io.github.matteosmilz.stonemark.tiles.layers.trails.HikingRoutes
+import io.github.matteosmilz.stonemark.tiles.layers.nature.LandcoverLayer
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
-import io.github.matteosmilz.stonemark.tiles.layers.PeakLayer
-import io.github.matteosmilz.stonemark.tiles.layers.PlaceLayer
-import io.github.matteosmilz.stonemark.tiles.layers.PoiLayer
-import io.github.matteosmilz.stonemark.tiles.layers.RoadLayer
-import io.github.matteosmilz.stonemark.tiles.layers.TrailLayer
-import io.github.matteosmilz.stonemark.tiles.layers.WaterLayer
-import io.github.matteosmilz.stonemark.tiles.layers.WaterwayLayer
+import io.github.matteosmilz.stonemark.tiles.layers.nature.PeakLayer
+import io.github.matteosmilz.stonemark.tiles.layers.places.PlaceLayer
+import io.github.matteosmilz.stonemark.tiles.layers.places.PoiLayer
+import io.github.matteosmilz.stonemark.tiles.layers.transport.RoadLayer
+import io.github.matteosmilz.stonemark.tiles.layers.trails.TrailLayer
+import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterLayer
+import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterwayLayer
 
 class StonemarkProfile : Profile {
 
