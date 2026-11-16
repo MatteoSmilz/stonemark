@@ -110,3 +110,20 @@ diventano un punto al loro interno.
 | `class` | vedi sopra | tipo di luogo |
 | `name` | testo | nome, come in OSM; in Valle d'Aosta può essere bilingue |
 | `population` | numero intero, può mancare | abitanti |
+
+## peak
+
+Cime e colli. Solo punti: le cime disegnate in OSM come aree sono escluse.
+
+- Geometria: punto
+- Fino allo zoom 12, in ogni cella di 64 × 64 pixel restano al massimo 2 elementi, i più importanti.
+- Ordine nei tasselli per importanza (i più importanti prima): cime prima dei colli; poi
+  collegamento a Wikipedia/Wikidata; poi prominenza (tag `prominence`), se presente; poi quota.
+
+(tabella delle classi: class, da OSM, zoom minimo)
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | `peak`, `saddle` | cima, oppure colle o passo |
+| `name` | testo, può mancare (solo cime) | nome |
+| `ele` | numero intero, può mancare | quota in metri |

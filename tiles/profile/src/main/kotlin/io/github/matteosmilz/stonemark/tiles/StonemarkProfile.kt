@@ -7,6 +7,7 @@ import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.AerialwayLayer
 import io.github.matteosmilz.stonemark.tiles.layers.LandcoverLayer
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.layers.PeakLayer
 import io.github.matteosmilz.stonemark.tiles.layers.PlaceLayer
 import io.github.matteosmilz.stonemark.tiles.layers.RoadLayer
 import io.github.matteosmilz.stonemark.tiles.layers.WaterLayer
@@ -21,6 +22,7 @@ class StonemarkProfile : Profile {
         RoadLayer(),
         AerialwayLayer(),
         PlaceLayer(),
+        PeakLayer(),
     )
 
     private val layersByName: Map<String, Layer> = layers.associateBy { it.name }
