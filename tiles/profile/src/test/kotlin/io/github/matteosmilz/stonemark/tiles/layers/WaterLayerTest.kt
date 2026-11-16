@@ -7,22 +7,23 @@ import kotlin.test.assertTrue
 
 class WaterLayerTest {
 
+    private fun water(tags: Map<String, Any>) = TestFeatures.area(WaterLayer.NAME, tags)
+
     @Test
     fun `a lake goes into the water layer`() {
-        val features = TestFeatures.area(mapOf("natural" to "water"))
+        val features = water(mapOf("natural" to "water"))
         assertEquals(1, features.size)
-        assertEquals(WaterLayer.NAME, features[0].layer)
         assertEquals("lake", features[0].getAttrsAtZoom(14)["class"])
     }
 
     @Test
     fun `a river area is classified as river`() {
-        val features = TestFeatures.area(mapOf("natural" to "water", "water" to "river"))
+        val features = water(mapOf("natural" to "water", "water" to "river"))
         assertEquals("river", features[0].getAttrsAtZoom(14)["class"])
     }
 
     @Test
     fun `a forest is not water`() {
-        assertTrue(TestFeatures.area(mapOf("natural" to "wood")).isEmpty())
+        assertTrue(water(mapOf("natural" to "wood")).isEmpty())
     }
 }

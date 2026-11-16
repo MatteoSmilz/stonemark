@@ -5,6 +5,8 @@ import com.onthegomap.planetiler.reader.SourceFeature
 
 class WaterLayer : Layer {
 
+    override val name = NAME
+
     override fun process(source: SourceFeature, features: FeatureCollector) {
         if (!source.canBePolygon() || !isWater(source)) return
         features.polygon(NAME)

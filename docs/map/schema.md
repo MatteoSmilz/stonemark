@@ -22,6 +22,7 @@ Aree d'acqua: laghi, bacini, fiumi larghi disegnati come area.
 ## waterway
 
 Corsi d'acqua come linee.
+I tratti contigui con gli stessi attributi sono uniti in un'unica linea.
 
 - Geometria: linea
 - Da OSM: `waterway=river|canal|stream|ditch|drain`
@@ -38,3 +39,26 @@ Corsi d'acqua come linee.
 | `class` | vedi sopra | tipo di corso d'acqua |
 | `name` | testo, può mancare | nome |
 | `intermittent` | `true`, `false` | `true` se `intermittent=yes`: scorre solo in alcuni periodi |
+
+## landcover
+
+Copertura del suolo. Agli zoom inferiori al 14 le aree vicine della stessa classe sono unite.
+
+- Geometria: poligono
+- A ogni zoom solo le aree grandi almeno 2 pixel
+
+| `class` | Da OSM | Zoom minimo |
+|---|---|---|
+| `glacier` | `natural=glacier` | 6 |
+| `wood` | `natural=wood`, `landuse=forest` | 7 |
+| `rock` | `natural=bare_rock` | 8 |
+| `scree` | `natural=scree`, `natural=shingle` | 9 |
+| `scrub` | `natural=scrub` | 9 |
+| `heath` | `natural=heath` | 9 |
+| `grassland` | `natural=grassland`, `landuse=meadow` | 9 |
+| `grassland` | `landuse=grass` | 11 |
+| `wetland` | `natural=wetland` | 10 |
+| `farmland` | `landuse=farmland` | 10 |
+| `farmland` | `landuse=orchard`, `landuse=vineyard` | 11 |
+
+Unico attributo: `class`. Nessun nome, perché le aree con attributi diversi non si possono unire.

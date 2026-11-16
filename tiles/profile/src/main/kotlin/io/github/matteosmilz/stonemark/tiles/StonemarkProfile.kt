@@ -2,7 +2,9 @@ package io.github.matteosmilz.stonemark.tiles
 
 import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.Profile
+import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
+import io.github.matteosmilz.stonemark.tiles.layers.LandcoverLayer
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
 import io.github.matteosmilz.stonemark.tiles.layers.WaterLayer
 import io.github.matteosmilz.stonemark.tiles.layers.WaterwayLayer
@@ -10,13 +12,22 @@ import io.github.matteosmilz.stonemark.tiles.layers.WaterwayLayer
 class StonemarkProfile : Profile {
 
     private val layers: List<Layer> = listOf(
+        LandcoverLayer(),
         WaterLayer(),
         WaterwayLayer(),
     )
 
+    private val layersByName: Map<String, Layer> = layers.associateBy { it.name }
+
     override fun processFeature(source: SourceFeature, features: FeatureCollector) {
         layers.forEach { it.process(source, features) }
     }
+
+    override fun postProcessLayerFeatures(
+        layer: String,
+        zoom: Int,
+        items: List<VectorTile.Feature>,
+    ): List<VectorTile.Feature> = layersByName[layer]?.postProcess(zoom, items) ?: items
 
     override fun name(): String = "Stonemark"
 
