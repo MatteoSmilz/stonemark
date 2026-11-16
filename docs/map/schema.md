@@ -127,3 +127,54 @@ Cime e colli. Solo punti: le cime disegnate in OSM come aree sono escluse.
 | `class` | `peak`, `saddle` | cima, oppure colle o passo |
 | `name` | testo, può mancare (solo cime) | nome |
 | `ele` | numero intero, può mancare | quota in metri |
+
+## poi
+
+Punti di interesse per chi va in montagna. Le aree (es. rifugi disegnati come edifici)
+diventano un punto al loro interno.
+
+- Geometria: punto
+- Ordine nei tasselli: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
+
+(tabella delle classi)
+
+`shelter` esclude `shelter_type=public_transport|picnic_shelter|field_shelter|sun_shelter|gazebo|changing_rooms`.
+
+(tabella degli attributi)
+
+`drinkable`: `true`/`false` se indicato in OSM con `drinking_water=yes/no`;
+`true` per `drinking_water` (fontana) se non indicato; altrimenti assente.
+
+## trail
+
+Sentieri, mulattiere e vie ferrate. I tratti contigui con gli stessi attributi sono uniti.
+
+- Geometria: linea
+- Zoom: dall'11
+
+| `class` | Da OSM |
+|---|---|
+| `path` | `highway=path`, `highway=bridleway`, `highway=footway` (escluso `footway=sidewalk|crossing|access_aisle|traffic_island`) |
+| `via_ferrata` | `highway=via_ferrata` |
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | vedi sopra | tipo di tracciato |
+| `name` | testo, può mancare | nome del tratto |
+| `ref` | testo, può mancare | numero scritto sul singolo tratto |
+| `difficulty` | `T`, `E`, `EE`, `EEA`, può mancare | difficoltà nella scala CAI |
+| `difficulty_source` | `cai`, `sac`, `via_ferrata`, può mancare | `cai`: da `cai_scale`; `sac`: stimata da `sac_scale`; `via_ferrata`: EEA per definizione |
+| `sac_scale` | valori OSM, può mancare | difficoltà SAC originale |
+| `trail_visibility` | valori OSM, può mancare | visibilità del tracciato, da `excellent` a `no` |
+| `via_ferrata_scale` | testo, può mancare | grado della via ferrata, come in OSM |
+
+Stima della difficoltà da `sac_scale`:
+
+| `sac_scale` | SAC | `difficulty` |
+|---|---|---|
+| `hiking` | T1 | `T` |
+| `mountain_hiking` | T2 | `E` |
+| `demanding_mountain_hiking` | T3 | `EE` |
+| `alpine_hiking` | T4 | `EE` |
+| `demanding_alpine_hiking` | T5 | `EEA` |
+| `difficult_alpine_hiking` | T6 | `EEA` |

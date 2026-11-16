@@ -11,6 +11,7 @@ import io.github.matteosmilz.stonemark.tiles.layers.PeakLayer
 import io.github.matteosmilz.stonemark.tiles.layers.PlaceLayer
 import io.github.matteosmilz.stonemark.tiles.layers.PoiLayer
 import io.github.matteosmilz.stonemark.tiles.layers.RoadLayer
+import io.github.matteosmilz.stonemark.tiles.layers.TrailLayer
 import io.github.matteosmilz.stonemark.tiles.layers.WaterLayer
 import io.github.matteosmilz.stonemark.tiles.layers.WaterwayLayer
 
@@ -25,6 +26,7 @@ class StonemarkProfile : Profile {
         PlaceLayer(),
         PeakLayer(),
         PoiLayer(),
+        TrailLayer(),
     )
 
     private val layersByName: Map<String, Layer> = layers.associateBy { it.name }
