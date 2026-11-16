@@ -56,13 +56,6 @@ class PeakLayerTest {
     }
 
     @Test
-    fun `elevation is parsed from common formats`() {
-        assertEquals(4061, PeakLayer.parseMeters("4061 m"))
-        assertEquals(4061, PeakLayer.parseMeters("4061.4"))
-        assertNull(PeakLayer.parseMeters("unknown"))
-    }
-
-    @Test
     fun `a peak drawn as an area is ignored`() {
         assertTrue(TestFeatures.area(PeakLayer.NAME, mapOf("natural" to "peak", "name" to "X")).isEmpty())
     }

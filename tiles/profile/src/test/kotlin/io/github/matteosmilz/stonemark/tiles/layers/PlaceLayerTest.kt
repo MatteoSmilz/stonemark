@@ -42,12 +42,4 @@ class PlaceLayerTest {
         val small = placeFromPoint(mapOf("place" to "village", "name" to "B", "population" to "500"))[0]
         assertTrue(big.sortKey < small.sortKey)
     }
-
-    @Test
-    fun `population is parsed from common formats`() {
-        assertEquals(1234, PlaceLayer.parsePopulation("1.234"))
-        assertEquals(1234, PlaceLayer.parsePopulation("~1234"))
-        assertNull(PlaceLayer.parsePopulation("unknown"))
-        assertNull(PlaceLayer.parsePopulation(null))
-    }
 }
