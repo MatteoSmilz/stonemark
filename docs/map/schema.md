@@ -62,3 +62,34 @@ Copertura del suolo. Agli zoom inferiori al 14 le aree vicine della stessa class
 | `farmland` | `landuse=orchard`, `landuse=vineyard` | 11 |
 
 Unico attributo: `class`. Nessun nome, perché le aree con attributi diversi non si possono unire.
+
+## road
+
+Strade per importanza. I sentieri non sono qui: stanno nel layer `trail`.
+I tratti contigui con gli stessi attributi sono uniti in un'unica linea.
+
+- Geometria: linea
+
+(tabella delle classi delle strade)
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | vedi sopra | importanza della strada |
+| `name` | testo, può mancare | nome |
+| `ref` | testo, può mancare | numero della strada, es. `SS26` |
+| `structure` | `bridge`, `tunnel`, oppure assente | ponte o galleria |
+| `tracktype` | da `grade1` a `grade5`, solo per `track` | percorribilità della sterrata: da fondo compatto a traccia appena visibile |
+
+## aerialway
+
+Impianti a fune per persone. Le teleferiche per merci (`aerialway=goods`) sono escluse.
+I tratti contigui con gli stessi attributi sono uniti.
+
+- Geometria: linea
+
+(tabella delle classi degli impianti)
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | vedi sopra | tipo di impianto |
+| `name` | testo, può mancare | nome |

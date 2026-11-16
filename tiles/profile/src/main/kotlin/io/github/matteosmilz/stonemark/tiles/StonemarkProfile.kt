@@ -4,8 +4,10 @@ import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.Profile
 import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
+import io.github.matteosmilz.stonemark.tiles.layers.AerialwayLayer
 import io.github.matteosmilz.stonemark.tiles.layers.LandcoverLayer
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.layers.RoadLayer
 import io.github.matteosmilz.stonemark.tiles.layers.WaterLayer
 import io.github.matteosmilz.stonemark.tiles.layers.WaterwayLayer
 
@@ -15,6 +17,8 @@ class StonemarkProfile : Profile {
         LandcoverLayer(),
         WaterLayer(),
         WaterwayLayer(),
+        RoadLayer(),
+        AerialwayLayer(),
     )
 
     private val layersByName: Map<String, Layer> = layers.associateBy { it.name }

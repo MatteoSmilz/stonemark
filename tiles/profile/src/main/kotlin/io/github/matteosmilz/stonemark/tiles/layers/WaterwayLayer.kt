@@ -21,14 +21,10 @@ class WaterwayLayer : Layer {
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
-        FeatureMerge.mergeLineStrings(items, MIN_LENGTH, TOLERANCE, BUFFER)
+        LineMerging.merge(items)
 
     companion object {
         const val NAME = "waterway"
-
-        const val MIN_LENGTH = 0.5
-        const val TOLERANCE = 0.1
-        const val BUFFER = 4.0
 
         val MIN_ZOOMS = mapOf(
             "river" to 8,
