@@ -18,3 +18,23 @@ Aree d'acqua: laghi, bacini, fiumi larghi disegnati come area.
 | Attributo | Valori | Significato |
 |---|---|---|
 | `class` | `lake`, `river` | `river` per `water=river` o `waterway=riverbank`, altrimenti `lake` |
+
+## waterway
+
+Corsi d'acqua come linee.
+
+- Geometria: linea
+- Da OSM: `waterway=river|canal|stream|ditch|drain`
+
+| Tipo (`class`) | Zoom minimo |
+|---|---|
+| `river` | 8 |
+| `canal` | 11 |
+| `stream` | 12 |
+| `ditch`, `drain` | 14 |
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | vedi sopra | tipo di corso d'acqua |
+| `name` | testo, può mancare | nome |
+| `intermittent` | `true`, `false` | `true` se `intermittent=yes`: scorre solo in alcuni periodi |

@@ -5,11 +5,13 @@ import com.onthegomap.planetiler.Profile
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
 import io.github.matteosmilz.stonemark.tiles.layers.WaterLayer
+import io.github.matteosmilz.stonemark.tiles.layers.WaterwayLayer
 
 class StonemarkProfile : Profile {
 
     private val layers: List<Layer> = listOf(
         WaterLayer(),
+        WaterwayLayer(),
     )
 
     override fun processFeature(source: SourceFeature, features: FeatureCollector) {
