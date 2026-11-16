@@ -1,0 +1,39 @@
+name: tiles
+
+on:
+    push:
+        branches: [main]
+        paths: ["tiles/**", ".github/workflows/tiles.yml"]
+    pull_request:
+        paths: ["tiles/**", ".github/workflows/tiles.yml"]
+
+jobs:
+    pipeline:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: tiles
+        steps:
+            - uses: actions/checkout@v4
+            - uses: astral-sh/setup-uv@v6
+            - name: Format
+              run: uv run ruff format --check
+            - name: Lint
+              run: uv run ruff check
+            - name: Test
+              run: uv run pytest
+
+    profile:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: tiles/profile
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: 21
+            - uses: gradle/actions/setup-gradle@v4
+            - name: Test
+              run: ./gradlew test
