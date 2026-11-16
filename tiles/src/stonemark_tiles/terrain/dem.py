@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from stonemark_tiles import config, gdal
-from stonemark_tiles.bounds import Bounds
+from stonemark_tiles.common import config, gdal
+from stonemark_tiles.common.bounds import Bounds
 
 NODATA = -9999
 FILL_VALUE = 0

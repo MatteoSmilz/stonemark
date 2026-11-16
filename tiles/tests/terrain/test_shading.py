@@ -1,6 +1,6 @@
 import numpy as np
 
-from stonemark_tiles.shading import ALPHA_LEVELS, FLAT_LEVEL, shadow_alpha, shadow_rgba
+from stonemark_tiles.terrain.shading import ALPHA_LEVELS, FLAT_LEVEL, shadow_alpha, shadow_rgba
 
 
 def alpha_of(value, valid=True):

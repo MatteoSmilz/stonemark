@@ -2,8 +2,8 @@ from dataclasses import astuple
 
 import pytest
 
-from stonemark_tiles.bounds import Bounds
-from stonemark_tiles.dem import find_tiles
+from stonemark_tiles.common.bounds import Bounds
+from stonemark_tiles.terrain.dem import find_tiles
 
 
 def test_find_tiles_sorted(tmp_path):

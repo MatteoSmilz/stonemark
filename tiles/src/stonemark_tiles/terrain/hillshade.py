@@ -3,8 +3,9 @@ from pathlib import Path
 import rasterio
 from rasterio.enums import ColorInterp
 
-from stonemark_tiles import config, dem, gdal, raster_tiles, shading
-from stonemark_tiles.bounds import Bounds
+from stonemark_tiles.common import config, gdal
+from stonemark_tiles.common.bounds import Bounds
+from stonemark_tiles.terrain import dem, raster_tiles, shading
 
 
 def compute(dem_file: Path, output: Path) -> Path:

@@ -2,8 +2,8 @@ import os
 import subprocess
 from pathlib import Path
 
-from stonemark_tiles import config
-from stonemark_tiles.bounds import Bounds
+from stonemark_tiles.common import config
+from stonemark_tiles.common.bounds import Bounds
 
 JAVA_MEMORY = "-Xmx4g"
 

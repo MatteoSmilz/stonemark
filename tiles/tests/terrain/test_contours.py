@@ -1,7 +1,7 @@
 import itertools
 import json
 
-from stonemark_tiles.contours import LAYER_ZOOMS, layer_config
+from stonemark_tiles.terrain.contours import LAYER_ZOOMS, layer_config
 
 
 def test_zoom_ranges_are_contiguous():

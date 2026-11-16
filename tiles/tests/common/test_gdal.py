@@ -1,6 +1,6 @@
 import pytest
 
-from stonemark_tiles.gdal import GdalError, run
+from stonemark_tiles.common.gdal import GdalError, run
 
 
 def test_successful_command():

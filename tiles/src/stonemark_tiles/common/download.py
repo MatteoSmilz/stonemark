@@ -4,7 +4,7 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
-from stonemark_tiles import config
+from stonemark_tiles.common import config
 
 
 def download(url: str, dest: Path) -> None:

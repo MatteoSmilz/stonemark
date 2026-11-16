@@ -1,7 +1,10 @@
 import argparse
 
-from stonemark_tiles import contours, dem, download, hillshade, osm, planetiler, trails
-from stonemark_tiles.bounds import Bounds
+from stonemark_tiles.common import download
+from stonemark_tiles.common.bounds import Bounds
+from stonemark_tiles.legacy import openmaptiles, trails
+from stonemark_tiles.osm import profile
+from stonemark_tiles.terrain import contours, dem, hillshade
 
 
 def run_fetch(args: argparse.Namespace) -> None:
@@ -12,7 +15,7 @@ def run_fetch(args: argparse.Namespace) -> None:
 def run_build_area(args: argparse.Namespace) -> None:
     jar = download.fetch_planetiler()
     osm_file = download.fetch_osm()
-    output = planetiler.build_area(args.name, args.bounds, jar, osm_file)
+    output = openmaptiles.build_area(args.name, args.bounds, jar, osm_file)
     print(f"Creato {output}")
 
 
@@ -45,7 +48,7 @@ def run_trails(args: argparse.Namespace) -> None:
 
 def run_osm(args: argparse.Namespace) -> None:
     osm_file = download.fetch_osm()
-    output = osm.build(args.name, args.bounds, osm_file)
+    output = profile.build(args.name, args.bounds, osm_file)
     print(f"Creato {output}")
 
 

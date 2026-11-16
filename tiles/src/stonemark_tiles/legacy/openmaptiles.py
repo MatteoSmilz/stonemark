@@ -1,8 +1,8 @@
 import subprocess
 from pathlib import Path
 
-from stonemark_tiles import config
-from stonemark_tiles.bounds import Bounds
+from stonemark_tiles.common import config
+from stonemark_tiles.common.bounds import Bounds
 
 
 def build_area(name: str, bounds: Bounds, jar: Path, osm_file: Path) -> Path:

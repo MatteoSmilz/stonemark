@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from stonemark_tiles import gdal
+from stonemark_tiles.common import gdal
 
 
 def to_mbtiles(source: Path, output: Path, name: str) -> Path:

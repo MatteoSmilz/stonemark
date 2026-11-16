@@ -1,6 +1,6 @@
 from shapely.geometry import LineString
 
-from stonemark_tiles.smoothing import chaikin, smooth
+from stonemark_tiles.terrain.smoothing import chaikin, smooth
 
 CORNER = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0)]
 SQUARE = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0), (0.0, 0.0)]

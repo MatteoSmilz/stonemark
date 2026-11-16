@@ -4,7 +4,7 @@ import tarfile
 
 import pytest
 
-from stonemark_tiles.download import extract_executable
+from stonemark_tiles.common.download import extract_executable
 
 
 def make_archive(path, files):

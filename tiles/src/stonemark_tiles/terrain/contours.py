@@ -3,8 +3,9 @@ from pathlib import Path
 
 import geopandas
 
-from stonemark_tiles import config, dem, gdal, smoothing
-from stonemark_tiles.bounds import Bounds
+from stonemark_tiles.common import config, gdal
+from stonemark_tiles.common.bounds import Bounds
+from stonemark_tiles.terrain import dem, smoothing
 
 INTERVAL_M = 20
 INDEX_INTERVAL_M = 100

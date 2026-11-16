@@ -9,7 +9,7 @@ PLANETILER_URL = (
 )
 OSM_URL = f"https://download.geofabrik.de/{OSM_REGION}-latest.osm.pbf"
 
-TILES_DIR = Path(__file__).resolve().parents[2]
+TILES_DIR = Path(__file__).resolve().parents[3]
 DATA_DIR = TILES_DIR / "data"
 BUILD_DIR = TILES_DIR / "build"
 
