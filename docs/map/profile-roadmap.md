@@ -26,8 +26,8 @@ Decisione: `docs/decisions/map-data-schema.md`.
 - [x] 4. `road` e `aerialway`: strade per importanza; funivie, seggiovie, skilift
 - [x] 5. `place`: città, paesi, frazioni, alpeggi, valli, con ordine di importanza
 - [x] 6. `peak`: cime, colli e passi, con nome e quota; da lontano solo le principali
-- [ ] 7. `poi`: rifugi, bivacchi, ricoveri, sorgenti, fontane, parcheggi, punti panoramici, campeggi
-- [ ] 8. `trail`: tutti i sentieri dallo zoom 11, difficoltà, percorsi numerati dalle relazioni, vie ferrate; decisione SAC/CAI
+- [x] 7. `poi`: rifugi, bivacchi, ricoveri, sorgenti, fontane, parcheggi, punti panoramici, campeggi
+- [x] 8. `trail`: tutti i sentieri dallo zoom 11, difficoltà, percorsi numerati dalle relazioni, vie ferrate; decisione SAC/CAI
 - [ ] 9. `route`: percorsi escursionistici interi (per "Esplora"); rinviabile dopo il passo 11
 - [ ] 10. Nuovo stile dell'app sui nuovi layer, con colori della difficoltà e simboli dei rifugi
 - [ ] 11. Cambio: `osm.pmtiles` diventa la base; via OpenMapTiles, `planetiler.jar` e `trails.py`
@@ -41,3 +41,5 @@ Decisione: `docs/decisions/map-data-schema.md`.
 | 4 (road, aerialway) | 3,0 MB |
 | 5 (place) | 3,0 MB |
 | 6 (peak) | 3,1 MB |
+| 7 (poi) | 3,2 MB |
+| 8 (trail) | 4,0 MB |
