@@ -21,7 +21,7 @@ Decisione: `docs/decisions/map-data-schema.md`.
 ## Passi
 - [x] 0. Progetto Gradle in Kotlin, profilo con il layer `water`, test
 - [x] 1. Integrazione: comando `osm` della pipeline, ricette `just`, CI per `tiles/`, primo `schema.md`
-- [ ] 2. `waterway`: fiumi e torrenti, per importanza
+- [x] 2. `waterway`: fiumi e torrenti, per importanza
 - [ ] 3. `landcover`: bosco, arbusti, prati, pascoli, roccia, ghiaioni, ghiacciai, zone umide; aree unite agli zoom bassi
 - [ ] 4. `road` e `aerialway`: strade per importanza; funivie, seggiovie, skilift
 - [ ] 5. `place`: città, paesi, frazioni, alpeggi, valli, con ordine di importanza
@@ -36,3 +36,4 @@ Decisione: `docs/decisions/map-data-schema.md`.
 | Passo | `osm.pmtiles` |
 |---|---|
 | 1 (water) | 125 KB |
+| 2 (waterway) | 645 KB |
