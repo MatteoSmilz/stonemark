@@ -113,6 +113,7 @@ Verifica: qualcuno che non conosce l'app la usa senza chiedere niente.
 - [ ] F-Droid
 - [ ] Google Play (account aperto da un genitore, test chiuso, privacy policy)
 - [ ] Sito
+- [ ] Documentazione in inglese (README, schema dei dati, e valutare design e decisioni)
 - [ ] Licenza definitiva e repository pubblico
 
 Verifica: l'app si installa da uno store.
