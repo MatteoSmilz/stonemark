@@ -148,6 +148,7 @@ diventano un punto al loro interno.
 ## trail
 
 Sentieri, mulattiere e vie ferrate. I tratti contigui con gli stessi attributi sono uniti.
+I percorsi escursionistici sono le relazioni OSM `type=route` con `route=hiking|foot`.
 
 - Geometria: linea
 - Zoom: dall'11
@@ -156,6 +157,7 @@ Sentieri, mulattiere e vie ferrate. I tratti contigui con gli stessi attributi s
 |---|---|
 | `path` | `highway=path`, `highway=bridleway`, `highway=footway` (escluso `footway=sidewalk|crossing|access_aisle|traffic_island`) |
 | `via_ferrata` | `highway=via_ferrata` |
+| `road` | qualsiasi `highway` che fa parte di un percorso escursionistico (es. una sterrata del sentiero 1) |
 
 | Attributo | Valori | Significato |
 |---|---|---|
@@ -167,6 +169,9 @@ Sentieri, mulattiere e vie ferrate. I tratti contigui con gli stessi attributi s
 | `sac_scale` | valori OSM, può mancare | difficoltà SAC originale |
 | `trail_visibility` | valori OSM, può mancare | visibilità del tracciato, da `excellent` a `no` |
 | `via_ferrata_scale` | testo, può mancare | grado della via ferrata, come in OSM |
+| `routes` | testo, può mancare | numeri dei percorsi escursionistici del tratto, ordinati, separati da `;` (es. `1;AV2`) |
+| `network` | `iwn`, `nwn`, `rwn`, `lwn`, può mancare | rete più importante tra quelle dei percorsi |
+| `route_name` | testo, può mancare | nome del percorso, solo se il tratto appartiene a un percorso soltanto |
 
 Stima della difficoltà da `sac_scale`:
 

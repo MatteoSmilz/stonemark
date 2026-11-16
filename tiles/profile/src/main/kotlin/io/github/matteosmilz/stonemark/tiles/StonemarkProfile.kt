@@ -4,7 +4,10 @@ import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.Profile
 import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
+import com.onthegomap.planetiler.reader.osm.OsmElement
+import com.onthegomap.planetiler.reader.osm.OsmRelationInfo
 import io.github.matteosmilz.stonemark.tiles.layers.AerialwayLayer
+import io.github.matteosmilz.stonemark.tiles.layers.HikingRoutes
 import io.github.matteosmilz.stonemark.tiles.layers.LandcoverLayer
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
 import io.github.matteosmilz.stonemark.tiles.layers.PeakLayer
@@ -30,6 +33,9 @@ class StonemarkProfile : Profile {
     )
 
     private val layersByName: Map<String, Layer> = layers.associateBy { it.name }
+
+    override fun preprocessOsmRelation(relation: OsmElement.Relation): List<OsmRelationInfo>? =
+        HikingRoutes.fromRelation(relation)?.let { listOf(it) }
 
     override fun processFeature(source: SourceFeature, features: FeatureCollector) {
         layers.forEach { it.process(source, features) }
