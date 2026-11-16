@@ -6,6 +6,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 app_id := "io.github.matteosmilz.stonemark"
 avd := "Medium_Phone_API_37.0"
 device_maps := "/sdcard/Android/data/" + app_id + "/files/maps"
+test_area := "gran-paradiso"
+test_bounds := "7.10,45.40,7.50,45.65"
 
 # Accende l'emulatore se è spento e aspetta che Android sia pronto
 emu:
@@ -23,14 +25,14 @@ run: emu
     adb shell am force-stop {{app_id}}
     adb shell am start -n {{app_id}}/.MainActivity
 
+# Genera tutti i file di un'area (riquadro: ovest,sud,est,nord)
+area name=test_area bounds=test_bounds:
+    cd tiles && uv run stonemark-tiles area {{name}} {{bounds}}
+
 # Copia sull'emulatore i file .pmtiles di un'area
-push-area area: emu
+push-area area=test_area: emu
     adb shell mkdir -p {{device_maps}}/{{area}}
     cd tiles/build/{{area}} && adb push base.pmtiles trails.pmtiles hillshade.pmtiles contours.pmtiles {{device_maps}}/{{area}}/
-
-# Genera tutti i file di un'area (riquadro: ovest,sud,est,nord)
-area name bounds:
-    cd tiles && uv run stonemark-tiles area {{name}} {{bounds}}
 
 # Formatta il codice di core e tiles
 fmt:
@@ -50,8 +52,16 @@ check-tiles:
     cd tiles && uv run pytest
 
 # Tutti i controlli
-check: check-core check-tiles
+check: check-core check-tiles check-profile
 
 # Messaggi della mappa dall'emulatore, utili quando qualcosa non compare
 logs:
     adb logcat | grep -i maplibre
+
+# Genera osm.pmtiles di un'area con il profilo di Stonemark
+osm name=test_area bounds=test_bounds:
+    cd tiles && uv run stonemark-tiles osm {{name}} {{bounds}}
+
+# Test del profilo Planetiler
+check-profile:
+    cd tiles/profile && ./gradlew test

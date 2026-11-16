@@ -26,3 +26,6 @@ PMTILES_URL = (
 )
 PMTILES_ARCHIVE = DATA_DIR / f"go-pmtiles-{PMTILES_VERSION}.tar.gz"
 PMTILES_BIN = DATA_DIR / f"pmtiles-{PMTILES_VERSION}"
+
+PROFILE_DIR = TILES_DIR / "profile"
+PROFILE_BIN = PROFILE_DIR / "build" / "install" / "stonemark-profile" / "bin" / "stonemark-profile"

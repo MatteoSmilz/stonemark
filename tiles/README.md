@@ -18,6 +18,10 @@ Oppure un file alla volta:
     uv run stonemark-tiles build-area gran-paradiso 7.10,45.40,7.50,45.65   # dati OSM
     uv run stonemark-tiles hillshade gran-paradiso 7.10,45.40,7.50,45.65    # ombreggiatura
     uv run stonemark-tiles contours gran-paradiso 7.10,45.40,7.50,45.65     # curve di livello
+    uv run stonemark-tiles osm gran-paradiso 7.10,45.40,7.50,45.65          # dati OSM (profilo Stonemark)
+
+Durante il passaggio dal vecchio schema al profilo Stonemark, `base.pmtiles` (OpenMapTiles)
+e `osm.pmtiles` (profilo) convivono. Vedi `docs/map/profile-roadmap.md`.
 
 Solo il modello del terreno, ritagliato sull'area (passaggio intermedio, utile per controlli):
 
