@@ -24,8 +24,8 @@ Decisione: `docs/decisions/map-data-schema.md`.
 - [x] 2. `waterway`: fiumi e torrenti, per importanza
 - [x] 3. `landcover`: bosco, arbusti, prati, pascoli, roccia, ghiaioni, ghiacciai, zone umide; aree unite agli zoom bassi
 - [x] 4. `road` e `aerialway`: strade per importanza; funivie, seggiovie, skilift
-- [ ] 5. `place`: città, paesi, frazioni, alpeggi, valli, con ordine di importanza
-- [ ] 6. `peak`: cime, colli e passi, con nome e quota; da lontano solo le principali
+- [x] 5. `place`: città, paesi, frazioni, alpeggi, valli, con ordine di importanza
+- [x] 6. `peak`: cime, colli e passi, con nome e quota; da lontano solo le principali
 - [ ] 7. `poi`: rifugi, bivacchi, ricoveri, sorgenti, fontane, parcheggi, punti panoramici, campeggi
 - [ ] 8. `trail`: tutti i sentieri dallo zoom 11, difficoltà, percorsi numerati dalle relazioni, vie ferrate; decisione SAC/CAI
 - [ ] 9. `route`: percorsi escursionistici interi (per "Esplora"); rinviabile dopo il passo 11
@@ -39,3 +39,5 @@ Decisione: `docs/decisions/map-data-schema.md`.
 | 2 (waterway) | 645 KB |
 | 3 (landcover) | 2,6 MB |
 | 4 (road, aerialway) | 3,0 MB |
+| 5 (place) | 3,0 MB |
+| 6 (peak) | 3,1 MB |
