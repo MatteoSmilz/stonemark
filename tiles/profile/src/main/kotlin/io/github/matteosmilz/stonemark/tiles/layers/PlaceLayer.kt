@@ -1,0 +1,49 @@
+package io.github.matteosmilz.stonemark.tiles.layers
+
+import com.onthegomap.planetiler.FeatureCollector
+import com.onthegomap.planetiler.reader.SourceFeature
+
+class PlaceLayer : Layer {
+
+    override val name = NAME
+
+    override fun process(source: SourceFeature, features: FeatureCollector) {
+        val place = PLACES[source.getString("place") ?: return] ?: return
+        val placeName = source.getString("name") ?: return
+        val feature = when {
+            source.isPoint -> features.point(NAME)
+            source.canBePolygon() -> features.pointOnSurface(NAME)
+            else -> return
+        }
+        val population = parsePopulation(source.getString("population"))
+        feature
+            .setMinZoom(place.minZoom)
+            .setSortKey(sortKey(place, population))
+            .setAttr("class", place.placeClass)
+            .setAttr("name", placeName)
+            .setAttr("population", population)
+    }
+
+    private data class Place(val placeClass: String, val minZoom: Int, val rank: Int)
+
+    companion object {
+        const val NAME = "place"
+
+        private val PLACES = listOf(
+            Place("city", 6, 0),
+            Place("town", 8, 1),
+            Place("village", 10, 2),
+            Place("hamlet", 12, 3),
+            Place("locality", 13, 4),
+            Place("isolated_dwelling", 14, 5),
+        ).associateBy { it.placeClass }
+
+        private fun sortKey(place: Place, population: Int?): Int {
+            val thousands = ((population ?: 0) / 1_000).coerceIn(0, 999)
+            return place.rank * 1_000 - thousands
+        }
+
+        internal fun parsePopulation(value: String?): Int? =
+            value?.filter { it.isDigit() }?.toIntOrNull()
+    }
+}

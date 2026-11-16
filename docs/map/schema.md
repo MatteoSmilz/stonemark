@@ -93,3 +93,20 @@ I tratti contigui con gli stessi attributi sono uniti.
 |---|---|---|
 | `class` | vedi sopra | tipo di impianto |
 | `name` | testo, può mancare | nome |
+
+## place
+
+Nomi dei luoghi. Solo luoghi con un nome. Le località disegnate in OSM come aree
+diventano un punto al loro interno.
+
+- Geometria: punto
+- Ordine nei tasselli: per importanza del tipo, poi per popolazione (i più importanti prima).
+  Nello stile, quando due nomi si sovrappongono, MapLibre mostra il primo.
+
+(tabella delle classi: class, da OSM, zoom minimo; senza la colonna dell'importanza)
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | vedi sopra | tipo di luogo |
+| `name` | testo | nome, come in OSM; in Valle d'Aosta può essere bilingue |
+| `population` | numero intero, può mancare | abitanti |
