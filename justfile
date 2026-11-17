@@ -54,9 +54,17 @@ check-tiles:
 # Tutti i controlli
 check: check-core check-tiles check-profile
 
-# Messaggi della mappa dall'emulatore, utili quando qualcosa non compare
+# Messaggi dell'app sull'emulatore (compresi quelli di MapLibre). L'app deve essere aperta.
 logs:
-    adb logcat | grep -i maplibre
+    #!/usr/bin/env bash
+    set -euo pipefail
+    pid=$(adb shell pidof -s {{app_id}} || true)
+    if [ -z "$pid" ]; then
+        echo "L'app non è in esecuzione: avviala con 'just run'."
+        echo "Se si chiude da sola, guarda gli arresti anomali: adb logcat -b crash -d | tail -40"
+        exit 1
+    fi
+    adb logcat --pid="$pid"
 
 # Genera osm.pmtiles di un'area con il profilo di Stonemark
 osm name=test_area bounds=test_bounds:
