@@ -20,16 +20,13 @@ Oppure da questa cartella: `./gradlew installDebug`.
 
 L'app legge le mappe offline da file PMTiles nella sua cartella privata:
 
-    files/maps/<area>/
-        base.pmtiles        dati della mappa di base
-        trails.pmtiles      sentieri
+        files/maps/<area>/
+        osm.pmtiles         dati OpenStreetMap (profilo Stonemark)
         hillshade.pmtiles   ombreggiatura del rilievo
         contours.pmtiles    curve di livello
 
 I file si generano con la pipeline in `tiles/` e si copiano sull'emulatore
-con `just push-area`. Durante il passaggio al profilo Stonemark,
-`base.pmtiles` e `trails.pmtiles` vengono ancora dallo schema OpenMapTiles
-e dalla pipeline Python (vedi `docs/map/profile-roadmap.md`).
+con `just push-area`.
 
 ## Struttura
 

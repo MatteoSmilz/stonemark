@@ -1,0 +1,54 @@
+[
+    {
+        "id": "road-casing",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "road",
+        "filter": ["!=", ["get", "class"], "track"],
+        "layout": { "line-cap": "round", "line-join": "round" },
+        "paint": {
+            "line-color": "#b9b2a5",
+            "line-width": [
+                "interpolate", ["exponential", 1.5], ["zoom"],
+                8, ["match", ["get", "class"], "motorway", 3, "trunk", 2.6, "primary", 2.2, "secondary", 1.8, 1.4],
+                16, ["match", ["get", "class"], "motorway", 12, "trunk", 11, "primary", 10, "secondary", 9, "tertiary", 8, 5.5]
+            ]
+        }
+    },
+    {
+        "id": "road",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "road",
+        "filter": ["!=", ["get", "class"], "track"],
+        "layout": { "line-cap": "round", "line-join": "round" },
+        "paint": {
+            "line-color": [
+                "match", ["get", "class"],
+                "motorway", "#f0c89a",
+                "trunk", "#f0c89a",
+                "primary", "#f4d9a6",
+                "secondary", "#fbeacb",
+                "tertiary", "#fbeacb",
+                "#ffffff"
+            ],
+            "line-width": [
+                "interpolate", ["exponential", 1.5], ["zoom"],
+                8, ["match", ["get", "class"], "motorway", 1.5, "trunk", 1.2, "primary", 1, "secondary", 0.8, 0.5],
+                16, ["match", ["get", "class"], "motorway", 10, "trunk", 9, "primary", 8, "secondary", 7, "tertiary", 6, 4]
+            ]
+        }
+    },
+    {
+        "id": "track",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "road",
+        "filter": ["==", ["get", "class"], "track"],
+        "paint": {
+            "line-color": "#8c6d46",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.8, 16, 2],
+            "line-dasharray": [3, 1.5]
+        }
+    }
+]

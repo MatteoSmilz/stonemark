@@ -1,0 +1,23 @@
+{
+    "version": 8,
+    "name": "Stonemark",
+    "sources": {
+        "osm": {
+            "type": "vector",
+            "url": "{OSM_URI}",
+            "attribution": "© OpenStreetMap contributors"
+        },
+        "hillshade": {
+            "type": "raster",
+            "url": "{HILLSHADE_URI}",
+            "tileSize": 256,
+            "attribution": "Rilievo: TINITALY/1.1, INGV (CC BY 4.0)"
+        },
+        "contours": {
+            "type": "vector",
+            "url": "{CONTOURS_URI}",
+            "attribution": "Rilievo: TINITALY/1.1, INGV (CC BY 4.0)"
+        }
+    },
+    "layers": []
+}

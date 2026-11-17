@@ -1,0 +1,12 @@
+[
+    {
+        "id": "aerialway",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "aerialway",
+        "paint": {
+            "line-color": "#4a5650",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.8, 16, 1.6]
+        }
+    }
+]

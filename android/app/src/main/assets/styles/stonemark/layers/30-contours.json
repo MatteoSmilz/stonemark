@@ -1,0 +1,34 @@
+[
+    {
+        "id": "contour-index-overview",
+        "type": "line",
+        "source": "contours",
+        "source-layer": "contour_index",
+        "maxzoom": 13,
+        "paint": { "line-color": "#a9825e", "line-opacity": 0.35, "line-width": 0.6 }
+    },
+    {
+        "id": "contour",
+        "type": "line",
+        "source": "contours",
+        "source-layer": "contour",
+        "filter": ["!=", ["%", ["get", "ele"], 100], 0],
+        "paint": {
+            "line-color": "#a9825e",
+            "line-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0.15, 15, 0.35],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.4, 16, 0.8]
+        }
+    },
+    {
+        "id": "contour-index",
+        "type": "line",
+        "source": "contours",
+        "source-layer": "contour",
+        "filter": ["==", ["%", ["get", "ele"], 100], 0],
+        "paint": {
+            "line-color": "#a9825e",
+            "line-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0.35, 15, 0.55],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 16, 1.3]
+        }
+    }
+]

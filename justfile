@@ -32,8 +32,8 @@ area name=test_area bounds=test_bounds:
 # Copia sull'emulatore i file .pmtiles di un'area
 push-area area=test_area: emu
     adb shell mkdir -p {{device_maps}}/{{area}}
-    cd tiles/build/{{area}} && adb push base.pmtiles trails.pmtiles hillshade.pmtiles contours.pmtiles {{device_maps}}/{{area}}/
-
+    cd tiles/build/{{area}} && adb push osm.pmtiles hillshade.pmtiles contours.pmtiles {{device_maps}}/{{area}}/
+    
 # Formatta il codice di core e tiles
 fmt:
     cd core && cargo fmt

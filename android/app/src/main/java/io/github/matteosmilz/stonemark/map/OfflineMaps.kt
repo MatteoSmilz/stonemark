@@ -16,8 +16,7 @@ object OfflineMaps {
     fun areaFiles(context: Context, area: String): MapAreaFiles {
         val dir = areaDirectory(context, area)
         return MapAreaFiles(
-            base = File(dir, "base.pmtiles"),
-            trails = File(dir, "trails.pmtiles"),
+            osm = File(dir, "osm.pmtiles"),
             hillshade = File(dir, "hillshade.pmtiles"),
             contours = File(dir, "contours.pmtiles"),
         )
