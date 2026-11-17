@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simbolo della mappa. Scelte di design in docs/design/map/symbols.md. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <path
+        android:strokeColor="#5A4632"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:pathData="M2,13 L8,3 L14,13 Z" />
+    <path
+        android:strokeColor="#5A4632"
+        android:strokeWidth="1.4"
+        android:pathData="M6,13 V10 H10 V13" />
+</vector>

@@ -22,12 +22,33 @@ object MapImages {
         Triple("ferrata-cross", R.drawable.map_ferrata_cross, TRAIL_NUMBERED),
     )
 
+    private val ICONS = mapOf(
+        "poi-alpine_hut" to R.drawable.map_poi_alpine_hut,
+        "poi-wilderness_hut" to R.drawable.map_poi_wilderness_hut,
+        "poi-restaurant" to R.drawable.map_poi_restaurant,
+        "poi-shelter" to R.drawable.map_poi_shelter,
+        "poi-spring" to R.drawable.map_poi_spring,
+        "poi-drinking_water" to R.drawable.map_poi_drinking_water,
+        "poi-lift_station" to R.drawable.map_poi_lift_station,
+        "poi-camp_site" to R.drawable.map_poi_camp_site,
+        "poi-parking" to R.drawable.map_poi_parking,
+        "peak-peak" to R.drawable.map_peak,
+        "peak-saddle" to R.drawable.map_saddle,
+        "lift-goods" to R.drawable.map_lift_goods,
+        "lift-gondola" to R.drawable.map_lift_gondola,
+        "lift-chair" to R.drawable.map_lift_chair,
+        "lift-drag" to R.drawable.map_lift_drag,
+    )
+
     fun addTo(builder: Style.Builder, context: Context): Style.Builder {
         for ((name, resource) in PATTERNS) {
             builder.withImage(name, load(context, resource).toBitmap())
         }
         for ((name, resource, color) in TINTED_ICONS) {
             builder.withImage(name, load(context, resource, color).toBitmap())
+        }
+        for ((name, resource) in ICONS) {
+            builder.withImage(name, load(context, resource).toBitmap())
         }
         return builder
     }

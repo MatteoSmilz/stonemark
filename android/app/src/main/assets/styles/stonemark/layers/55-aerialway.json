@@ -5,8 +5,76 @@
         "source": "osm",
         "source-layer": "aerialway",
         "paint": {
-            "line-color": "#4a5650",
-            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.8, 16, 1.6]
+            "line-color": "#18231e",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.8, 16, 1.4]
+        }
+    },
+    {
+        "id": "aerialway-goods-marks",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "aerialway",
+        "minzoom": 13,
+        "filter": ["==", ["get", "class"], "goods"],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 8,
+            "icon-image": "lift-goods",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 16, 1],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
+        }
+    },
+    {
+        "id": "aerialway-gondola-marks",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "aerialway",
+        "minzoom": 13,
+        "filter": ["in", ["get", "class"], ["literal", ["cable_car", "gondola"]]],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 30,
+            "icon-image": "lift-gondola",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 16, 1.1],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
+        }
+    },
+    {
+        "id": "aerialway-chair-marks",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "aerialway",
+        "minzoom": 13,
+        "filter": ["==", ["get", "class"], "chair_lift"],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 20,
+            "icon-image": "lift-chair",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 16, 1.1],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
+        }
+    },
+    {
+        "id": "aerialway-drag-marks",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "aerialway",
+        "minzoom": 13,
+        "filter": ["==", ["get", "class"], "drag_lift"],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 16,
+            "icon-image": "lift-drag",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 16, 1.1],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
         }
     }
 ]

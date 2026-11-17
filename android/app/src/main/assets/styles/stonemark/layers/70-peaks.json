@@ -1,0 +1,13 @@
+[
+    {
+        "id": "peak",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "peak",
+        "layout": {
+            "icon-image": ["concat", "peak-", ["get", "class"]],
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 13, 0.85, 16, 1.1],
+            "icon-padding": 1
+        }
+    }
+]

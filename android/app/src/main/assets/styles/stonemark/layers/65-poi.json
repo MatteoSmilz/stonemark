@@ -1,0 +1,17 @@
+[
+    {
+        "id": "poi",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "poi",
+        "filter": ["in", ["get", "class"], ["literal", [
+            "alpine_hut", "wilderness_hut", "restaurant", "shelter", "spring",
+            "drinking_water", "lift_station", "camp_site", "parking"
+        ]]],
+        "layout": {
+            "icon-image": ["concat", "poi-", ["get", "class"]],
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.75, 14, 1, 16, 1.25],
+            "icon-padding": 1
+        }
+    }
+]
