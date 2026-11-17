@@ -5,7 +5,7 @@ import geopandas
 
 from stonemark_tiles.common import config, gdal
 from stonemark_tiles.common.bounds import Bounds
-from stonemark_tiles.terrain import dem, smoothing
+from stonemark_tiles.terrain import dem, glaciers, smoothing
 
 INTERVAL_M = 20
 INDEX_INTERVAL_M = 100
@@ -40,7 +40,6 @@ def smooth(dem_file: Path, output: Path) -> Path:
 
 
 def smooth_lines(source: Path, output: Path) -> Path:
-    """Arrotonda gli angoli delle curve di un GeoPackage (un layer)."""
     output.unlink(missing_ok=True)
     layer = geopandas.list_layers(source)["name"][0]
     lines = geopandas.read_file(source, layer=layer)
@@ -48,6 +47,15 @@ def smooth_lines(source: Path, output: Path) -> Path:
         smoothing.smooth, iterations=SMOOTHING_ITERATIONS, tolerance=SIMPLIFY_M
     )
     lines.to_file(output, layer=layer, driver="GPKG")
+    return output
+
+
+def mark_glaciers(source: Path, output: Path, glaciers_file: Path) -> Path:
+    output.unlink(missing_ok=True)
+    layer = geopandas.list_layers(source)["name"][0]
+    lines = geopandas.read_file(source, layer=layer)
+    marked = glaciers.split(lines, glaciers.union(glaciers_file, lines.crs))
+    marked.to_file(output, layer=layer, driver="GPKG")
     return output
 
 
@@ -110,9 +118,10 @@ def to_pmtiles(source: Path, output: Path) -> Path:
     return output
 
 
-def build(name: str, bounds: Bounds) -> Path:
+def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
     work_dir = config.BUILD_DIR / name
     dem_file = dem.prepare(name, bounds)
+    glaciers_file = glaciers.extract(osm_file, bounds, work_dir / "glaciers.gpkg")
     smoothed_dem = smooth(dem_file, work_dir / "dem-smoothed.vrt")
     index = contour_lines(
         smoothed_dem, work_dir / "contours-index.gpkg", INDEX_INTERVAL_M, "contour_index"
@@ -122,5 +131,9 @@ def build(name: str, bounds: Bounds) -> Path:
         smooth_lines(index, work_dir / "contours-index-smooth.gpkg"),
         smooth_lines(every, work_dir / "contours-all-smooth.gpkg"),
     ]
-    merged = merge(rounded, work_dir / "contours.gpkg")
+    marked = [
+        mark_glaciers(path, work_dir / f"{path.stem}-glacier.gpkg", glaciers_file)
+        for path in rounded
+    ]
+    merged = merge(marked, work_dir / "contours.gpkg")
     return to_pmtiles(merged, work_dir / "contours.pmtiles")

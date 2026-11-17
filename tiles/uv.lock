@@ -478,6 +478,7 @@ source = { editable = "." }
 dependencies = [
     { name = "geopandas" },
     { name = "numpy" },
+    { name = "pandas" },
     { name = "rasterio" },
     { name = "shapely" },
 ]
@@ -492,6 +493,7 @@ dev = [
 requires-dist = [
     { name = "geopandas", specifier = ">=1.2.0" },
     { name = "numpy", specifier = ">=2.5.4" },
+    { name = "pandas", specifier = ">=3.1.1" },
     { name = "rasterio", specifier = ">=1.5.2" },
     { name = "shapely", specifier = ">=2.2.0" },
 ]

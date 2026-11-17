@@ -183,3 +183,17 @@ Stima della difficoltà da `sac_scale`:
 | `alpine_hiking` | T4 | `EE` |
 | `demanding_alpine_hiking` | T5 | `EEA` |
 | `difficult_alpine_hiking` | T6 | `EEA` |
+
+## contours.pmtiles
+
+Curve di livello dal modello del terreno TINITALY, prodotte dalla pipeline Python.
+
+| Layer | Zoom | Contenuto |
+|---|---|---|
+| `contour_index` | 11–12 | solo le direttrici (ogni 100 m) |
+| `contour` | dal 13 | tutte le curve (ogni 20 m) |
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `ele` | numero | quota in metri |
+| `glacier` | `true`, `false` | `true` per i tratti su un ghiacciaio OSM (`natural=glacier`) |

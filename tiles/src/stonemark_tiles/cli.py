@@ -36,7 +36,8 @@ def run_hillshade(args: argparse.Namespace) -> None:
 
 
 def run_contours(args: argparse.Namespace) -> None:
-    output = contours.build(args.name, args.bounds)
+    osm_file = download.fetch_osm()
+    output = contours.build(args.name, args.bounds, osm_file)
     print(f"Creato {output}")
 
 
