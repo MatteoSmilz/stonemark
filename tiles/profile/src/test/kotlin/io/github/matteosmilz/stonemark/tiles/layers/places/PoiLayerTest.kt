@@ -48,6 +48,18 @@ class PoiLayerTest {
     }
 
     @Test
+    fun `restaurants and chalets share one class`() {
+        assertEquals("restaurant", poi(mapOf("amenity" to "restaurant"))[0].getAttrsAtZoom(14)["class"])
+        assertEquals("restaurant", poi(mapOf("tourism" to "chalet"))[0].getAttrsAtZoom(14)["class"])
+    }
+
+    @Test
+    fun `a hut with a restaurant stays a hut`() {
+        val features = poi(mapOf("tourism" to "alpine_hut", "amenity" to "restaurant"))
+        assertEquals("alpine_hut", features[0].getAttrsAtZoom(14)["class"])
+    }
+
+    @Test
     fun `a drinking fountain is drinkable unless stated otherwise`() {
         assertEquals(true, poi(mapOf("amenity" to "drinking_water"))[0].getAttrsAtZoom(14)["drinkable"])
         val notDrinkable = poi(mapOf("amenity" to "drinking_water", "drinking_water" to "no"))
@@ -61,7 +73,8 @@ class PoiLayerTest {
 
     @Test
     fun `a guidepost needs both tags`() {
-        assertEquals("guidepost", poi(mapOf("tourism" to "information", "information" to "guidepost"))[0].getAttrsAtZoom(14)["class"])
+        val guidepost = poi(mapOf("tourism" to "information", "information" to "guidepost"))
+        assertEquals("guidepost", guidepost[0].getAttrsAtZoom(14)["class"])
         assertTrue(poi(mapOf("tourism" to "information", "information" to "board")).isEmpty())
     }
 

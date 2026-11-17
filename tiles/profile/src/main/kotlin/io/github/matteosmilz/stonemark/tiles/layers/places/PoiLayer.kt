@@ -34,6 +34,7 @@ class PoiLayer : Layer {
         source.hasTag("tourism", "alpine_hut") -> ALPINE_HUT
         source.hasTag("tourism", "wilderness_hut") -> WILDERNESS_HUT
         source.hasTag("amenity", "shelter") && source.getString("shelter_type") !in NOT_HIKING_SHELTERS -> SHELTER
+        source.hasTag("amenity", "restaurant") || source.hasTag("tourism", "chalet") -> RESTAURANT
         source.hasTag("natural", "spring") -> SPRING
         source.hasTag("amenity", "drinking_water") -> DRINKING_WATER
         source.hasTag("tourism", "viewpoint") -> VIEWPOINT
@@ -57,13 +58,14 @@ class PoiLayer : Layer {
         private val ALPINE_HUT = Poi("alpine_hut", 11, 0)
         private val WILDERNESS_HUT = Poi("wilderness_hut", 12, 1)
         private val SHELTER = Poi("shelter", 13, 2)
-        private val SPRING = Poi("spring", 13, 3)
-        private val DRINKING_WATER = Poi("drinking_water", 14, 4)
-        private val VIEWPOINT = Poi("viewpoint", 13, 5)
-        private val LIFT_STATION = Poi("lift_station", 13, 6)
-        private val CAMP_SITE = Poi("camp_site", 13, 7)
-        private val PARKING = Poi("parking", 13, 8)
-        private val GUIDEPOST = Poi("guidepost", 14, 9)
+        private val RESTAURANT = Poi("restaurant", 14, 3)
+        private val SPRING = Poi("spring", 13, 4)
+        private val DRINKING_WATER = Poi("drinking_water", 14, 5)
+        private val VIEWPOINT = Poi("viewpoint", 13, 6)
+        private val LIFT_STATION = Poi("lift_station", 13, 7)
+        private val CAMP_SITE = Poi("camp_site", 13, 8)
+        private val PARKING = Poi("parking", 13, 9)
+        private val GUIDEPOST = Poi("guidepost", 14, 10)
 
         private val NOT_HIKING_SHELTERS = setOf(
             "public_transport",

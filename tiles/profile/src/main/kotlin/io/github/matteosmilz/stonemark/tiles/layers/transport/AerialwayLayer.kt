@@ -36,6 +36,7 @@ class AerialwayLayer : Layer {
             "mixed_lift" to Lift("gondola", 11),
             "chair_lift" to Lift("chair_lift", 12),
             "drag_lift" to DRAG_LIFT,
+            "goods" to Lift("goods", 13),
             "t-bar" to DRAG_LIFT,
             "j-bar" to DRAG_LIFT,
             "platter" to DRAG_LIFT,

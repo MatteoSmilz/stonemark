@@ -3,7 +3,6 @@ package io.github.matteosmilz.stonemark.tiles.layers.transport
 import io.github.matteosmilz.stonemark.tiles.TestFeatures
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class AerialwayLayerTest {
 
@@ -25,7 +24,9 @@ class AerialwayLayerTest {
     }
 
     @Test
-    fun `goods ropeways are not included`() {
-        assertTrue(aerialway(mapOf("aerialway" to "goods")).isEmpty())
+    fun `goods ropeways have their own class`() {
+        val features = aerialway(mapOf("aerialway" to "goods"))
+        assertEquals("goods", features[0].getAttrsAtZoom(14)["class"])
+        assertEquals(13, features[0].minZoom)
     }
 }
