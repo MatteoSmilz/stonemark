@@ -5,6 +5,7 @@
 - `research/`: note sulle app esistenti.
 - `mockups/`: prime ipotesi di interfaccia (esportate dalla tela di design).
 - `app-icon/`: proposte, varianti e versione finale dell'icona dell'app.
+- `map/`: decisioni visive sulla mappa (colori, motivi), con le tavole di confronto.
 
 ## Mockup
 
