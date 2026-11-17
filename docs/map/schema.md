@@ -164,6 +164,7 @@ I percorsi escursionistici sono le relazioni OSM `type=route` con `route=hiking|
 | `class` | vedi sopra | tipo di tracciato |
 | `name` | testo, può mancare | nome del tratto |
 | `ref` | testo, può mancare | numero scritto sul singolo tratto |
+| `route_ref` | testo, può mancare | numero da mostrare sulla mappa: il primo dei percorsi in ordine naturale (numeri prima, in ordine numerico; poi sigle) |
 | `difficulty` | `T`, `E`, `EE`, `EEA`, può mancare | difficoltà nella scala CAI |
 | `difficulty_source` | `cai`, `sac`, `via_ferrata`, può mancare | `cai`: da `cai_scale`; `sac`: stimata da `sac_scale`; `via_ferrata`: EEA per definizione |
 | `sac_scale` | valori OSM, può mancare | difficoltà SAC originale |

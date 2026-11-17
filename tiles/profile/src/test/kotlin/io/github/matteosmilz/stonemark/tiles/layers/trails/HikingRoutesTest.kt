@@ -44,4 +44,16 @@ class HikingRoutesTest {
         val relation = OsmElement.Relation(43, mapOf("type" to "route", "route" to "bus"), mutableListOf())
         assertNull(HikingRoutes.fromRelation(relation))
     }
+
+    @Test
+    fun `numbers are sorted naturally before letters`() {
+        val routes = listOf(route("10"), route("AV2"), route("2"), route("10A"))
+        assertEquals("2;10;10A;AV2", HikingRoutes.refs(routes))
+    }
+
+    @Test
+    fun `the first ref is the local trail number`() {
+        val routes = listOf(route("GTA"), route("543"), route("SI"), route("VA-D28"))
+        assertEquals("543", HikingRoutes.firstRef(routes))
+    }
 }

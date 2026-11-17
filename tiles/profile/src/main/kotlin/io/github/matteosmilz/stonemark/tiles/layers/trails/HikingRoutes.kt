@@ -16,12 +16,21 @@ object HikingRoutes {
         )
     }
 
-    fun refs(routes: List<RouteInfo>): String? =
+    private val NATURAL_ORDER = compareBy<String>(
+        { it.takeWhile(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE },
+        { it },
+    )
+
+    private fun sortedRefs(routes: List<RouteInfo>): List<String> =
         routes.mapNotNull { it.ref()?.trim()?.takeIf { ref -> ref.isNotEmpty() } }
             .distinct()
-            .sorted()
-            .joinToString(";")
-            .ifEmpty { null }
+            .sortedWith(NATURAL_ORDER)
+
+    fun refs(routes: List<RouteInfo>): String? =
+        sortedRefs(routes).joinToString(";").ifEmpty { null }
+
+    fun firstRef(routes: List<RouteInfo>): String? =
+        sortedRefs(routes).firstOrNull()
 
     fun network(routes: List<RouteInfo>): String? =
         routes.mapNotNull { it.network() }.minByOrNull { NETWORK_RANK[it] ?: Int.MAX_VALUE }

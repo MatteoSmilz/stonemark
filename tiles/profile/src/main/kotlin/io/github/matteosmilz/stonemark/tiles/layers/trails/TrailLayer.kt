@@ -24,6 +24,7 @@ class TrailLayer : Layer {
             .setAttr("class", trailClass)
             .setAttr("name", source.getString("name"))
             .setAttr("ref", source.getString("ref"))
+            .setAttr("route_ref", HikingRoutes.firstRef(routes))
             .setAttr("difficulty", difficulty?.value)
             .setAttr("difficulty_source", difficulty?.source)
             .setAttr("sac_scale", source.getString("sac_scale"))
