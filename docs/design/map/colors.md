@@ -26,6 +26,11 @@ Motivi:
 I valori usati davvero sono in `android/app/src/main/assets/styles/stonemark/layers/`:
 questa tabella va aggiornata se cambiano.
 
+## Curve di livello
+
+Colore `#9a6f45`. Curve normali più leggere, direttrici (ogni 100 m) più marcate;
+opacità e spessore crescono con lo zoom. Valori in `layers/30-contours.json`.
+
 ## Da fare
 - Curve di livello azzurre sui ghiacciai (provate nella tavolozza, da fare nella pipeline).
 - Motivi per roccia e ghiaione.
