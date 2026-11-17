@@ -1,0 +1,25 @@
+[
+    {
+        "id": "waterway-label",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "waterway",
+        "minzoom": 12,
+        "filter": ["has", "name"],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 300,
+            "text-field": ["get", "name"],
+            "text-font": ["literal", ["barlow-condensed-medium-italic"]],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 12, 11, 16, 14],
+            "text-max-angle": 30,
+            "text-keep-upright": true
+        },
+        "paint": {
+            "text-color": "#3d7fb8",
+            "text-halo-color": "#f6f2e8",
+            "text-halo-width": 1.4,
+            "text-halo-blur": 0.4
+        }
+    }
+]

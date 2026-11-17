@@ -11,7 +11,29 @@
         "layout": {
             "icon-image": ["concat", "poi-", ["get", "class"]],
             "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.75, 14, 1, 16, 1.25],
-            "icon-padding": 1
+            "icon-padding": 1,
+            "text-field": [
+                "step", ["zoom"],
+                "",
+                11, ["case", ["==", ["get", "class"], "alpine_hut"], ["coalesce", ["get", "name"], ""], ""],
+                12, [
+                    "case",
+                    ["in", ["get", "class"], ["literal", ["alpine_hut", "wilderness_hut"]]], ["coalesce", ["get", "name"], ""],
+                    ""
+                ]
+            ],
+            "text-font": ["literal", ["barlow-condensed-medium"]],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 13, 11, 16, 14],
+            "text-anchor": "top",
+            "text-offset": [0, 0.8],
+            "text-max-width": 8,
+            "text-optional": true
+        },
+        "paint": {
+            "text-color": "#8b3a1c",
+            "text-halo-color": "#f6f2e8",
+            "text-halo-width": 1.5,
+            "text-halo-blur": 0.4
         }
     }
 ]
