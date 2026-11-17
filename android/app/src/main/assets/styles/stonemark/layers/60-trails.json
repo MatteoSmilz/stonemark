@@ -1,0 +1,71 @@
+[
+    {
+        "id": "trail-solid",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "trail",
+        "filter": ["all", ["==", ["get", "class"], "path"], ["==", ["get", "difficulty"], "T"]],
+        "layout": { "line-cap": "round", "line-join": "round" },
+        "paint": {
+            "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.9, 16, 2.6]
+        }
+    },
+    {
+        "id": "trail-dashed",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "trail",
+        "filter": ["all", ["==", ["get", "class"], "path"], ["==", ["get", "difficulty"], "E"]],
+        "layout": { "line-join": "round" },
+        "paint": {
+            "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.9, 16, 2.6],
+            "line-dasharray": [4, 2.5]
+        }
+    },
+    {
+        "id": "trail-dotted",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "trail",
+        "filter": ["all",
+            ["==", ["get", "class"], "path"],
+            ["in", ["get", "difficulty"], ["literal", ["EE", "EEA"]]]
+        ],
+        "layout": { "line-cap": "round", "line-join": "round" },
+        "paint": {
+            "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.1, 16, 3],
+            "line-dasharray": [0.1, 2]
+        }
+    },
+    {
+        "id": "trail-unknown",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "trail",
+        "filter": ["all", ["==", ["get", "class"], "path"], ["!", ["has", "difficulty"]]],
+        "paint": {
+            "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.7, 16, 1.8],
+            "line-dasharray": [1.5, 2]
+        }
+    },
+    {
+        "id": "via-ferrata",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "trail",
+        "filter": ["==", ["get", "class"], "via_ferrata"],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 10,
+            "icon-image": ["case", ["any", ["has", "routes"], ["has", "ref"]], "ferrata-cross-numbered", "ferrata-cross"],
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.7, 16, 1.2],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
+        }
+    }
+]

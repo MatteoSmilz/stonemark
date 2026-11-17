@@ -13,7 +13,7 @@ object MapStyle {
     fun base(context: Context, files: MapAreaFiles): Style.Builder {
         val style = JSONObject(withSources(readAsset(context, "$STYLE_DIR/style.json"), files))
         style.put("layers", collectLayers(context))
-        return MapPatterns.addTo(Style.Builder().fromJson(style.toString()), context)
+        return MapImages.addTo(Style.Builder().fromJson(style.toString()), context)
     }
 
     private fun withSources(json: String, files: MapAreaFiles): String = json
