@@ -19,11 +19,6 @@ def download(url: str, dest: Path) -> None:
     partial.rename(dest)
 
 
-def fetch_osm() -> Path:
-    download(config.OSM_URL, config.OSM_FILE)
-    return config.OSM_FILE
-
-
 def extract_executable(archive: Path, member: str, dest: Path) -> None:
     partial = dest.with_suffix(dest.suffix + ".part")
     with tarfile.open(archive) as tar:
@@ -41,3 +36,9 @@ def fetch_pmtiles() -> Path:
         download(config.PMTILES_URL, config.PMTILES_ARCHIVE)
         extract_executable(config.PMTILES_ARCHIVE, "pmtiles", config.PMTILES_BIN)
     return config.PMTILES_BIN
+
+
+def fetch_osm(region: str) -> Path:
+    path = config.osm_file(region)
+    download(config.osm_url(region), path)
+    return path

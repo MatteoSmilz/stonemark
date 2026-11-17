@@ -1,14 +1,19 @@
 from pathlib import Path
 
-OSM_REGION = "europe/italy/nord-ovest"
-
-OSM_URL = f"https://download.geofabrik.de/{OSM_REGION}-latest.osm.pbf"
-
 TILES_DIR = Path(__file__).resolve().parents[3]
 DATA_DIR = TILES_DIR / "data"
 BUILD_DIR = TILES_DIR / "build"
 
-OSM_FILE = DATA_DIR / f"{Path(OSM_REGION).name}.osm.pbf"
+OSM_BASE_URL = "https://download.geofabrik.de/europe/italy"
+
+
+def osm_url(region: str) -> str:
+    return f"{OSM_BASE_URL}/{region}-latest.osm.pbf"
+
+
+def osm_file(region: str) -> Path:
+    return DATA_DIR / f"{region}.osm.pbf"
+
 
 DEM_DIR = DATA_DIR / "dem"
 TINITALY_DIR = DEM_DIR / "tinitaly"

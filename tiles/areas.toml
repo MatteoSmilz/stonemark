@@ -1,0 +1,24 @@
+[gran-paradiso]
+bounds = [7.10, 45.40, 7.50, 45.65]
+osm = "nord-ovest"
+description = "Alta montagna e ghiacciai"
+
+[dolomiti-sesto]
+bounds = [12.18, 46.55, 12.48, 46.72]
+osm = "nord-est"
+description = "Pareti, ghiaioni, vie ferrate, nomi bilingui"
+
+[grigne]
+bounds = [9.30, 45.86, 9.52, 46.00]
+osm = "nord-ovest"
+description = "Prealpi: lago, paesi, sentieri fitti"
+
+[apuane]
+bounds = [10.10, 43.97, 10.42, 44.20]
+osm = "centro"
+description = "Marmo, cave, mare vicino"
+
+[gran-sasso]
+bounds = [13.40, 42.38, 13.75, 42.55]
+osm = "sud"
+description = "Appennino, altopiani, faggete"

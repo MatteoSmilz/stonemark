@@ -1,40 +1,40 @@
 import argparse
 
-from stonemark_tiles.common import download
-from stonemark_tiles.common.bounds import Bounds
+from stonemark_tiles.common import areas, download
 from stonemark_tiles.osm import profile
 from stonemark_tiles.terrain import contours, dem, hillshade
 
 
-def run_fetch() -> None:
-    download.fetch_osm()
+def run_areas(args: argparse.Namespace) -> None:
+    for area in areas.load().values():
+        print(f"{area.name:16} {area.osm:11} {area.description}")
+
+
+def run_fetch(args: argparse.Namespace) -> None:
+    download.fetch_pmtiles()
+    download.fetch_osm(args.area.osm)
 
 
 def run_dem(args: argparse.Namespace) -> None:
-    output = dem.prepare(args.name, args.bounds)
+    output = dem.prepare(args.area.name, args.area.bounds)
     print(f"Creato {output}")
-
-
-def add_area_arguments(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("name", help="nome dell'area, es. gran-paradiso")
-    parser.add_argument("bounds", type=Bounds.parse, help="riquadro ovest,sud,est,nord")
 
 
 def run_hillshade(args: argparse.Namespace) -> None:
     pmtiles_bin = download.fetch_pmtiles()
-    output = hillshade.build(args.name, args.bounds, pmtiles_bin)
+    output = hillshade.build(args.area.name, args.area.bounds, pmtiles_bin)
     print(f"Creato {output}")
 
 
 def run_contours(args: argparse.Namespace) -> None:
-    osm_file = download.fetch_osm()
-    output = contours.build(args.name, args.bounds, osm_file)
+    osm_file = download.fetch_osm(args.area.osm)
+    output = contours.build(args.area.name, args.area.bounds, osm_file)
     print(f"Creato {output}")
 
 
 def run_osm(args: argparse.Namespace) -> None:
-    osm_file = download.fetch_osm()
-    output = profile.build(args.name, args.bounds, osm_file)
+    osm_file = download.fetch_osm(args.area.osm)
+    output = profile.build(args.area.name, args.area.bounds, osm_file)
     print(f"Creato {output}")
 
 
@@ -44,6 +44,10 @@ def run_area(args: argparse.Namespace) -> None:
     run_contours(args)
 
 
+def add_area_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("area", type=areas.get, help="nome dell'area in areas.toml")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="stonemark-tiles",
@@ -51,28 +55,21 @@ def main() -> None:
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
-    fetch = commands.add_parser("fetch", help="scarica l'estratto OSM")
-    fetch.set_defaults(handler=run_fetch)
+    listing = commands.add_parser("areas", help="elenca le aree di test")
+    listing.set_defaults(handler=run_areas)
 
-    terrain = commands.add_parser("dem", help="prepara il modello del terreno di un riquadro")
-    add_area_arguments(terrain)
-    terrain.set_defaults(handler=run_dem)
-
-    shade = commands.add_parser("hillshade", help="genera l'ombreggiatura di un riquadro")
-    add_area_arguments(shade)
-    shade.set_defaults(handler=run_hillshade)
-
-    lines = commands.add_parser("contours", help="genera le curve di livello di un riquadro")
-    add_area_arguments(lines)
-    lines.set_defaults(handler=run_contours)
-
-    profile = commands.add_parser("osm", help="genera i dati OSM con il profilo di Stonemark")
-    add_area_arguments(profile)
-    profile.set_defaults(handler=run_osm)
-
-    area = commands.add_parser("area", help="genera tutti i file di un'area")
-    add_area_arguments(area)
-    area.set_defaults(handler=run_area)
+    area_commands = [
+        ("fetch", "scarica i dati e gli strumenti di un'area", run_fetch),
+        ("dem", "prepara il modello del terreno di un'area", run_dem),
+        ("hillshade", "genera l'ombreggiatura di un'area", run_hillshade),
+        ("contours", "genera le curve di livello di un'area", run_contours),
+        ("osm", "genera i dati OSM di un'area con il profilo Stonemark", run_osm),
+        ("area", "genera tutti i file di un'area", run_area),
+    ]
+    for name, help_text, handler in area_commands:
+        command = commands.add_parser(name, help=help_text)
+        add_area_arguments(command)
+        command.set_defaults(handler=handler)
 
     args = parser.parse_args()
     args.handler(args)

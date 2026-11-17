@@ -1,0 +1,15 @@
+package io.github.matteosmilz.stonemark.map
+
+import org.maplibre.android.geometry.LatLng
+
+object TestAreas {
+    data class Area(val name: String, val center: LatLng, val zoom: Double)
+
+    val GRAN_PARADISO = Area("gran-paradiso", LatLng(45.52, 7.27), 11.0)
+    val DOLOMITI_SESTO = Area("dolomiti-sesto", LatLng(46.62, 12.32), 12.0)
+    val GRIGNE = Area("grigne", LatLng(45.93, 9.40), 12.0)
+    val APUANE = Area("apuane", LatLng(44.07, 10.27), 11.5)
+    val GRAN_SASSO = Area("gran-sasso", LatLng(42.47, 13.57), 11.5)
+
+    val CURRENT = DOLOMITI_SESTO
+}

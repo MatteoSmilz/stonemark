@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import itertools
 import math
 
 Point = tuple[float, float]
@@ -38,7 +39,7 @@ def split_into_dashes(
     current = [points[0]]
     drawing = True
     remaining = dash
-    for a, b in zip(points, points[1:]):
+    for a, b in itertools.pairwise(points):
         segment = math.dist(a, b)
         while segment >= remaining:
             t = remaining / segment
