@@ -48,7 +48,7 @@ Dati OpenStreetMap:
 Aspetto:
 - [x] Font per le etichette e simboli della mappa
 - [x] Stile: copertura del suolo, rilievo, sentieri per difficoltà, simboli (`docs/design/map/`)
-- [ ] Etichette: nomi di luoghi, cime, rifugi e numeri dei sentieri, con alone
+- [x] Etichette: nomi di luoghi, cime, rifugi e numeri dei sentieri, con alone
 - [ ] Stile scuro
 - [ ] Aree di test (Dolomiti, Gran Paradiso, Appennino, Apuane, Prealpi), con screenshot
 
