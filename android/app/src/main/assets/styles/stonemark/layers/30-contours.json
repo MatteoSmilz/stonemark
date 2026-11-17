@@ -5,7 +5,10 @@
         "source": "contours",
         "source-layer": "contour_index",
         "maxzoom": 13,
-        "paint": { "line-color": "#9a6f45", "line-opacity": 0.5, "line-width": 0.8 }
+        "paint": {
+            "line-color": ["case", ["==", ["get", "glacier"], true], "#4f97c8", "#9a6f45"],
+            "line-opacity": 0.5,
+            "line-width": 0.8 }
     },
     {
         "id": "contour",
@@ -14,7 +17,7 @@
         "source-layer": "contour",
         "filter": ["!=", ["%", ["get", "ele"], 100], 0],
         "paint": {
-            "line-color": "#9a6f45",
+            "line-color": ["case", ["==", ["get", "glacier"], true], "#4f97c8", "#9a6f45"],
             "line-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0.3, 15, 0.5],
             "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.5, 16, 0.9]
         }
@@ -26,7 +29,7 @@
         "source-layer": "contour",
         "filter": ["==", ["%", ["get", "ele"], 100], 0],
         "paint": {
-            "line-color": "#9a6f45",
+            "line-color": ["case", ["==", ["get", "glacier"], true], "#4f97c8", "#9a6f45"],
             "line-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0.55, 15, 0.75],
             "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.9, 16, 1.5]
         }
