@@ -26,6 +26,12 @@ Motivi:
 I valori usati davvero sono in `android/app/src/main/assets/styles/stonemark/layers/`:
 questa tabella va aggiornata se cambiano.
 
+## Motivi di roccia e ghiaione
+
+Scelta: roccia con tratti brevi e fitti (variante 3b delle tavole "Mappa – motivi"),
+ghiaione con puntini piccoli e fitti. Dallo zoom 12. Generati da
+`android/icons/map-patterns/generate_patterns.py`.
+
 ## Curve di livello
 
 Colore `#9a6f45`. Curve normali più leggere, direttrici (ogni 100 m) più marcate;

@@ -1,0 +1,20 @@
+[
+    {
+        "id": "scree-pattern",
+        "type": "fill",
+        "source": "osm",
+        "source-layer": "landcover",
+        "minzoom": 12,
+        "filter": ["==", ["get", "class"], "scree"],
+        "paint": { "fill-pattern": "scree" }
+    },
+    {
+        "id": "rock-pattern",
+        "type": "fill",
+        "source": "osm",
+        "source-layer": "landcover",
+        "minzoom": 12,
+        "filter": ["==", ["get", "class"], "rock"],
+        "paint": { "fill-pattern": "rock" }
+    }
+]

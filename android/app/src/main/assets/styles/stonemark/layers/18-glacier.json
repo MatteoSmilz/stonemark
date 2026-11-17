@@ -1,0 +1,21 @@
+[
+    {
+        "id": "glacier",
+        "type": "fill",
+        "source": "osm",
+        "source-layer": "landcover",
+        "filter": ["==", ["get", "class"], "glacier"],
+        "paint": { "fill-color": "#d6eaf8" }
+    },
+    {
+        "id": "glacier-outline",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "landcover",
+        "filter": ["==", ["get", "class"], "glacier"],
+        "paint": {
+            "line-color": "#7fb3d5",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.6, 15, 1.4]
+        }
+    }
+]

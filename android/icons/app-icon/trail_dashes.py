@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Genera il pathData tratteggiato del sentiero nello sfondo dell'icona dell'app.
-
-I Vector Drawable di Android non supportano il tratteggio delle linee: questo script
-campiona la curva del sentiero e la spezza in trattini, ognuno scritto come "M ... L ...".
-
-Uso:
-    python3 trail_dashes.py
-e copia l'output nell'attributo pathData del sentiero in
-app/src/main/res/drawable/ic_launcher_background.xml
-"""
-
 import math
 
 Point = tuple[float, float]
@@ -45,7 +34,6 @@ def sample(curves: list[Curve]) -> list[Point]:
 def split_into_dashes(
     points: list[Point], dash: float, gap: float
 ) -> list[list[Point]]:
-    """Percorre la linea alternando tratti disegnati (dash) e pause (gap)."""
     dashes: list[list[Point]] = []
     current = [points[0]]
     drawing = True
@@ -80,7 +68,6 @@ def thin(dash: list[Point]) -> list[Point]:
 
 
 def to_path_data(dashes: list[list[Point]]) -> str:
-    """Scrive i trattini nel formato pathData di Android."""
     parts = []
     for dash in dashes:
         coords = " L".join(f"{x:.2f},{y:.2f}" for x, y in thin(dash))
