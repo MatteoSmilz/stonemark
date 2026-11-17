@@ -1,6 +1,7 @@
 {
     "version": 8,
     "name": "Stonemark",
+    "glyphs": "asset://glyphs/{fontstack}/{range}.pbf",
     "sources": {
         "osm": {
             "type": "vector",

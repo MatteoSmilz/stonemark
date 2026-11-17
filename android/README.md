@@ -37,5 +37,6 @@ con `just push-area`.
 | `app/src/main/java/.../ui/icons/` | catalogo delle icone dell'interfaccia |
 | `app/src/main/assets/styles/` | stile della mappa (JSON MapLibre) |
 | `app/src/main/assets/licenses/` | licenze di font e icone |
+| `app/src/main/assets/glyphs/` | glifi delle etichette della mappa, generati da `fonts/build-glyphs.sh` |
 | `app/src/main/res/font/` | font Barlow |
 | `icons/` | sorgenti delle icone e dell'icona dell'app (vedi il README della cartella) |
