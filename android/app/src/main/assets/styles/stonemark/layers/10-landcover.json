@@ -10,16 +10,16 @@
         "paint": {
             "fill-color": [
                 "match", ["get", "class"],
-                "wood", "#cfe3c1",
-                "scrub", "#dbe7c6",
-                "heath", "#e6e6c9",
-                "grassland", "#e3ecd0",
-                "farmland", "#eeead8",
-                "wetland", "#d5e6de",
-                "rock", "#e2ddd6",
-                "scree", "#e9e5dd",
-                "glacier", "#eef6fb",
-                "#f4f1ea"
+                "wood", "#a9cf8f",
+                "scrub", "#c3dc9a",
+                "heath", "#dcd9a1",
+                "grassland", "#e2edc0",
+                "farmland", "#f1e8c4",
+                "wetland", "#c7e2db",
+                "rock", "#d3cbc0",
+                "scree", "#e3ddd2",
+                "glacier", "#d6eaf8",
+                "#f6f2e8"
             ]
         }
     },
@@ -30,8 +30,8 @@
         "source-layer": "landcover",
         "filter": ["==", ["get", "class"], "glacier"],
         "paint": {
-            "line-color": "#9ec4da",
-            "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 15, 1.2]
+            "line-color": "#7fb3d5",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.6, 15, 1.4]
         }
     }
 ]
