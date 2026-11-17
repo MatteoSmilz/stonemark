@@ -11,6 +11,7 @@ Confronti sulla tela di design: tavole "Mappa – difficoltà dei sentieri" e "M
 | croci staccate | vie ferrate |
 
 Colore: `#c0392b` (rosso) se il sentiero ha un numero (`routes` o `ref`), `#3e4743` (antracite) se no.
+Le vie ferrate sono sempre rosse: sono itinerari identificati anche quando in OSM manca il numero.
 
 Scelte:
 - niente alone dei percorsi numerati né bordo bianco: il colore basta;

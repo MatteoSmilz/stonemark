@@ -60,9 +60,9 @@
         "filter": ["==", ["get", "class"], "via_ferrata"],
         "layout": {
             "symbol-placement": "line",
-            "symbol-spacing": 10,
-            "icon-image": ["case", ["any", ["has", "routes"], ["has", "ref"]], "ferrata-cross-numbered", "ferrata-cross"],
-            "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.7, 16, 1.2],
+            "symbol-spacing": ["interpolate", ["linear"], ["zoom"], 12, 4, 16, 10],
+            "icon-image": "ferrata-cross",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.55, 16, 1.2],
             "icon-rotation-alignment": "map",
             "icon-allow-overlap": true,
             "icon-ignore-placement": true

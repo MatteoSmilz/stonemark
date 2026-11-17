@@ -19,8 +19,7 @@ object MapImages {
     )
 
     private val TINTED_ICONS = listOf(
-        Triple("ferrata-cross-numbered", R.drawable.map_ferrata_cross, TRAIL_NUMBERED),
-        Triple("ferrata-cross", R.drawable.map_ferrata_cross, TRAIL_UNNUMBERED),
+        Triple("ferrata-cross", R.drawable.map_ferrata_cross, TRAIL_NUMBERED),
     )
 
     fun addTo(builder: Style.Builder, context: Context): Style.Builder {
