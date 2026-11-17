@@ -50,14 +50,13 @@ Gli altri file nella cartella (GeoTIFF, GeoPackage, VRT, MBTiles) sono passaggi 
 | `src/stonemark_tiles/common/` | configurazione, riquadri, download, esecuzione di GDAL |
 | `src/stonemark_tiles/terrain/` | modello del terreno, ombreggiatura, curve di livello |
 | `src/stonemark_tiles/osm/` | dati OpenStreetMap con il profilo Stonemark |
-| `src/stonemark_tiles/legacy/` | vecchio schema OpenMapTiles e sentieri GDAL, da togliere |
 | `profile/` | il profilo Planetiler (vedi il suo README) |
 | `tests/` | test della pipeline, con la stessa struttura di `src/` |
 
 ## Dati
 
 Si scaricano da soli in `data/`, alle versioni indicate in `src/stonemark_tiles/common/config.py`:
-lo strumento `pmtiles`, l'estratto OpenStreetMap e (per il vecchio schema) Planetiler.
+lo strumento `pmtiles` e l'estratto OpenStreetMap.
 
 I riquadri TINITALY vanno scaricati a mano da https://tinitaly.pi.ingv.it
 (area di download della versione 1.1) e messi, scompattati, in `data/dem/tinitaly/`.

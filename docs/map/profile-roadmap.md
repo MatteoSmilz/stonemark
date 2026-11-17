@@ -28,9 +28,9 @@ Decisione: `docs/decisions/map-data-schema.md`.
 - [x] 6. `peak`: cime, colli e passi, con nome e quota; da lontano solo le principali
 - [x] 7. `poi`: rifugi, bivacchi, ricoveri, sorgenti, fontane, parcheggi, punti panoramici, campeggi
 - [x] 8. `trail`: tutti i sentieri dallo zoom 11, difficoltà, percorsi numerati dalle relazioni, vie ferrate; decisione SAC/CAI
-- [ ] 9. `route`: percorsi escursionistici interi (per "Esplora"); rinviabile dopo il passo 11
-- [ ] 10. Nuovo stile dell'app sui nuovi layer, con colori della difficoltà e simboli dei rifugi
-- [ ] 11. Cambio: `osm.pmtiles` diventa la base; via OpenMapTiles, `planetiler.jar` e `trails.py`
+- [ ] 9. `route`: percorsi escursionistici interi (per "Esplora"); rinviato dopo il passo 11
+- [x] 10. Nuovo stile dell'app sui nuovi layer, con difficoltà dei sentieri e simboli
+- [x] 11. Cambio: `osm.pmtiles` diventa la base; via OpenMapTiles, `planetiler.jar` e `trails.py`
 
 ## Pesi (Gran Paradiso)
 | Passo | `osm.pmtiles` |

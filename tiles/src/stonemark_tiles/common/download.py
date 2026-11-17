@@ -19,11 +19,6 @@ def download(url: str, dest: Path) -> None:
     partial.rename(dest)
 
 
-def fetch_planetiler() -> Path:
-    download(config.PLANETILER_URL, config.PLANETILER_JAR)
-    return config.PLANETILER_JAR
-
-
 def fetch_osm() -> Path:
     download(config.OSM_URL, config.OSM_FILE)
     return config.OSM_FILE

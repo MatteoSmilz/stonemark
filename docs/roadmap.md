@@ -43,11 +43,12 @@ Rilievo:
 
 Dati OpenStreetMap:
 - [x] Decisione sullo schema (`docs/decisions/map-data-schema.md`)
-- [ ] Profilo Planetiler in Kotlin, al posto di OpenMapTiles (`docs/map/profile-roadmap.md`)
+- [x] Profilo Planetiler in Kotlin, al posto di OpenMapTiles (`docs/map/profile-roadmap.md`)
 
 Aspetto:
-- [ ] Font per le etichette e simboli della mappa
-- [ ] Stile completo: gerarchia, etichette con alone, colori della difficoltà
+- [x] Font per le etichette e simboli della mappa
+- [x] Stile: copertura del suolo, rilievo, sentieri per difficoltà, simboli (`docs/design/map/`)
+- [ ] Etichette: nomi di luoghi, cime, rifugi e numeri dei sentieri, con alone
 - [ ] Stile scuro
 - [ ] Aree di test (Dolomiti, Gran Paradiso, Appennino, Apuane, Prealpi), con screenshot
 
