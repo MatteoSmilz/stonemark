@@ -1,5 +1,6 @@
 package io.github.matteosmilz.stonemark.tiles.layers.places
 
+import org.locationtech.jts.io.WKTReader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -44,5 +45,13 @@ class SettlementsTest {
     fun `distance is about right on short ranges`() {
         val meters = Settlements.distanceMeters(12.30, 46.60, 12.30, 46.60 + metersNorth(500.0))
         assertEquals(500.0, meters, 1.0)
+    }
+
+    @Test
+    fun `a point inside a residential area is inside`() {
+        val area = WKTReader().read("POLYGON ((12.0 46.0, 12.01 46.0, 12.01 46.01, 12.0 46.01, 12.0 46.0))")
+        val settlements = Settlements(listOf(area))
+        assertTrue(settlements.contains(12.005, 46.005))
+        assertFalse(settlements.contains(12.02, 46.005))
     }
 }

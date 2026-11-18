@@ -4,6 +4,7 @@ from pathlib import Path
 
 from stonemark_tiles.common import config
 from stonemark_tiles.common.bounds import Bounds
+from stonemark_tiles.osm import residential
 
 JAVA_MEMORY = "-Xmx4g"
 
@@ -21,11 +22,13 @@ def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
     output = config.BUILD_DIR / name / "osm.pmtiles"
     output.parent.mkdir(parents=True, exist_ok=True)
     profile = install_profile()
+    residential_file = residential.build(name, bounds, osm_file)
     subprocess.run(
         [
             str(profile),
             f"--osm-path={osm_file}",
             f"--bounds={bounds}",
+            f"--residential={residential_file}",
             f"--output={output}",
             "--force",
         ],
