@@ -46,6 +46,7 @@ Poligoni; a ogni zoom solo le aree grandi almeno 2 pixel. Unico attributo: `clas
 | `farmland` | `landuse=farmland` | 10 |
 | `farmland` | `landuse=orchard`, `landuse=vineyard` | 11 |
 | `residential` | `landuse=residential` | 11 |
+| `quarry` | `landuse=quarry` | 11 |
 
 ## water
 

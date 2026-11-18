@@ -55,6 +55,7 @@ class LandcoverLayer : Layer {
             Rule("landuse", "orchard", "farmland", 11),
             Rule("landuse", "vineyard", "farmland", 11),
             Rule("landuse", "residential", "residential", 11),
+            Rule("landuse", "quarry", "quarry", 11),
         )
     }
 }

@@ -19,6 +19,10 @@ ROCK_COLOR = "#6F665B"
 ROCK_ALPHA = 0.75
 ROCK_WIDTH = 0.7
 
+QUARRY_SPACING = 8
+QUARRY_COLOR = "#9A9286"
+QUARRY_WIDTH = 0.8
+
 OFFSETS = [(dx, dy) for dx in (-TILE, 0, TILE) for dy in (-TILE, 0, TILE)]
 
 
@@ -56,6 +60,14 @@ def rock_path() -> str:
     return "".join(parts)
 
 
+def quarry_path() -> str:
+    """Righe diagonali y = x + c, abbastanza lunghe da attraversare tutta la piastrella."""
+    return "".join(
+        f"M-1,{c - 1} L{TILE + 1},{c + TILE + 1} "
+        for c in range(-TILE, TILE + 1, QUARRY_SPACING)
+    )
+
+
 def vector(path_attributes: str) -> str:
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <!-- Generato da android/icons/map-patterns/generate_patterns.py: non modificare a mano. -->
@@ -83,9 +95,15 @@ def main() -> None:
         f'        android:strokeLineCap="round"\n'
         f'        android:pathData="{rock_path().strip()}"'
     )
+    quarry = vector(
+        f'        android:strokeColor="{QUARRY_COLOR}"\n'
+        f'        android:strokeWidth="{QUARRY_WIDTH}"\n'
+        f'        android:pathData="{quarry_path().strip()}"'
+    )
+    (OUTPUT_DIR / "pattern_quarry.xml").write_text(quarry)
     (OUTPUT_DIR / "pattern_scree.xml").write_text(scree)
     (OUTPUT_DIR / "pattern_rock.xml").write_text(rock)
-    print(f"Scritti pattern_scree.xml e pattern_rock.xml in {OUTPUT_DIR}")
+    print(f"Scritti pattern_scree.xml, pattern_rock.xml e pattern_quarry.xml in {OUTPUT_DIR}")
 
 
 if __name__ == "__main__":

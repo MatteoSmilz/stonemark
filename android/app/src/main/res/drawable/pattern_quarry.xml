@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generato da android/icons/map-patterns/generate_patterns.py: non modificare a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:strokeColor="#9A9286"
+        android:strokeWidth="0.8"
+        android:pathData="M-1,-33 L33,1 M-1,-25 L33,9 M-1,-17 L33,17 M-1,-9 L33,25 M-1,-1 L33,33 M-1,7 L33,41 M-1,15 L33,49 M-1,23 L33,57 M-1,31 L33,65" />
+</vector>

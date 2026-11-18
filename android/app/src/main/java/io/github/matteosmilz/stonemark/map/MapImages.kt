@@ -16,6 +16,7 @@ object MapImages {
     private val PATTERNS = mapOf(
         "rock" to R.drawable.pattern_rock,
         "scree" to R.drawable.pattern_scree,
+        "quarry" to R.drawable.pattern_quarry,
     )
 
     private val TINTED_ICONS = listOf(

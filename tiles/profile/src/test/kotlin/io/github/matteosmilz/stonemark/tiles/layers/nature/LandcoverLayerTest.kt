@@ -45,4 +45,9 @@ class LandcoverLayerTest {
     fun `residential areas are landcover`() {
         assertEquals("residential", landcover(mapOf("landuse" to "residential"))[0].getAttrsAtZoom(14)["class"])
     }
+
+    @Test
+    fun `quarries are landcover`() {
+        assertEquals("quarry", landcover(mapOf("landuse" to "quarry"))[0].getAttrsAtZoom(14)["class"])
+    }
 }

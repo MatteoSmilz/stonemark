@@ -21,6 +21,7 @@ l'ombreggiatura, abbastanza chiare da lasciare i sentieri in primo piano (princi
 | `wetland` | `#c7e2db` |
 | `farmland` | `#f1e8c4` |
 | `residential` | `#e6dcec` |
+| `quarry` | `#efede9`, righe diagonali `#9a9286`, bordo `#8f887d` |
 
 ## Edifici
 
@@ -29,7 +30,7 @@ anche sui versanti in ombra. Dallo zoom 12 (isolati, un po' trasparenti), dal 14
 
 ## Motivi di roccia e ghiaione
 
-Dallo zoom 12. Roccia: tratti brevi e fitti (variante 3b). Ghiaione: puntini piccoli e fitti.
+Dallo zoom 12. Roccia: tratti brevi e fitti (variante 3b). Ghiaione: puntini piccoli e fitti. Cave: righe diagonali a 45° (variante B della tavola "Mappa – cave"), dallo zoom 12; bordo continuo dall'11.
 Generati da `android/icons/map-patterns/generate_patterns.py`.
 
 ## Curve di livello

@@ -16,5 +16,26 @@
         "minzoom": 12,
         "filter": ["==", ["get", "class"], "rock"],
         "paint": { "fill-pattern": "rock" }
+    },
+    {
+        "id": "quarry-pattern",
+        "type": "fill",
+        "source": "osm",
+        "source-layer": "landcover",
+        "minzoom": 12,
+        "filter": ["==", ["get", "class"], "quarry"],
+        "paint": { "fill-pattern": "quarry" }
+    },
+    {
+        "id": "quarry-outline",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "landcover",
+        "minzoom": 11,
+        "filter": ["==", ["get", "class"], "quarry"],
+        "paint": {
+            "line-color": "#8f887d",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.5, 16, 1.2]
+        }
     }
 ]
