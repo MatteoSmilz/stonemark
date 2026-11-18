@@ -2,7 +2,7 @@
 cd "$(dirname "$0")/.."
 
 LABEL="${1:?Uso: scripts/benchmark.sh \"descrizione del passo\"}"
-AREAS=(grigne dolomiti-sesto gran-paradiso)
+AREAS=(grigne dolomiti-sesto gran-paradiso apuane gran-sasso)
 RUNS=3
 APP=io.github.matteosmilz.stonemark
 CSV=docs/map/performance.csv

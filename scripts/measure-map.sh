@@ -6,7 +6,7 @@ APP=io.github.matteosmilz.stonemark
 TIMEOUT_S=40
 
 adb logcat -c
-adb shell am force-stop "$APP"
+
 adb shell am start -n "$APP/.MainActivity" --activity-clear-task --es area "$AREA" --ez benchmark true > /dev/null
 
 for _ in $(seq "$TIMEOUT_S"); do
