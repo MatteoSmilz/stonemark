@@ -17,6 +17,7 @@ fun main(args: Array<String>) {
     Planetiler.create(arguments)
         .setProfile(StonemarkProfile(settlements))
         .addOsmSource("osm", Path.of("data", "osm.pbf"))
+        .addShapefileSource("water_polygons", Path.of("data", "water-polygons-split-4326.zip"))
         .overwriteOutput(Path.of("build", "base.pmtiles"))
         .run()
 }

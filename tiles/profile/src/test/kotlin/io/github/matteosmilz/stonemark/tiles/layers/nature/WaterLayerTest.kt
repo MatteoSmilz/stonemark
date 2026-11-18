@@ -26,4 +26,11 @@ class WaterLayerTest {
     fun `a forest is not water`() {
         assertTrue(water(mapOf("natural" to "wood")).isEmpty())
     }
+
+    @Test
+    fun `a water polygon is sea from zoom 0`() {
+        val features = TestFeatures.areaFromSource(WaterLayer.NAME, WaterLayer.SEA_SOURCE)
+        assertEquals("sea", features.single().getAttrsAtZoom(14)["class"])
+        assertEquals(0, features.single().minZoom)
+    }
 }

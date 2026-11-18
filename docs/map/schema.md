@@ -25,8 +25,6 @@ Curve di livello dal modello del terreno TINITALY, tagliate sui bordi dei ghiacc
 | `ele` | numero | quota in metri |
 | `glacier` | `true`, `false` | `true` per i tratti su un ghiacciaio OSM (`natural=glacier`) |
 
-# osm.pmtiles
-
 ## landcover
 
 Copertura del suolo. Agli zoom inferiori al 14 le aree vicine della stessa classe sono unite.
@@ -50,12 +48,12 @@ Poligoni; a ogni zoom solo le aree grandi almeno 2 pixel. Unico attributo: `clas
 
 ## water
 
-Laghi, bacini e fiumi larghi. Poligoni dallo zoom 6, solo le aree grandi almeno 2 pixel.
-Da OSM: `natural=water`, `landuse=reservoir`, `waterway=riverbank`.
+Laghi, bacini e fiumi larghi da OSM, e il mare dai poligoni dell'acqua di osmdata.openstreetmap.de
+(ricavati dalle linee di costa OSM).
 
 | Attributo | Valori | Significato |
 |---|---|---|
-| `class` | `lake`, `river` | `river` per `water=river` o `waterway=riverbank`, altrimenti `lake` |
+| `class` | `lake`, `river`, `sea` | `sea` dai poligoni del mare, dallo zoom 0; `river` per `water=river` o `waterway=riverbank`; altrimenti `lake` |
 
 ## waterway
 

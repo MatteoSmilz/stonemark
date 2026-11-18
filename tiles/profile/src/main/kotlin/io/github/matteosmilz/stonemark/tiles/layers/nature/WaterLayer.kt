@@ -9,6 +9,13 @@ class WaterLayer : Layer {
     override val name = NAME
 
     override fun process(source: SourceFeature, features: FeatureCollector) {
+        if (source.source == SEA_SOURCE) {
+            features.polygon(NAME)
+                .setMinZoom(SEA_MIN_ZOOM)
+                .setAttr("class", SEA)
+            return
+        }
+        if (!source.canBePolygon() || !isWater(source)) return
         if (!source.canBePolygon() || !isWater(source)) return
         features.polygon(NAME)
             .setMinZoom(MIN_ZOOM)
@@ -28,5 +35,9 @@ class WaterLayer : Layer {
         const val NAME = "water"
         const val MIN_ZOOM = 6
         const val MIN_PIXEL_SIZE = 2.0
+
+        const val SEA_SOURCE = "water_polygons"
+        const val SEA = "sea"
+        const val SEA_MIN_ZOOM = 0
     }
 }

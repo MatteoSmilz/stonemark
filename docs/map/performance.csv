@@ -1,4 +1,6 @@
 date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
-2026-11-18,ff4f1e1+,"partenza (OpenGL)",grigne,3708,123,52,51,1
-2026-11-18,ff4f1e1+,"partenza (OpenGL)",dolomiti-sesto,2918,93,59,44,0
-2026-11-18,ff4f1e1+,"partenza (OpenGL)",gran-paradiso,4222,81,60,45,0
+2026-11-18,7d43b75+,"partenza (5 aree)",grigne,3707,124,54,42,0
+2026-11-18,7d43b75+,"partenza (5 aree)",dolomiti-sesto,2917,93,59,43,0
+2026-11-18,7d43b75+,"partenza (5 aree)",gran-paradiso,4223,81,60,40,0
+2026-11-18,7d43b75+,"partenza (5 aree)",apuane,5644,79,47,46,0
+2026-11-18,7d43b75+,"partenza (5 aree)",gran-sasso,4697,103,56,40,0

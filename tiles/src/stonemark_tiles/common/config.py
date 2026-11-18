@@ -15,6 +15,9 @@ def osm_file(region: str) -> Path:
     return DATA_DIR / f"{region}.osm.pbf"
 
 
+WATER_POLYGONS_URL = "https://osmdata.openstreetmap.de/download/water-polygons-split-4326.zip"
+WATER_POLYGONS_FILE = DATA_DIR / "water-polygons-split-4326.zip"
+
 DEM_DIR = DATA_DIR / "dem"
 TINITALY_DIR = DEM_DIR / "tinitaly"
 

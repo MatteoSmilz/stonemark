@@ -40,6 +40,8 @@ Gli altri file nella cartella (GeoTIFF, GeoPackage, VRT, WKT, MBTiles) sono pass
 Si scaricano da soli in `data/`, solo quelli che servono all'area:
 - lo strumento `pmtiles`;
 - l'estratto OpenStreetMap della ripartizione indicata in `areas.toml`;
+- i poligoni del mare di tutto il mondo (`water-polygons-split-4326.zip`, circa 1 GB, una volta sola),
+  da osmdata.openstreetmap.de, ricavati dalle linee di costa OSM;
 - i riquadri TINITALY 1.1 che coprono l'area, in `data/dem/tinitaly/`. Oltre i 1000 km di est
   (UTM 32N) TINITALY usa un altro schema di nomi, non ancora supportato.
 

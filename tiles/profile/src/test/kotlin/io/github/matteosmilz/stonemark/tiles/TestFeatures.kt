@@ -43,6 +43,11 @@ object TestFeatures {
     ): List<FeatureCollector.Feature> =
         process(TestUtils.newPoint(0.05, 0.05), tags, layer, profile)
 
+    fun areaFromSource(layer: String, sourceName: String): List<FeatureCollector.Feature> {
+        val feature = SimpleFeature.create(TestUtils.rectangle(0.0, 0.1), emptyMap(), sourceName, null, 1)
+        return TestUtils.processSourceFeature(feature, profile).filter { it.layer == layer }
+    }
+
     private fun process(geometry: Geometry, tags: Map<String, Any>, layer: String, profile: StonemarkProfile = this.profile) =
         TestUtils.processSourceFeature(SimpleFeature.create(geometry, tags), profile)
             .filter { it.layer == layer }

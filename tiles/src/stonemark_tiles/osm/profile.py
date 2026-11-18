@@ -18,7 +18,7 @@ def install_profile() -> Path:
     return config.PROFILE_BIN
 
 
-def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
+def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Path:
     output = config.BUILD_DIR / name / "osm.pmtiles"
     output.parent.mkdir(parents=True, exist_ok=True)
     profile = install_profile()
@@ -27,6 +27,7 @@ def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
         [
             str(profile),
             f"--osm-path={osm_file}",
+            f"--water-polygons-path={water_polygons}",
             f"--bounds={bounds}",
             f"--built-areas={built_areas_file}",
             f"--output={output}",

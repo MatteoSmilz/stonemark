@@ -34,7 +34,8 @@ def run_contours(args: argparse.Namespace) -> None:
 
 def run_osm(args: argparse.Namespace) -> None:
     osm_file = download.fetch_osm(args.area.osm)
-    output = profile.build(args.area.name, args.area.bounds, osm_file)
+    water_polygons = download.fetch_water_polygons()
+    output = profile.build(args.area.name, args.area.bounds, osm_file, water_polygons)
     print(f"Creato {output}")
 
 

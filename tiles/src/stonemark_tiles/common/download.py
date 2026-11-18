@@ -42,3 +42,8 @@ def fetch_osm(region: str) -> Path:
     path = config.osm_file(region)
     download(config.osm_url(region), path)
     return path
+
+
+def fetch_water_polygons() -> Path:
+    download(config.WATER_POLYGONS_URL, config.WATER_POLYGONS_FILE)
+    return config.WATER_POLYGONS_FILE
