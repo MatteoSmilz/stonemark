@@ -51,6 +51,7 @@ Aspetto (`docs/design/map/`):
 - [x] Simboli di punti di interesse, cime, impianti
 - [x] Etichette con font della mappa e alone
 - [x] Aree abitate ed edifici
+- [ ] Velocità della mappa (`docs/map/performance-roadmap.md`)
 - [ ] Stile scuro
 
 Aree di test (`tiles/areas.toml`):
