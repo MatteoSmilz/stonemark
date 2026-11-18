@@ -1,14 +1,18 @@
 # Simboli della mappa
 
-Confronti sulla tela di design: tavole "Mappa – simboli dei punti e delle cime" e "Mappa – simboli, seconda versione".
+Tavole di confronto in `boards/`: `symbols-options.webp` e `symbols-options-2.webp` (la seconda
+contiene anche hotel e rifugi per stagione, poi scartati).
+I simboli sono Vector Drawable in `android/app/src/main/res/drawable/` (`map_poi_*`, `map_peak`,
+`map_saddle`, `map_lift_*`), registrati in `MapImages.kt` con il nome `layer-classe` (es. `poi-farm_hut`):
+il nome deve coincidere esattamente con quello costruito dallo stile.
 
 ## Punti di interesse
 
 | Simbolo | Classe | Note |
 |---|---|---|
-| casetta piena con porta | `alpine_hut` | rifugio; nessuna distinzione per stagione di apertura |
+| casetta piena con porta | `alpine_hut` | rifugio, nessuna distinzione per stagione |
 | semibotte piena con porta | `wilderness_hut` | bivacco |
-| casetta vuota | `restaurant` | malga, baita, ristorante |
+| casetta vuota | `farm_hut` | malga, baita, casera; ristoranti, bar e caffè fuori dai paesi |
 | tettoia (contorno) | `shelter` | ricovero |
 | cerchio con punto | `spring` | sorgente |
 | goccia | `drinking_water` | fontana |
@@ -16,14 +20,20 @@ Confronti sulla tela di design: tavole "Mappa – simboli dei punti e delle cime
 | tenda | `camp_site` | campeggio |
 | P su quadrato blu | `parking` | parcheggio |
 
-Cartelli (`guidepost`) e panorami (`viewpoint`) restano nei dati ma non sono disegnati.
+Cartelli e panorami restano nei dati ma non sono disegnati.
+Quando un punto di interesse e una cima si sovrappongono, vince il punto di interesse
+(es. un bivacco su una forcella).
 
-Cime: triangolo pieno. Colli e passi: due parentesi contrapposte.
+## Cime
+
+Cima: triangolo pieno. Colle, passo: due parentesi contrapposte.
 
 ## Impianti a fune
 
-Linea con segni ripetuti, appesi sotto: trattini trasversali (teleferica), cabine (funivia, cabinovia),
-sedili (seggiovia), piattelli (skilift). I segni compaiono dallo zoom 13.
-Stanno sopra o sotto la linea a seconda del verso in cui l'impianto è disegnato in OSM.
+Linea con segni ripetuti appesi sotto, dallo zoom 13: trattini (teleferica), cabine (funivia,
+cabinovia), sedili (seggiovia), piattelli (skilift). Stanno sopra o sotto la linea a seconda
+del verso in cui l'impianto è disegnato in OSM.
 
-I simboli sono Vector Drawable in `android/app/src/main/res/drawable/` (`map_poi_*`, `map_peak`, `map_saddle`, `map_lift_*`).
+## Vie ferrate
+
+Croci staccate, sempre rosse, più fitte da lontano.

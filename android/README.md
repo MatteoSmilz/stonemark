@@ -12,31 +12,38 @@ L'app Stonemark per Android: Kotlin, Jetpack Compose e MapLibre Native.
 
 Dalla radice del progetto:
 
-    just run        accende l'emulatore se serve, installa e avvia l'app
+    just push-area dolomiti-sesto   copia le mappe dell'area sull'emulatore
+    just run                        accende l'emulatore se serve, installa e avvia l'app
 
-Oppure da questa cartella: `./gradlew installDebug`.
+L'area che l'app apre si sceglie in `map/TestAreas.kt` (`CURRENT`): provvisorio,
+finché non arriva il catalogo delle regioni.
 
 ## Le mappe
 
 L'app legge le mappe offline da file PMTiles nella sua cartella privata:
 
-        files/maps/<area>/
-        osm.pmtiles         dati OpenStreetMap (profilo Stonemark)
-        hillshade.pmtiles   ombreggiatura del rilievo
+    files/maps/<area>/
+        osm.pmtiles         dati OpenStreetMap
+        hillshade.pmtiles   ombreggiatura
         contours.pmtiles    curve di livello
 
-I file si generano con la pipeline in `tiles/` e si copiano sull'emulatore
-con `just push-area`.
+Lo stile è diviso in più file in `assets/styles/stonemark/`: `style.json` con le sorgenti, e in
+`layers/` un file per ogni gruppo di layer, uniti in ordine alfabetico del nome (il numero
+iniziale decide l'ordine di disegno e la priorità delle etichette). Lo unisce `MapStyle.kt`.
+Le immagini usate dallo stile (motivi, simboli, croci) le registra `MapImages.kt`.
 
 ## Struttura
 
 | Percorso | Contenuto |
 |---|---|
-| `app/src/main/java/.../map/` | schermata e componente mappa, stile, file offline |
+| `app/src/main/java/.../map/` | mappa: schermata, stile, immagini, file offline, aree di test |
 | `app/src/main/java/.../ui/theme/` | tema: colori, tipografia, forme, misure |
 | `app/src/main/java/.../ui/icons/` | catalogo delle icone dell'interfaccia |
-| `app/src/main/assets/styles/` | stile della mappa (JSON MapLibre) |
+| `app/src/main/assets/styles/stonemark/` | stile della mappa |
+| `app/src/main/assets/glyphs/` | glifi delle etichette (generati da `fonts/build-glyphs.sh`) |
 | `app/src/main/assets/licenses/` | licenze di font e icone |
-| `app/src/main/assets/glyphs/` | glifi delle etichette della mappa, generati da `fonts/build-glyphs.sh` |
-| `app/src/main/res/font/` | font Barlow |
-| `icons/` | sorgenti delle icone e dell'icona dell'app (vedi il README della cartella) |
+| `app/src/main/res/drawable/` | icone, simboli della mappa (`map_*`), motivi (`pattern_*`) |
+| `fonts/` | script dei glifi della mappa |
+| `icons/` | sorgenti delle icone, dell'icona dell'app e dei motivi della mappa |
+
+Le scelte di design della mappa sono in `docs/design/map/`.

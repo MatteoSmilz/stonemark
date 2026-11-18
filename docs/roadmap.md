@@ -36,21 +36,29 @@ Regole di lavoro:
 
 ## Fase 3 — La mappa bella
 Rilievo:
-- [x] Modello del terreno TINITALY a 10 m, mosaico e ritaglio
+- [x] Modello del terreno TINITALY a 10 m, scaricato in automatico per area
 - [x] Ombreggiatura "solo ombre" fino allo zoom 14
-- [x] Curve di livello ammorbidite, direttrici ogni 100 m
+- [x] Curve di livello ammorbidite, direttrici ogni 100 m, azzurre sui ghiacciai
 - [x] Rilievo e curve nello stile dell'app
 
 Dati OpenStreetMap:
 - [x] Decisione sullo schema (`docs/decisions/map-data-schema.md`)
 - [x] Profilo Planetiler in Kotlin, al posto di OpenMapTiles (`docs/map/profile-roadmap.md`)
 
-Aspetto:
-- [x] Font per le etichette e simboli della mappa
-- [x] Stile: copertura del suolo, rilievo, sentieri per difficoltà, simboli (`docs/design/map/`)
-- [x] Etichette: nomi di luoghi, cime, rifugi e numeri dei sentieri, con alone
+Aspetto (`docs/design/map/`):
+- [x] Tavolozza della copertura del suolo, motivi di roccia e ghiaione
+- [x] Sentieri per difficoltà e numero, vie ferrate
+- [x] Simboli di punti di interesse, cime, impianti
+- [x] Etichette con font della mappa e alone
+- [x] Aree abitate ed edifici
 - [ ] Stile scuro
-- [ ] Aree di test (Dolomiti, Gran Paradiso, Appennino, Apuane, Prealpi), con screenshot
+
+Aree di test (`tiles/areas.toml`):
+- [x] Gran Paradiso: alta montagna, ghiacciai
+- [x] Dolomiti di Sesto: pareti, ghiaioni, ferrate, nomi bilingui
+- [ ] Grigne: Prealpi, lago, paesi
+- [ ] Apuane: marmo, cave, mare vicino
+- [ ] Gran Sasso: Appennino, altopiani
 
 Distribuzione:
 - [ ] Estratti per regione e manifest

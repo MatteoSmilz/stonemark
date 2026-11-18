@@ -1,51 +1,36 @@
 # Schema dei dati della mappa
 
-Contratto tra il profilo Planetiler (`tiles/profile/`), che produce `osm.pmtiles`,
-e lo stile dell'app (`android/app/src/main/assets/styles/`), che lo disegna.
-Ogni modifica a un layer nel profilo va riportata qui.
+Contratto tra chi produce i dati e lo stile dell'app che li disegna
+(`android/app/src/main/assets/styles/stonemark/`). Ogni modifica a un layer va riportata qui.
 
-Altri file della mappa, prodotti dalla pipeline Python:
-`hillshade.pmtiles` (ombreggiatura), `contours.pmtiles` (curve di livello).
+Tre file per area, prodotti da `tiles/`:
 
-## water
+| File | Prodotto da | Contenuto |
+|---|---|---|
+| `osm.pmtiles` | profilo Planetiler (`tiles/profile/`) | dati OpenStreetMap: tutti i layer qui sotto |
+| `hillshade.pmtiles` | pipeline Python (`terrain/hillshade.py`) | ombreggiatura: sole ombre, WebP con trasparenza, zoom 9–14 |
+| `contours.pmtiles` | pipeline Python (`terrain/contours.py`) | curve di livello |
 
-Aree d'acqua: laghi, bacini, fiumi larghi disegnati come area.
+## contours.pmtiles
 
-- Geometria: poligono
-- Zoom: dal 6; a ogni zoom solo le aree grandi almeno 2 pixel
-- Da OSM: `natural=water`, `landuse=reservoir`, `waterway=riverbank`
+Curve di livello dal modello del terreno TINITALY, tagliate sui bordi dei ghiacciai OSM.
+
+| Layer | Zoom | Contenuto |
+|---|---|---|
+| `contour_index` | 11–12 | solo le direttrici (ogni 100 m) |
+| `contour` | dal 13 | tutte le curve (ogni 20 m) |
 
 | Attributo | Valori | Significato |
 |---|---|---|
-| `class` | `lake`, `river` | `river` per `water=river` o `waterway=riverbank`, altrimenti `lake` |
+| `ele` | numero | quota in metri |
+| `glacier` | `true`, `false` | `true` per i tratti su un ghiacciaio OSM (`natural=glacier`) |
 
-## waterway
-
-Corsi d'acqua come linee.
-I tratti contigui con gli stessi attributi sono uniti in un'unica linea.
-
-- Geometria: linea
-- Da OSM: `waterway=river|canal|stream|ditch|drain`
-
-| Tipo (`class`) | Zoom minimo |
-|---|---|
-| `river` | 8 |
-| `canal` | 11 |
-| `stream` | 12 |
-| `ditch`, `drain` | 14 |
-
-| Attributo | Valori | Significato |
-|---|---|---|
-| `class` | vedi sopra | tipo di corso d'acqua |
-| `name` | testo, può mancare | nome |
-| `intermittent` | `true`, `false` | `true` se `intermittent=yes`: scorre solo in alcuni periodi |
+# osm.pmtiles
 
 ## landcover
 
 Copertura del suolo. Agli zoom inferiori al 14 le aree vicine della stessa classe sono unite.
-
-- Geometria: poligono
-- A ogni zoom solo le aree grandi almeno 2 pixel
+Poligoni; a ogni zoom solo le aree grandi almeno 2 pixel. Unico attributo: `class`.
 
 | `class` | Da OSM | Zoom minimo |
 |---|---|---|
@@ -60,141 +45,179 @@ Copertura del suolo. Agli zoom inferiori al 14 le aree vicine della stessa class
 | `wetland` | `natural=wetland` | 10 |
 | `farmland` | `landuse=farmland` | 10 |
 | `farmland` | `landuse=orchard`, `landuse=vineyard` | 11 |
+| `residential` | `landuse=residential` | 11 |
 
-Unico attributo: `class`. Nessun nome, perché le aree con attributi diversi non si possono unire.
+## water
+
+Laghi, bacini e fiumi larghi. Poligoni dallo zoom 6, solo le aree grandi almeno 2 pixel.
+Da OSM: `natural=water`, `landuse=reservoir`, `waterway=riverbank`.
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | `lake`, `river` | `river` per `water=river` o `waterway=riverbank`, altrimenti `lake` |
+
+## waterway
+
+Corsi d'acqua come linee. I tratti contigui con gli stessi attributi sono uniti.
+
+| `class` | Zoom minimo |
+|---|---|
+| `river` | 8 |
+| `canal` | 11 |
+| `stream` | 12 |
+| `ditch`, `drain` | 14 |
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | vedi sopra | tipo di corso d'acqua |
+| `name` | testo, può mancare | nome |
+| `intermittent` | `true`, `false` | `true` se `intermittent=yes` |
+
+## building
+
+Edifici, solo come forme, senza attributi. Da OSM: `building=*`, escluso `building=no`.
+- Zoom 12 e 13: edifici più vicini di 1 pixel fusi in isolati; quelli piccoli e isolati spariscono.
+- Dallo zoom 14: ogni edificio con la sua forma (da circa 3 m), riuniti in un poligono multiplo per tassello.
 
 ## road
 
-Strade per importanza. I sentieri non sono qui: stanno nel layer `trail`.
-I tratti contigui con gli stessi attributi sono uniti in un'unica linea.
+Strade per importanza, come linee. I sentieri sono nel layer `trail`.
+I tratti contigui con gli stessi attributi sono uniti.
 
-- Geometria: linea
-
-(tabella delle classi delle strade)
+| `class` | Da OSM (`highway=`) | Zoom minimo |
+|---|---|---|
+| `motorway` | `motorway`, `motorway_link` | 6 |
+| `trunk` | `trunk`, `trunk_link` | 7 |
+| `primary` | `primary`, `primary_link` | 8 |
+| `secondary` | `secondary`, `secondary_link` | 9 |
+| `tertiary` | `tertiary`, `tertiary_link` | 10 |
+| `minor` | `unclassified` | 11 |
+| `minor` | `residential`, `living_street` | 13 |
+| `track` | `track` | 12 |
+| `service` | `service` | 13 |
 
 | Attributo | Valori | Significato |
 |---|---|---|
-| `class` | vedi sopra | importanza della strada |
+| `class` | vedi sopra | importanza |
 | `name` | testo, può mancare | nome |
 | `ref` | testo, può mancare | numero della strada, es. `SS26` |
 | `structure` | `bridge`, `tunnel`, oppure assente | ponte o galleria |
-| `tracktype` | da `grade1` a `grade5`, solo per `track` | percorribilità della sterrata: da fondo compatto a traccia appena visibile |
+| `tracktype` | `grade1`–`grade5`, solo per `track` | percorribilità della sterrata |
 
 ## aerialway
 
-Impianti a fune per persone. Le teleferiche per merci (`aerialway=goods`) sono escluse.
-I tratti contigui con gli stessi attributi sono uniti.
+Impianti a fune, come linee. I tratti contigui con gli stessi attributi sono uniti.
 
-- Geometria: linea
-
-(tabella delle classi degli impianti)
-
-| Attributo | Valori | Significato |
+| `class` | Da OSM (`aerialway=`) | Zoom minimo |
 |---|---|---|
-| `class` | vedi sopra | tipo di impianto |
-| `name` | testo, può mancare | nome |
+| `cable_car` | `cable_car` | 11 |
+| `gondola` | `gondola`, `mixed_lift` | 11 |
+| `chair_lift` | `chair_lift` | 12 |
+| `drag_lift` | `drag_lift`, `t-bar`, `j-bar`, `platter`, `rope_tow` | 13 |
+| `goods` | `goods` (teleferica per merci) | 13 |
 
-## place
-
-Nomi dei luoghi. Solo luoghi con un nome. Le località disegnate in OSM come aree
-diventano un punto al loro interno.
-
-- Geometria: punto
-- Ordine nei tasselli: per importanza del tipo, poi per popolazione (i più importanti prima).
-  Nello stile, quando due nomi si sovrappongono, MapLibre mostra il primo.
-
-(tabella delle classi: class, da OSM, zoom minimo; senza la colonna dell'importanza)
-
-| Attributo | Valori | Significato |
-|---|---|---|
-| `class` | vedi sopra | tipo di luogo |
-| `name` | testo | nome, come in OSM; in Valle d'Aosta può essere bilingue |
-| `population` | numero intero, può mancare | abitanti |
-
-## peak
-
-Cime e colli. Solo punti: le cime disegnate in OSM come aree sono escluse.
-
-- Geometria: punto
-- Fino allo zoom 12, in ogni cella di 64 × 64 pixel restano al massimo 2 elementi, i più importanti.
-- Ordine nei tasselli per importanza (i più importanti prima): cime prima dei colli; poi
-  collegamento a Wikipedia/Wikidata; poi prominenza (tag `prominence`), se presente; poi quota.
-
-(tabella delle classi: class, da OSM, zoom minimo)
-
-| Attributo | Valori | Significato |
-|---|---|---|
-| `class` | `peak`, `saddle` | cima, oppure colle o passo |
-| `name` | testo, può mancare (solo cime) | nome |
-| `ele` | numero intero, può mancare | quota in metri |
-
-## poi
-
-Punti di interesse per chi va in montagna. Le aree (es. rifugi disegnati come edifici)
-diventano un punto al loro interno.
-
-- Geometria: punto
-- Ordine nei tasselli: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
-
-(tabella delle classi)
-
-`shelter` esclude `shelter_type=public_transport|picnic_shelter|field_shelter|sun_shelter|gazebo|changing_rooms`.
-
-(tabella degli attributi)
-
-`drinkable`: `true`/`false` se indicato in OSM con `drinking_water=yes/no`;
-`true` per `drinking_water` (fontana) se non indicato; altrimenti assente.
+Attributi: `class`, `name`.
 
 ## trail
 
-Sentieri, mulattiere e vie ferrate. I tratti contigui con gli stessi attributi sono uniti.
-I percorsi escursionistici sono le relazioni OSM `type=route` con `route=hiking|foot`.
-
-- Geometria: linea
-- Zoom: dall'11
+Sentieri, vie ferrate, e tratti stradali dei percorsi escursionistici, come linee, dallo zoom 11.
+I percorsi sono le relazioni OSM `type=route` con `route=hiking|foot`.
 
 | `class` | Da OSM |
 |---|---|
 | `path` | `highway=path`, `highway=bridleway`, `highway=footway` (escluso `footway=sidewalk|crossing|access_aisle|traffic_island`) |
 | `via_ferrata` | `highway=via_ferrata` |
-| `road` | qualsiasi `highway` che fa parte di un percorso escursionistico (es. una sterrata del sentiero 1) |
+| `road` | qualsiasi altro `highway` che fa parte di un percorso escursionistico |
 
 | Attributo | Valori | Significato |
 |---|---|---|
-| `class` | vedi sopra | tipo di tracciato |
 | `name` | testo, può mancare | nome del tratto |
 | `ref` | testo, può mancare | numero scritto sul singolo tratto |
-| `route_ref` | testo, può mancare | numero da mostrare sulla mappa: il primo dei percorsi in ordine naturale (numeri prima, in ordine numerico; poi sigle) |
 | `difficulty` | `T`, `E`, `EE`, `EEA`, può mancare | difficoltà nella scala CAI |
-| `difficulty_source` | `cai`, `sac`, `via_ferrata`, può mancare | `cai`: da `cai_scale`; `sac`: stimata da `sac_scale`; `via_ferrata`: EEA per definizione |
+| `difficulty_source` | `cai`, `sac`, `via_ferrata`, può mancare | da `cai_scale`; stimata da `sac_scale`; EEA per definizione |
 | `sac_scale` | valori OSM, può mancare | difficoltà SAC originale |
-| `trail_visibility` | valori OSM, può mancare | visibilità del tracciato, da `excellent` a `no` |
-| `via_ferrata_scale` | testo, può mancare | grado della via ferrata, come in OSM |
-| `routes` | testo, può mancare | numeri dei percorsi escursionistici del tratto, ordinati, separati da `;` (es. `1;AV2`) |
+| `trail_visibility` | valori OSM, può mancare | visibilità del tracciato |
+| `via_ferrata_scale` | testo, può mancare | grado della via ferrata |
+| `routes` | testo, può mancare | numeri dei percorsi del tratto, in ordine naturale, separati da `;` |
+| `route_ref` | testo, può mancare | numero da mostrare: il primo in ordine naturale (numeri prima, poi sigle) |
 | `network` | `iwn`, `nwn`, `rwn`, `lwn`, può mancare | rete più importante tra quelle dei percorsi |
-| `route_name` | testo, può mancare | nome del percorso, solo se il tratto appartiene a un percorso soltanto |
+| `route_name` | testo, può mancare | nome del percorso, solo se il tratto ne ha uno solo |
 
-Stima della difficoltà da `sac_scale`:
+Stima da `sac_scale`: `hiking` → T; `mountain_hiking` → E; `demanding_mountain_hiking`,
+`alpine_hiking` → EE; `demanding_alpine_hiking`, `difficult_alpine_hiking` → EEA.
 
-| `sac_scale` | SAC | `difficulty` |
+## peak
+
+Cime e colli, solo punti.
+
+| `class` | Da OSM | Zoom minimo |
 |---|---|---|
-| `hiking` | T1 | `T` |
-| `mountain_hiking` | T2 | `E` |
-| `demanding_mountain_hiking` | T3 | `EE` |
-| `alpine_hiking` | T4 | `EE` |
-| `demanding_alpine_hiking` | T5 | `EEA` |
-| `difficult_alpine_hiking` | T6 | `EEA` |
+| `peak` | `natural=peak|volcano`, con nome | 9 |
+| `peak` | come sopra, senza nome | 14 |
+| `saddle` | `natural=saddle`, `mountain_pass=yes`, con nome | 12 |
 
-## contours.pmtiles
+Fino allo zoom 12, in ogni cella di 64 × 64 pixel restano al massimo 2 elementi.
+Ordine per importanza (i più importanti prima): cime prima dei colli; poi collegamento a
+Wikipedia/Wikidata; poi prominenza (`prominence`); poi quota.
 
-Curve di livello dal modello del terreno TINITALY, prodotte dalla pipeline Python.
+Attributi: `class`, `name` (può mancare per le cime), `ele` (metri, può mancare).
 
-| Layer | Zoom | Contenuto |
+## poi
+
+Punti di interesse. Le aree (es. rifugi disegnati come edifici) diventano un punto al loro interno.
+Ordine: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
+
+| `class` | Da OSM | Zoom minimo |
 |---|---|---|
-| `contour_index` | 11–12 | solo le direttrici (ogni 100 m) |
-| `contour` | dal 13 | tutte le curve (ogni 20 m) |
+| `alpine_hut` | `tourism=alpine_hut`; ristoranti con "rifugio" nel nome | 11 |
+| `wilderness_hut` | `tourism=wilderness_hut`; ricoveri con "bivacco" nel nome | 12 |
+| `farm_hut` | malghe, baite, casere; ristoranti, bar e caffè fuori dai paesi | 12 |
+| `shelter` | `amenity=shelter`, esclusi i ripari non escursionistici | 13 |
+| `spring` | `natural=spring` | 13 |
+| `drinking_water` | `amenity=drinking_water` | 14 |
+| `viewpoint` | `tourism=viewpoint` | 13 |
+| `lift_station` | `aerialway=station` | 13 |
+| `camp_site` | `tourism=camp_site` | 13 |
+| `parking` | `amenity=parking` | 13 |
+| `guidepost` | `tourism=information` + `information=guidepost` | 14 |
+
+`shelter` esclude `shelter_type=public_transport|picnic_shelter|field_shelter|sun_shelter|gazebo|changing_rooms`.
+`tourism=chalet` (case vacanze) non è incluso.
+
+Correzioni dal nome (`HutNames.kt`):
+- `amenity=restaurant|cafe|bar` (se non è anche `tourism=alpine_hut`): "rifugio"/"schutzhütte" → `alpine_hut`;
+  malga, alm, baita, casera, cason, kaser, stavolo, o parola in "-hütte" → `farm_hut`;
+  altrimenti `farm_hut` solo se fuori dai paesi.
+- `wilderness_hut` e `shelter`: "bivacco"/"biv"/"biwak"/"bivouac" → `wilderness_hut`; parole delle malghe → `farm_hut`.
+
+"Fuori dai paesi": fuori dalle aree `landuse=residential` allargate di 50 m (preparate dalla pipeline,
+`osm/residential.py`), e oltre 1,5 km da `place=city|town`, 600 m da `place=village`, 250 m da
+`place=hamlet` (luoghi mappati come punto).
 
 | Attributo | Valori | Significato |
 |---|---|---|
-| `ele` | numero | quota in metri |
-| `glacier` | `true`, `false` | `true` per i tratti su un ghiacciaio OSM (`natural=glacier`) |
+| `class` | vedi sopra | tipo di punto |
+| `name` | testo, può mancare | nome |
+| `ele` | numero intero, può mancare | quota in metri |
+| `operator` | testo, può mancare | gestore |
+| `phone` | testo, può mancare | da `phone`, `contact:phone` o `contact:mobile` |
+| `website` | testo, può mancare | da `website`, `contact:website` o `url` |
+| `capacity` | numero intero, può mancare | posti letto |
+| `opening_hours` | testo OSM, può mancare | orari, così come sono in OSM |
+| `drinkable` | `true`, `false`, può mancare | da `drinking_water=yes/no`; `true` per le fontane se non indicato |
+
+## place
+
+Nomi dei luoghi, solo con un nome. Le località disegnate come aree diventano un punto al loro interno.
+Ordine per importanza del tipo, poi per popolazione.
+
+| `class` | Da OSM (`place=`) | Zoom minimo |
+|---|---|---|
+| `city` | `city` | 6 |
+| `town` | `town` | 8 |
+| `village` | `village` | 10 |
+| `hamlet` | `hamlet` | 12 |
+| `locality` | `locality` | 13 |
+| `isolated_dwelling` | `isolated_dwelling` | 14 |
+
+Attributi: `class`, `name` (come in OSM; può essere bilingue), `population` (può mancare).

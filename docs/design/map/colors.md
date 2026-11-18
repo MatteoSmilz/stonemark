@@ -1,14 +1,12 @@
 # Colori della mappa
 
+Tavole di confronto in `boards/`: `palette-options.webp` (tavolozza), `patterns-options.webp` e
+`patterns-options-2.webp` (motivi di roccia e ghiaione).
+
 ## Copertura del suolo
 
-Scelta: tavolozza **B · Topografica** (confronto in `palette-options.webp`).
-
-Motivi:
-- tinte ben separate (verde, giallo, oliva, grigio, azzurro): restano distinguibili
-  anche sotto l'ombreggiatura, a differenza della tavolozza precedente, tutta chiara;
-- abbastanza chiare da lasciare il sentiero rosso come elemento più visibile (principio 1);
-- roccia e ghiaione distinti: sono i terreni più importanti in alta quota.
+Scelta: tavolozza **B · Topografica**. Tinte ben separate, che restano distinguibili sotto
+l'ombreggiatura, abbastanza chiare da lasciare i sentieri in primo piano (principio 1).
 
 | Classe | Colore |
 |---|---|
@@ -22,21 +20,22 @@ Motivi:
 | `wood` | `#a9cf8f` |
 | `wetland` | `#c7e2db` |
 | `farmland` | `#f1e8c4` |
+| `residential` | `#e6dcec` |
 
-I valori usati davvero sono in `android/app/src/main/assets/styles/stonemark/layers/`:
-questa tabella va aggiornata se cambiano.
+## Edifici
+
+Viola come le carte Kompass: `#b49bc9`, bordo `#9a7fb3`. Sopra l'ombreggiatura, quindi pieni
+anche sui versanti in ombra. Dallo zoom 12 (isolati, un po' trasparenti), dal 14 case singole.
 
 ## Motivi di roccia e ghiaione
 
-Scelta: roccia con tratti brevi e fitti (variante 3b delle tavole "Mappa – motivi"),
-ghiaione con puntini piccoli e fitti. Dallo zoom 12. Generati da
-`android/icons/map-patterns/generate_patterns.py`.
+Dallo zoom 12. Roccia: tratti brevi e fitti (variante 3b). Ghiaione: puntini piccoli e fitti.
+Generati da `android/icons/map-patterns/generate_patterns.py`.
 
 ## Curve di livello
 
-Colore `#9a6f45`. Curve normali più leggere, direttrici (ogni 100 m) più marcate;
-opacità e spessore crescono con lo zoom. Valori in `layers/30-contours.json`.
+Marrone `#9a6f45`, azzurro `#4f97c8` sui ghiacciai. Curve normali leggere,
+direttrici (ogni 100 m) più marcate; opacità e spessore crescono con lo zoom.
 
-## Da fare
-- Curve di livello azzurre sui ghiacciai (provate nella tavolozza, da fare nella pipeline).
-- Motivi per roccia e ghiaione.
+I valori usati davvero sono in `android/app/src/main/assets/styles/stonemark/layers/`:
+questo documento va aggiornato se cambiano.

@@ -14,16 +14,18 @@ Lo schema dei dati prodotti (layer, zoom, attributi) è descritto in
 
 Di solito non serve lanciarlo a mano: la pipeline (`stonemark-tiles osm`)
 lo compila e lo esegue. Dalla radice del progetto: `just check-profile` e `just osm`.
+Il profilo riceve dalla pipeline l'opzione `--residential`: un file WKT con le aree residenziali
+dell'area, usato per escludere i ristoranti nei paesi.
 
 ## Struttura
 
 | Package | Contenuto |
 |---|---|
-| `tiles` | avvio (`Main.kt`) e profilo, che passa ogni oggetto OSM a tutti i layer |
+| `tiles` | avvio (`Main.kt`, legge anche `--residential`) e profilo, che passa ogni oggetto OSM a tutti i layer |
 | `tiles.layers` | l'interfaccia `Layer` |
 | `tiles.layers.nature` | copertura del suolo, acqua, corsi d'acqua, cime |
 | `tiles.layers.transport` | strade e impianti a fune |
-| `tiles.layers.places` | località e punti di interesse |
+| `tiles.layers.places` | località, punti di interesse, edifici; nomi di rifugi e malghe (`HutNames`), centri abitati (`Settlements`) |
 | `tiles.layers.trails` | sentieri, difficoltà, percorsi numerati dalle relazioni OSM |
 | `tiles.util` | lettura dei tag e unione delle linee, comuni a tutti i layer |
 

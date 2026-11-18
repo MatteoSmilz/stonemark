@@ -2,17 +2,17 @@
 
 Font: Barlow Condensed (stretto: più nomi nello stesso spazio). Glifi in
 `android/app/src/main/assets/glyphs/`, generati da `android/fonts/build-glyphs.sh`.
-
 Tutte le etichette hanno un alone del colore dello sfondo (`#f6f2e8`), per il principio 1.
 
-| Etichetta | Font | Colore | Da zoom |
+| Etichetta | Font | Colore | Quando |
 |---|---|---|---|
-| città, paesi, frazioni | SemiBold | `#18231e` | dati |
-| località, case isolate | Medium Italic | `#4a5650` | dati |
-| cime e colli (nome e quota) | Medium | `#5a4632` | dati |
-| rifugi e bivacchi | Medium | `#8b3a1c` | 13 |
-| numeri dei sentieri | Medium | `#c0392b` | 13 |
-| corsi d'acqua | Medium Italic | `#3d7fb8` | 12 |
+| città, paesi, frazioni | SemiBold | `#18231e` | allo zoom dei dati |
+| località, case isolate | Medium Italic | `#4a5650` | allo zoom dei dati |
+| cime e colli (nome e quota) | Medium | `#5a4632` | allo zoom dei dati, sotto il simbolo |
+| rifugi | Medium | `#8b3a1c` | dallo zoom 12 (simbolo dall'11) |
+| bivacchi, casette vuote | Medium | `#8b3a1c` | dallo zoom 13 (simbolo dal 12) |
+| numeri dei sentieri | Medium | `#c0392b` | dallo zoom 13, di lato, ogni 200 px |
+| corsi d'acqua | Medium Italic | `#3d7fb8` | dallo zoom 12, lungo la linea |
 
 Priorità nelle collisioni, dalla più alta: località, numeri dei sentieri, corsi d'acqua,
-cime, rifugi. Cime e rifugi perdono solo il nome (`text-optional`), mai il simbolo.
+punti di interesse, cime. Punti di interesse e cime perdono solo il nome (`text-optional`), mai il simbolo.

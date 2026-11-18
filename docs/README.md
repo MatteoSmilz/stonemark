@@ -4,6 +4,6 @@
 |---|---|
 | [roadmap.md](roadmap.md) | fasi e stato del progetto |
 | [decisions/](decisions/) | decisioni importanti, con contesto e alternative scartate |
-| [design/](design/) | principi, struttura delle schermate, ricerca, bozze, icona dell'app |
+| [design/](design/) | principi, struttura delle schermate, ricerca, bozze, icona dell'app; `map/` per colori, sentieri, simboli ed etichette della mappa |
 | [map/schema.md](map/schema.md) | schema dei dati della mappa: layer, zoom, attributi |
 | [map/profile-roadmap.md](map/profile-roadmap.md) | passaggio dallo schema OpenMapTiles al profilo Stonemark |

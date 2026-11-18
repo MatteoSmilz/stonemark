@@ -1,6 +1,6 @@
 # tiles
 
-Pipeline che genera le mappe dell'app in formato PMTiles.
+Pipeline che genera le mappe dell'app in formato PMTiles, un'area alla volta.
 
 - I dati OpenStreetMap passano dal profilo Planetiler di Stonemark (`profile/`, Kotlin).
 - Ombreggiatura e curve di livello nascono dal modello del terreno TINITALY
@@ -8,60 +8,53 @@ Pipeline che genera le mappe dell'app in formato PMTiles.
 
 Requisiti: uv, Java 21, GDAL.
 
-## Generare un'area
+## Aree
 
-Tutti i file di un'area:
+Le aree di test sono in `areas.toml`: per ognuna, il riquadro (ovest, sud, est, nord, in gradi)
+e l'estratto OSM di Geofabrik da cui prendere i dati.
 
-    uv run stonemark-tiles area gran-paradiso 7.10,45.40,7.50,45.65
-
-Il riquadro si scrive come `ovest,sud,est,nord`, in gradi.
-Dalla radice del progetto, `just area` genera l'area di test.
+    uv run stonemark-tiles areas                    # elenco delle aree
+    uv run stonemark-tiles area dolomiti-sesto      # tutti i file di un'area
 
 Un file alla volta:
 
-    uv run stonemark-tiles osm gran-paradiso 7.10,45.40,7.50,45.65         # dati OSM (profilo Stonemark)
-    uv run stonemark-tiles hillshade gran-paradiso 7.10,45.40,7.50,45.65   # ombreggiatura
-    uv run stonemark-tiles contours gran-paradiso 7.10,45.40,7.50,45.65    # curve di livello
-    uv run stonemark-tiles dem gran-paradiso 7.10,45.40,7.50,45.65         # solo il modello del terreno ritagliato
+    uv run stonemark-tiles osm dolomiti-sesto        # dati OSM (profilo Stonemark)
+    uv run stonemark-tiles hillshade dolomiti-sesto  # ombreggiatura
+    uv run stonemark-tiles contours dolomiti-sesto   # curve di livello
+    uv run stonemark-tiles dem dolomiti-sesto        # solo il modello del terreno ritagliato
+    uv run stonemark-tiles fetch dolomiti-sesto      # solo i download
 
-Comandi del vecchio schema, da togliere al passo 11 della roadmap del profilo:
-
-    uv run stonemark-tiles build-area gran-paradiso 7.10,45.40,7.50,45.65  # dati OSM (OpenMapTiles)
-    uv run stonemark-tiles trails gran-paradiso 7.10,45.40,7.50,45.65      # sentieri estratti con GDAL
+Dalla radice del progetto: `just area <nome>`, `just osm <nome>`.
 
 ## Risultati
 
-Ogni area ha la sua cartella in `build/`:
+    build/<area>/
+        osm.pmtiles         dati OSM (schema in docs/map/schema.md)
+        hillshade.pmtiles   ombreggiatura, sole ombre
+        contours.pmtiles    curve di livello, azzurre sui ghiacciai
 
-    build/gran-paradiso/
-        osm.pmtiles         dati OSM, profilo Stonemark (schema in docs/map/schema.md)
-        hillshade.pmtiles   ombreggiatura del rilievo, sole ombre
-        contours.pmtiles    curve di livello (ogni 20 m, direttrici ogni 100 m)
-        base.pmtiles        vecchio schema OpenMapTiles (in uscita)
-        trails.pmtiles      vecchi sentieri estratti con GDAL (in uscita)
+Gli altri file nella cartella (GeoTIFF, GeoPackage, VRT, WKT, MBTiles) sono passaggi intermedi.
 
-Gli altri file nella cartella (GeoTIFF, GeoPackage, VRT, MBTiles) sono passaggi intermedi.
+## Dati
+
+Si scaricano da soli in `data/`, solo quelli che servono all'area:
+- lo strumento `pmtiles`;
+- l'estratto OpenStreetMap della ripartizione indicata in `areas.toml`;
+- i riquadri TINITALY 1.1 che coprono l'area, in `data/dem/tinitaly/`. Oltre i 1000 km di est
+  (UTM 32N) TINITALY usa un altro schema di nomi, non ancora supportato.
+
+Né `data/` né `build/` vanno committate.
 
 ## Struttura
 
 | Percorso | Contenuto |
 |---|---|
 | `src/stonemark_tiles/cli.py` | i comandi |
-| `src/stonemark_tiles/common/` | configurazione, riquadri, download, esecuzione di GDAL |
-| `src/stonemark_tiles/terrain/` | modello del terreno, ombreggiatura, curve di livello |
-| `src/stonemark_tiles/osm/` | dati OpenStreetMap con il profilo Stonemark |
+| `src/stonemark_tiles/common/` | configurazione, aree, riquadri, download, esecuzione di GDAL |
+| `src/stonemark_tiles/terrain/` | TINITALY, modello del terreno, ombreggiatura, curve, ghiacciai |
+| `src/stonemark_tiles/osm/` | profilo Stonemark e aree residenziali passate al profilo |
 | `profile/` | il profilo Planetiler (vedi il suo README) |
 | `tests/` | test della pipeline, con la stessa struttura di `src/` |
-
-## Dati
-
-Si scaricano da soli in `data/`, alle versioni indicate in `src/stonemark_tiles/common/config.py`:
-lo strumento `pmtiles` e l'estratto OpenStreetMap.
-
-I riquadri TINITALY vanno scaricati a mano da https://tinitaly.pi.ingv.it
-(area di download della versione 1.1) e messi, scompattati, in `data/dem/tinitaly/`.
-
-Né `data/` né `build/` vanno committate.
 
 ## Licenze dei dati
 
@@ -69,7 +62,6 @@ Né `data/` né `build/` vanno committate.
 - TINITALY: Tarquini S., Isola I., Favalli M., Battistini A., Dotta G. (2023).
   TINITALY, a digital elevation model of Italy with a 10 meters cell size
   (Version 1.1). INGV. https://doi.org/10.13127/tinitaly/1.1 — licenza CC BY 4.0.
-- Il vecchio schema OpenMapTiles richiede in più l'attribuzione "© OpenMapTiles".
 
 ## Controlli prima del commit
 
