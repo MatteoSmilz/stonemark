@@ -1,0 +1,19 @@
+[
+    {
+        "id": "road-tunnel",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "road",
+        "filter": ["==", ["get", "structure"], "tunnel"],
+        "paint": {
+            "line-color": "#8a8174",
+            "line-opacity": 0.7,
+            "line-width": [
+                "interpolate", ["exponential", 1.5], ["zoom"],
+                8, ["match", ["get", "class"], "motorway", 1.2, "trunk", 1, 0.6],
+                16, ["match", ["get", "class"], "motorway", 4, "trunk", 3.5, "primary", 3, 2]
+            ],
+            "line-dasharray": [3, 2]
+        }
+    }
+]

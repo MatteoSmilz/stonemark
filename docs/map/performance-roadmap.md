@@ -29,7 +29,7 @@ aree): misurava lo script, non la mappa.
   - statistiche per layer e zoom dei tasselli (opzione `--output-layerstats` di Planetiler);
   - protocollo: stessi percorsi di prova sulle stesse aree (Grigne, Dolomiti di Sesto, Gran Paradiso),
     con lo stesso zoom di partenza.
-- [ ] 1. **Misure di partenza** e obiettivi: peso massimo e medio dei tasselli per zoom,
+- [x] 1. **Misure di partenza** e obiettivi: peso massimo e medio dei tasselli per zoom,
   fotogrammi al secondo spostandosi su zone nuove.
 - [ ] 2. **Copertura del suolo**: semplificazione dei contorni (1/4 di pixel anche allo zoom 14),
   unione più forte agli zoom bassi, niente macchie minuscole.
