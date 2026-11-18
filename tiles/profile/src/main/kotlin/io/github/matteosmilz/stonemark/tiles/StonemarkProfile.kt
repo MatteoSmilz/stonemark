@@ -17,6 +17,7 @@ import io.github.matteosmilz.stonemark.tiles.layers.transport.RoadLayer
 import io.github.matteosmilz.stonemark.tiles.layers.trails.TrailLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterwayLayer
+import io.github.matteosmilz.stonemark.tiles.layers.places.BuildingLayer
 import io.github.matteosmilz.stonemark.tiles.layers.places.Settlements
 
 class StonemarkProfile(
@@ -27,6 +28,7 @@ class StonemarkProfile(
         LandcoverLayer(),
         WaterLayer(),
         WaterwayLayer(),
+        BuildingLayer(),
         RoadLayer(),
         AerialwayLayer(),
         PlaceLayer(),

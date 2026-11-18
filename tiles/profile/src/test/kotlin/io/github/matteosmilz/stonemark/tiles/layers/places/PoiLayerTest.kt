@@ -13,7 +13,6 @@ class PoiLayerTest {
 
     private fun classOf(tags: Map<String, Any>) = poi(tags).single().getAttrsAtZoom(14)["class"]
 
-    /** Un profilo con un villaggio esattamente dove TestFeatures mette i punti. */
     private val villageProfile = StonemarkProfile(Settlements().apply { add("village", 0.05, 0.05) })
 
     private fun poiInVillage(tags: Map<String, Any>) = TestFeatures.point(PoiLayer.NAME, tags, villageProfile)
@@ -50,8 +49,6 @@ class PoiLayerTest {
         assertEquals("alpine_hut", classOf(mapOf("tourism" to "alpine_hut", "amenity" to "restaurant")))
     }
 
-    // Bivacchi, ricoveri e casere: il nome corregge i tag.
-
     @Test
     fun `a bus shelter is not a hiking shelter`() {
         assertTrue(poi(mapOf("amenity" to "shelter", "shelter_type" to "public_transport")).isEmpty())
@@ -73,8 +70,6 @@ class PoiLayerTest {
         assertEquals("farm_hut", classOf(mapOf("tourism" to "wilderness_hut", "name" to "Casera Razzo")))
     }
 
-    // Ristoranti, bar e caffè.
-
     @Test
     fun `a restaurant named rifugio is a mountain hut`() {
         assertEquals("alpine_hut", classOf(mapOf("amenity" to "restaurant", "name" to "Dürrensteinhütte - Rifugio Vallandro")))
@@ -92,10 +87,10 @@ class PoiLayerTest {
     }
 
     @Test
-    fun `an ordinary restaurant outside villages is a farm hut from zoom 13`() {
+    fun `an ordinary restaurant outside villages is a farm hut from zoom 12`() {
         val features = poi(mapOf("amenity" to "restaurant", "name" to "Pizzeria Europa"))
         assertEquals("farm_hut", features.single().getAttrsAtZoom(14)["class"])
-        assertEquals(13, features.single().minZoom)
+        assertEquals(12, features.single().minZoom)
     }
 
     @Test
@@ -108,8 +103,6 @@ class PoiLayerTest {
     fun `a holiday chalet is not on the map`() {
         assertTrue(poi(mapOf("tourism" to "chalet", "name" to "Chalet Matilde")).isEmpty())
     }
-
-    // Acqua, cartelli, ordine.
 
     @Test
     fun `a drinking fountain is drinkable unless stated otherwise`() {

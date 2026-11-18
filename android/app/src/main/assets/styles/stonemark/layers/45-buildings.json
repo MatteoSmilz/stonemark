@@ -1,0 +1,14 @@
+[
+    {
+        "id": "building",
+        "type": "fill",
+        "source": "osm",
+        "source-layer": "building",
+        "minzoom": 12,
+        "paint": {
+            "fill-color": "#b49bc9",
+            "fill-outline-color": "#9a7fb3",
+            "fill-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0.7, 14, 1]
+        }
+    }
+]
