@@ -1,4 +1,2 @@
-date,commit,label,area,osm_kb,max_tile_kb,fps_avg,fps_min
-2026-11-18,5d75274+,"partenza",grigne,3708,123,8,0
-2026-11-18,5d75274+,"partenza",dolomiti-sesto,2918,93,8,0
-2026-11-18,5d75274+,"partenza",gran-paradiso,4222,81,8,0
+date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
+2026-11-18,d6bfb71+,"partenza",grigne,3708,123,8,372,82

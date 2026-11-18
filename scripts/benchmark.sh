@@ -8,7 +8,6 @@ APP=io.github.matteosmilz.stonemark
 CSV=docs/map/performance.csv
 LOG=/tmp/stonemark-benchmark.log
 
-# Il commit misurato; "+" se ci sono modifiche non ancora committate.
 COMMIT="$(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo +)"
 DATE="$(date +%Y-%m-%d)"
 
@@ -23,37 +22,41 @@ max_tile_kb() {
         END { printf "%d", max / 1024 }'
 }
 
-[ -f "$CSV" ] || echo "date,commit,label,area,osm_kb,max_tile_kb,fps_avg,fps_min" > "$CSV"
+[ -f "$CSV" ] || echo "date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky" > "$CSV"
 : > "$LOG"
+
+for area in "${AREAS[@]}"; do
+    echo "$area: genero i dati"
+    just osm "$area" >> "$LOG" 2>&1
+done
 
 echo "Installo la build profile (dettagli in $LOG)"
 just emu >> "$LOG" 2>&1
 (cd android && ./gradlew --quiet installProfile) >> "$LOG" 2>&1
 
 for area in "${AREAS[@]}"; do
-    echo "$area: genero e copio i dati"
-    just osm "$area" >> "$LOG" 2>&1
+    echo "$area: copio i dati e misuro"
     just push-area "$area" >> "$LOG" 2>&1
 
     osm_kb=$(( $(stat -c %s "tiles/build/$area/osm.pmtiles") / 1024 ))
     tile_kb=$(max_tile_kb "tiles/build/$area/osm.pmtiles.layerstats.tsv.gz")
 
-    avgs=()
-    mins=()
+    fpss=()
+    worsts=()
+    jankies=()
     for run in $(seq "$RUNS"); do
-        adb shell am force-stop "$APP"
-        adb shell am start -n "$APP/.MainActivity" --es area "$area" > /dev/null
-        sleep 8
-        read -r avg min < <(scripts/measure-fps.sh)
-        avgs+=("$avg")
-        mins+=("$min")
-        echo "  misura $run: media $avg fps, minimo $min fps"
+        read -r fps worst janky < <(scripts/measure-map.sh "$area")
+        fpss+=("$fps")
+        worsts+=("$worst")
+        jankies+=("$janky")
+        echo "  misura $run: $fps fps, fotogramma più lento $worst ms, scatti $janky"
     done
 
-    avg=$(median "${avgs[@]}")
-    min=$(median "${mins[@]}")
-    echo "$DATE,$COMMIT,\"$LABEL\",$area,$osm_kb,$tile_kb,$avg,$min" >> "$CSV"
-    echo "  $area: osm $osm_kb KB, tassello max $tile_kb KB, mediana: media $avg fps, minimo $min fps"
+    fps=$(median "${fpss[@]}")
+    worst=$(median "${worsts[@]}")
+    janky=$(median "${jankies[@]}")
+    echo "$DATE,$COMMIT,\"$LABEL\",$area,$osm_kb,$tile_kb,$fps,$worst,$janky" >> "$CSV"
+    echo "  $area: osm $osm_kb KB, tassello max $tile_kb KB, mediana: $fps fps, $worst ms, $janky scatti"
 done
 
 echo "Risultati aggiunti a $CSV"

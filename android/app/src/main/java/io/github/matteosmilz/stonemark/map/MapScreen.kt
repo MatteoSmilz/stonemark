@@ -12,6 +12,7 @@ import org.maplibre.android.camera.CameraPosition
 fun MapScreen(
     modifier: Modifier = Modifier,
     area: TestAreas.Area = TestAreas.CURRENT,
+    runBenchmark: Boolean = false,
 ) {
     val context = LocalContext.current
     val area = TestAreas.CURRENT
@@ -28,6 +29,7 @@ fun MapScreen(
         style = style,
         initialCamera = camera,
         modifier = modifier.fillMaxSize(),
+        runBenchmark = runBenchmark,
     )
 }
 

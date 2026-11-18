@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+AREA="${1:?Uso: scripts/measure-map.sh <area>}"
+APP=io.github.matteosmilz.stonemark
+TIMEOUT_S=40
+
+adb logcat -c
+adb shell am force-stop "$APP"
+adb shell am start -n "$APP/.MainActivity" --activity-clear-task --es area "$AREA" --ez benchmark true > /dev/null
+
+for _ in $(seq "$TIMEOUT_S"); do
+    sleep 1
+    line=$(adb logcat -d -s StonemarkBenchmark:D | grep "result" || true)
+    if [ -n "$line" ]; then
+        opened=$(adb logcat -d -s StonemarkBenchmark:D | sed -nE 's/.*area=([a-z-]+).*/\1/p' | tail -1)
+        if [ "$opened" != "$AREA" ]; then
+            echo "L'app si è aperta su \"$opened\" invece che su \"$AREA\"" >&2
+            exit 1
+        fi
+        echo "$line" | sed -E 's/.*fps=([0-9]+) worst_ms=([0-9]+) janky=([0-9]+).*/\1 \2 \3/'
+        exit 0
+    fi
+done
+
+echo "Nessun risultato dopo $TIMEOUT_S secondi: la build profile è installata?" >&2
+exit 1

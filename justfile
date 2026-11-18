@@ -105,12 +105,12 @@ run-profile: emu
     adb shell am force-stop {{app_id}}
     adb shell am start -n {{app_id}}/.MainActivity
 
-# Misura i fotogrammi al secondo spostando la mappa sempre allo stesso modo (prima: just run-profile)
-measure:
+# Misura la velocità della mappa su un'area (build profile già installata)
+measure area=test_area:
     #!/usr/bin/env bash
     set -euo pipefail
-    read -r avg min < <(scripts/measure-fps.sh)
-    echo "media $avg fps, minimo $min fps"
+    read -r fps worst janky < <(scripts/measure-map.sh "{{area}}")
+    echo "$fps fps, fotogramma più lento $worst ms, scatti $janky"
 
 # Misura tutte le aree di prova, 3 volte ciascuna, e aggiunge i risultati a docs/map/performance.csv
 benchmark label:

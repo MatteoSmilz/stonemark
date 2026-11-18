@@ -11,12 +11,14 @@ suolo no. Non dipende dall'emulatore (KVM attivo, 6 core, 4 GB) né dal CheckJNI
     just benchmark "descrizione del passo"
 
 Per ogni area di prova (Grigne, Dolomiti di Sesto, Gran Paradiso): rigenera `osm.pmtiles`, lo copia
-sull'emulatore, apre la build profile su quell'area allo zoom 14, la sposta con dodici trascinamenti
-sempre uguali, tre volte riavviando l'app, e prende la mediana. I risultati si aggiungono a
-`performance.csv`, con data, commit (con "+" se c'erano modifiche non committate), peso del file,
-tassello più pesante, media e minimo dei fotogrammi al secondo.
+sull'emulatore, apre la build profile su quell'area allo zoom 14. Dopo 5 secondi l'app sposta la mappa
+da sola (`MapBenchmark`): dodici spostamenti continui di due terzi di schermo, senza pause.
+Misure: fotogrammi al secondo durante il movimento, fotogramma più lento (ms), scatti (fotogrammi oltre
+50 ms). Tre misure per area, riavviando l'app, mediana. Risultati in `performance.csv`.
 
-Dettagli per layer e zoom: `just stats <area>`.
+Prima versione scartata: trascinamenti simulati con `adb` e fotogrammi al secondo di MapLibre. Le pause
+tra un trascinamento e l'altro facevano crollare il valore (minimo sempre 0, stessa media per tutte le
+aree): misurava lo script, non la mappa.
 
 ## Passi
 - [ ] 0. **Strumenti di misura**
@@ -59,3 +61,8 @@ Tre strade valutate:
 ## Misure
 
 In `performance.csv`, una riga per area per ogni misura.
+
+## Obiettivi
+- Nessun tassello oltre i 50 KB compressi agli zoom 9–12.
+- Allo zoom 14, spostandosi su zone nuove: almeno 30 fotogrammi al secondo, fotogramma più lento
+  sotto i 100 ms, pochi scatti. Da verificare anche sul telefono vero.

@@ -1,10 +1,11 @@
 package io.github.matteosmilz.stonemark.map
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import io.github.matteosmilz.stonemark.BuildConfig
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.maps.Style
 
@@ -13,18 +14,21 @@ fun MapLibreMap(
     style: Style.Builder,
     initialCamera: CameraPosition,
     modifier: Modifier = Modifier,
+    runBenchmark: Boolean = false,
 ) {
     val mapView = rememberMapViewWithLifecycle()
 
     LaunchedEffect(mapView, style) {
         mapView.getMapAsync { map ->
-            map.setStyle(style)
-            map.cameraPosition = initialCamera
-            if (BuildConfig.PERFORMANCE_TEST) {
-                FpsMonitor.attach(map)
+            map.setStyle(style) {
+                if (runBenchmark) {
+                    Handler(Looper.getMainLooper()).postDelayed({ MapBenchmark.run(mapView, map) }, BENCHMARK_DELAY_MS)
+                }
             }
+            map.cameraPosition = initialCamera
         }
     }
 
     AndroidView(factory = { mapView }, modifier = modifier)
 }
+private const val BENCHMARK_DELAY_MS = 5_000L
