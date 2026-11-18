@@ -30,6 +30,7 @@ def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
             f"--bounds={bounds}",
             f"--residential={residential_file}",
             f"--output={output}",
+            "--output_layerstats=true",
             "--force",
         ],
         cwd=config.TILES_DIR,

@@ -1,7 +1,7 @@
 import argparse
 
-from stonemark_tiles.common import areas, download
-from stonemark_tiles.osm import profile
+from stonemark_tiles.common import areas, config, download
+from stonemark_tiles.osm import profile, stats
 from stonemark_tiles.terrain import contours, dem, hillshade
 
 
@@ -44,6 +44,16 @@ def run_area(args: argparse.Namespace) -> None:
     run_contours(args)
 
 
+def run_stats(args: argparse.Namespace) -> None:
+    path = config.BUILD_DIR / args.area.name / "osm.pmtiles.layerstats.tsv.gz"
+    stats_table = stats.load(path)
+    print("Layer più pesante per zoom (KB, non compresso):")
+    print(stats.max_kb_by_layer(stats_table).to_string())
+    print()
+    print("Tassello più pesante per zoom (KB, compresso):")
+    print(stats.max_kb_by_zoom(stats_table).to_string())
+
+
 def add_area_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("area", type=areas.get, help="nome dell'area in areas.toml")
 
@@ -65,6 +75,7 @@ def main() -> None:
         ("contours", "genera le curve di livello di un'area", run_contours),
         ("osm", "genera i dati OSM di un'area con il profilo Stonemark", run_osm),
         ("area", "genera tutti i file di un'area", run_area),
+        ("stats", "statistiche dei tasselli di osm.pmtiles di un'area", run_stats),
     ]
     for name, help_text, handler in area_commands:
         command = commands.add_parser(name, help=help_text)

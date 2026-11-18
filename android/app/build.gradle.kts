@@ -13,6 +13,10 @@ android {
         version = release(37)
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "io.github.matteosmilz.stonemark"
         minSdk = 26
@@ -21,6 +25,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "PERFORMANCE_TEST", "false")
     }
 
     buildTypes {
@@ -34,6 +39,7 @@ android {
             initWith(getByName("debug"))
             isDebuggable = false
             matchingFallbacks += "debug"
+            buildConfigField("boolean", "PERFORMANCE_TEST", "true")
         }
     }
     compileOptions {

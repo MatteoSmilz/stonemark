@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import io.github.matteosmilz.stonemark.BuildConfig
 import org.maplibre.android.camera.CameraPosition
 
 @Composable
@@ -17,7 +18,7 @@ fun MapScreen(modifier: Modifier = Modifier) {
     val camera = remember {
         CameraPosition.Builder()
             .target(area.center)
-            .zoom(area.zoom)
+            .zoom(if (BuildConfig.PERFORMANCE_TEST) PERFORMANCE_ZOOM else area.zoom)
             .build()
     }
     MapLibreMap(
@@ -26,3 +27,5 @@ fun MapScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
     )
 }
+
+private const val PERFORMANCE_ZOOM = 14.0

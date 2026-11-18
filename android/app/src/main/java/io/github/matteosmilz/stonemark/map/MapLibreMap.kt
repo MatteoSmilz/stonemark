@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import io.github.matteosmilz.stonemark.BuildConfig
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.maps.Style
 
@@ -19,6 +20,9 @@ fun MapLibreMap(
         mapView.getMapAsync { map ->
             map.setStyle(style)
             map.cameraPosition = initialCamera
+            if (BuildConfig.PERFORMANCE_TEST) {
+                FpsMonitor.attach(map)
+            }
         }
     }
 

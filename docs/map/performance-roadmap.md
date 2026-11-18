@@ -6,11 +6,15 @@ delle aree in triangoli), non il disegno. Causa: i dati del profilo sono pensati
 non ancora per il peso. Prova principale: con la sola acqua la mappa è fluida; con la copertura del
 suolo no. Non dipende dall'emulatore (KVM attivo, 6 core, 4 GB) né dal CheckJNI.
 
-## Regole
-- Ogni passo si misura prima e dopo, con lo stesso protocollo.
-- Le misure si fanno con `just run-profile` (non di debug), mai con `just run`.
-- Un'ottimizzazione che non migliora le misure si toglie.
-- La misura definitiva è il telefono vero (Nothing Phone 4a), appena possibile.
+## Protocollo di misura
+1. Generare l'area: `just area <nome>`; peso con `just sizes <nome>`, tasselli con `just stats <nome>`.
+2. Copiare e installare: `just push-area <nome>`, poi `just run-profile` (la mappa si apre allo zoom 14
+   al centro dell'area di `TestAreas`).
+3. Aspettare che la prima schermata sia caricata, poi `just measure`: dodici trascinamenti sempre uguali,
+   con media e minimo dei fotogrammi al secondo.
+4. Ripetere la misura tre volte, riavviando l'app ogni volta (`just run-profile`), e annotare la mediana.
+   Riavviare serve a non misurare tasselli già in memoria.
+5. Aree di prova: Grigne, Dolomiti di Sesto, Gran Paradiso.
 
 ## Passi
 - [ ] 0. **Strumenti di misura**
