@@ -54,6 +54,27 @@ push-area name=test_area: emu
     adb shell mkdir -p {{device_maps}}/{{name}}
     cd tiles/build/{{name}} && adb push osm.pmtiles hillshade.pmtiles contours.pmtiles {{device_maps}}/{{name}}/
 
+# Pesi dei file .pmtiles di un'area, o di tutte le aree generate se non indichi un nome
+sizes name="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd tiles/build
+    if [ -n "{{name}}" ]; then
+        areas="{{name}}"
+    else
+        areas=$(ls -d */ | tr -d /)
+    fi
+    for area in $areas; do
+        total=0
+        echo "$area"
+        for file in "$area"/*.pmtiles; do
+            bytes=$(stat -c %s "$file")
+            total=$((total + bytes))
+            printf "    %-20s %8s\n" "$(basename "$file")" "$(numfmt --to=iec --suffix=B "$bytes")"
+        done
+        printf "    %-20s %8s\n" "totale" "$(numfmt --to=iec --suffix=B "$total")"
+    done
+
 # Formatta il codice di core e tiles
 fmt:
     cd core && cargo fmt
@@ -77,3 +98,9 @@ check-profile:
 
 # Tutti i controlli
 check: check-core check-tiles check-profile
+
+# Installa la versione per le prove di velocità (non di debug) e la riavvia
+run-profile: emu
+    cd android && ./gradlew installProfile
+    adb shell am force-stop {{app_id}}
+    adb shell am start -n {{app_id}}/.MainActivity
