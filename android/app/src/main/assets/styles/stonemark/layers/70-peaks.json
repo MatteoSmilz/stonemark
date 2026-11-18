@@ -4,6 +4,7 @@
         "type": "symbol",
         "source": "osm",
         "source-layer": "peak",
+        "filter": ["!=", ["get", "famous"], true],
         "layout": {
             "icon-image": ["concat", "peak-", ["get", "class"]],
             "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 13, 0.85, 16, 1.1],
@@ -11,11 +12,7 @@
             "text-field": [
                 "case",
                 ["all", ["has", "name"], ["has", "ele"]],
-                ["format",
-                    ["get", "name"], {},
-                    "\n", {},
-                    ["to-string", ["get", "ele"]], { "font-scale": 0.85 }
-                ],
+                ["format", ["get", "name"], {}, "\n", {}, ["to-string", ["get", "ele"]], { "font-scale": 0.85 }],
                 ["has", "name"], ["get", "name"],
                 ["has", "ele"], ["to-string", ["get", "ele"]],
                 ""
@@ -24,6 +21,37 @@
             "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10, 13, 12, 16, 14],
             "text-anchor": "top",
             "text-offset": [0, 0.7],
+            "text-max-width": 8,
+            "text-optional": true
+        },
+        "paint": {
+            "text-color": "#5a4632",
+            "text-halo-color": "#f6f2e8",
+            "text-halo-width": 1.5,
+            "text-halo-blur": 0.4
+        }
+    },
+    {
+        "id": "peak-famous",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "peak",
+        "filter": ["==", ["get", "famous"], true],
+        "layout": {
+            "icon-image": ["concat", "peak-", ["get", "class"]],
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 13, 0.85, 16, 1.1],
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true,
+            "text-field": [
+                "case",
+                ["has", "ele"],
+                ["format", ["get", "name"], {}, "\n", {}, ["to-string", ["get", "ele"]], { "font-scale": 0.85 }],
+                ["get", "name"]
+            ],
+            "text-font": ["literal", ["barlow-condensed-medium"]],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10, 13, 12, 16, 14],
+            "text-variable-anchor": ["bottom", "top", "left", "right"],
+            "text-radial-offset": 0.8,
             "text-max-width": 8,
             "text-optional": true
         },

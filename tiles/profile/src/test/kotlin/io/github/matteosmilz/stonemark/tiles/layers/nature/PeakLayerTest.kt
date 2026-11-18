@@ -77,5 +77,6 @@ class PeakLayerTest {
             ),
         )
         assertEquals(1, features.size)
+        assertEquals(true, features.single().getAttrsAtZoom(14)["famous"])
     }
 }

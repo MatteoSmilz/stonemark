@@ -11,5 +11,5 @@ object TestAreas {
     val APUANE = Area("apuane", LatLng(44.07, 10.27), 11.5)
     val GRAN_SASSO = Area("gran-sasso", LatLng(42.47, 13.57), 11.5)
 
-    val CURRENT = DOLOMITI_SESTO
+    val CURRENT = GRIGNE
 }

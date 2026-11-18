@@ -21,7 +21,9 @@ il nome deve coincidere esattamente con quello costruito dallo stile.
 | P su quadrato blu | `parking` | parcheggio |
 
 Cartelli e panorami restano nei dati ma non sono disegnati.
-Quando un punto di interesse e una cima si sovrappongono, vince il punto di interesse
+Quando un punto di interesse e una cima si sovrappongono, vince il punto di interesse (es. un bivacco
+su una forcella). Eccezione: le cime famose (con Wikipedia/Wikidata) si vedono sempre, anche sotto
+un rifugio in vetta, con il nome sopra il triangolo.
 (es. un bivacco su una forcella).
 
 ## Cime

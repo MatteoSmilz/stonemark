@@ -160,7 +160,8 @@ Fino allo zoom 12, in ogni cella di 64 × 64 pixel restano al massimo 2 elementi
 Ordine per importanza (i più importanti prima): cime prima dei colli; poi collegamento a
 Wikipedia/Wikidata; poi prominenza (`prominence`); poi quota.
 
-Attributi: `class`, `name` (può mancare per le cime), `ele` (metri, può mancare).
+Attributi: `class`, `name` (può mancare per le cime), `ele` (metri, può mancare),
+`famous` (`true` se ha un collegamento a Wikipedia o Wikidata).
 
 ## poi
 

@@ -25,6 +25,7 @@ class PeakLayer : Layer {
             .setAttr("class", peakClass)
             .setAttr("name", peakName)
             .setAttr("ele", ele)
+            .setAttr("famous", famous)
     }
 
     private fun classify(source: SourceFeature): String? = when {
