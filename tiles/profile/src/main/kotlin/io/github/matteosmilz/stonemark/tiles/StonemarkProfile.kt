@@ -17,8 +17,11 @@ import io.github.matteosmilz.stonemark.tiles.layers.transport.RoadLayer
 import io.github.matteosmilz.stonemark.tiles.layers.trails.TrailLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterwayLayer
+import io.github.matteosmilz.stonemark.tiles.layers.places.Settlements
 
-class StonemarkProfile : Profile {
+class StonemarkProfile(
+    private val settlements: Settlements = Settlements(),
+) : Profile {
 
     private val layers: List<Layer> = listOf(
         LandcoverLayer(),
@@ -28,11 +31,15 @@ class StonemarkProfile : Profile {
         AerialwayLayer(),
         PlaceLayer(),
         PeakLayer(),
-        PoiLayer(),
+        PoiLayer(settlements),
         TrailLayer(),
     )
 
     private val layersByName: Map<String, Layer> = layers.associateBy { it.name }
+
+    override fun preprocessOsmNode(node: OsmElement.Node) {
+        settlements.add(node.getString("place"), node.lon(), node.lat())
+    }
 
     override fun preprocessOsmRelation(relation: OsmElement.Relation): List<OsmRelationInfo>? =
         HikingRoutes.fromRelation(relation)?.let { listOf(it) }

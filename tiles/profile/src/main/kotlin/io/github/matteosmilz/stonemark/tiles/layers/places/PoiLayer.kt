@@ -5,7 +5,7 @@ import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
 import io.github.matteosmilz.stonemark.tiles.utils.Tags
 
-class PoiLayer : Layer {
+class PoiLayer(private val settlements: Settlements) : Layer {
 
     override val name = NAME
 
@@ -30,11 +30,22 @@ class PoiLayer : Layer {
             .setAttr("drinkable", drinkable(source, poi))
     }
 
-    private fun classify(source: SourceFeature): Poi? = when {
+    private fun classify(source: SourceFeature): Poi? {
+        val words = HutNames.words(source.getString("name"))
+        if (source.getString("amenity") in EATERY_AMENITIES && !source.hasTag("tourism", "alpine_hut")) {
+            return eatery(source, words)
+        }
+        val byTags = classifyByTags(source) ?: return null
+        if (byTags == WILDERNESS_HUT || byTags == SHELTER) {
+            return shelterByName(words) ?: byTags
+        }
+        return byTags
+    }
+
+    private fun classifyByTags(source: SourceFeature): Poi? = when {
         source.hasTag("tourism", "alpine_hut") -> ALPINE_HUT
         source.hasTag("tourism", "wilderness_hut") -> WILDERNESS_HUT
         source.hasTag("amenity", "shelter") && source.getString("shelter_type") !in NOT_HIKING_SHELTERS -> SHELTER
-        source.hasTag("amenity", "restaurant") || source.hasTag("tourism", "chalet") -> RESTAURANT
         source.hasTag("natural", "spring") -> SPRING
         source.hasTag("amenity", "drinking_water") -> DRINKING_WATER
         source.hasTag("tourism", "viewpoint") -> VIEWPOINT
@@ -43,6 +54,24 @@ class PoiLayer : Layer {
         source.hasTag("amenity", "parking") -> PARKING
         source.hasTag("tourism", "information") && source.hasTag("information", "guidepost") -> GUIDEPOST
         else -> null
+    }
+
+    private fun eatery(source: SourceFeature, words: List<String>): Poi? = when {
+        HutNames.isNamedMountainHut(words) -> ALPINE_HUT
+        HutNames.isFarmHut(words) || HutNames.isGenericHutte(words) -> FARM_HUT
+        isInSettlement(source) -> null
+        else -> FARM_HUT
+    }
+
+    private fun shelterByName(words: List<String>): Poi? = when {
+        HutNames.isBivouac(words) -> WILDERNESS_HUT
+        HutNames.isFarmHut(words) -> FARM_HUT
+        else -> null
+    }
+
+    private fun isInSettlement(source: SourceFeature): Boolean {
+        val location = source.latLonGeometry().centroid
+        return settlements.contains(location.x, location.y)
     }
 
     private fun drinkable(source: SourceFeature, poi: Poi): Boolean? {
@@ -58,7 +87,7 @@ class PoiLayer : Layer {
         private val ALPINE_HUT = Poi("alpine_hut", 11, 0)
         private val WILDERNESS_HUT = Poi("wilderness_hut", 12, 1)
         private val SHELTER = Poi("shelter", 13, 2)
-        private val RESTAURANT = Poi("restaurant", 14, 3)
+        private val FARM_HUT = Poi("farm_hut", 13, 3)
         private val SPRING = Poi("spring", 13, 4)
         private val DRINKING_WATER = Poi("drinking_water", 14, 5)
         private val VIEWPOINT = Poi("viewpoint", 13, 6)
@@ -66,6 +95,8 @@ class PoiLayer : Layer {
         private val CAMP_SITE = Poi("camp_site", 13, 8)
         private val PARKING = Poi("parking", 13, 9)
         private val GUIDEPOST = Poi("guidepost", 14, 10)
+
+        private val EATERY_AMENITIES = setOf("restaurant", "cafe", "bar")
 
         private val NOT_HIKING_SHELTERS = setOf(
             "public_transport",

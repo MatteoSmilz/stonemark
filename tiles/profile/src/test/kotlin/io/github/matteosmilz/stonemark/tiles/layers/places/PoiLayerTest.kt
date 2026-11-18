@@ -1,5 +1,6 @@
 package io.github.matteosmilz.stonemark.tiles.layers.places
 
+import io.github.matteosmilz.stonemark.tiles.StonemarkProfile
 import io.github.matteosmilz.stonemark.tiles.TestFeatures
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,6 +10,13 @@ import kotlin.test.assertTrue
 class PoiLayerTest {
 
     private fun poi(tags: Map<String, Any>) = TestFeatures.point(PoiLayer.NAME, tags)
+
+    private fun classOf(tags: Map<String, Any>) = poi(tags).single().getAttrsAtZoom(14)["class"]
+
+    /** Un profilo con un villaggio esattamente dove TestFeatures mette i punti. */
+    private val villageProfile = StonemarkProfile(Settlements().apply { add("village", 0.05, 0.05) })
+
+    private fun poiInVillage(tags: Map<String, Any>) = TestFeatures.point(PoiLayer.NAME, tags, villageProfile)
 
     @Test
     fun `an alpine hut keeps its details`() {
@@ -38,26 +46,70 @@ class PoiLayerTest {
     }
 
     @Test
+    fun `a hut with a restaurant stays a hut`() {
+        assertEquals("alpine_hut", classOf(mapOf("tourism" to "alpine_hut", "amenity" to "restaurant")))
+    }
+
+    // Bivacchi, ricoveri e casere: il nome corregge i tag.
+
+    @Test
     fun `a bus shelter is not a hiking shelter`() {
         assertTrue(poi(mapOf("amenity" to "shelter", "shelter_type" to "public_transport")).isEmpty())
     }
 
     @Test
-    fun `a shelter without type is included`() {
-        assertEquals("shelter", poi(mapOf("amenity" to "shelter"))[0].getAttrsAtZoom(14)["class"])
+    fun `a shelter without a telling name stays a shelter`() {
+        assertEquals("shelter", classOf(mapOf("amenity" to "shelter", "name" to "Ricovero Comici")))
     }
 
     @Test
-    fun `restaurants and chalets share one class`() {
-        assertEquals("restaurant", poi(mapOf("amenity" to "restaurant"))[0].getAttrsAtZoom(14)["class"])
-        assertEquals("restaurant", poi(mapOf("tourism" to "chalet"))[0].getAttrsAtZoom(14)["class"])
+    fun `a bivouac mapped as a shelter is a wilderness hut`() {
+        assertEquals("wilderness_hut", classOf(mapOf("amenity" to "shelter", "shelter_type" to "basic_hut", "name" to "Bivacco Fanton")))
+        assertEquals("wilderness_hut", classOf(mapOf("amenity" to "shelter", "name" to "Biv. Musatti")))
     }
 
     @Test
-    fun `a hut with a restaurant stays a hut`() {
-        val features = poi(mapOf("tourism" to "alpine_hut", "amenity" to "restaurant"))
-        assertEquals("alpine_hut", features[0].getAttrsAtZoom(14)["class"])
+    fun `a casera mapped as a wilderness hut is a farm hut`() {
+        assertEquals("farm_hut", classOf(mapOf("tourism" to "wilderness_hut", "name" to "Casera Razzo")))
     }
+
+    // Ristoranti, bar e caffè.
+
+    @Test
+    fun `a restaurant named rifugio is a mountain hut`() {
+        assertEquals("alpine_hut", classOf(mapOf("amenity" to "restaurant", "name" to "Dürrensteinhütte - Rifugio Vallandro")))
+    }
+
+    @Test
+    fun `a generic hutte is a farm hut`() {
+        assertEquals("farm_hut", classOf(mapOf("amenity" to "cafe", "name" to "Rudi-Hütte")))
+    }
+
+    @Test
+    fun `a farm hut is kept even inside a village`() {
+        val features = poiInVillage(mapOf("amenity" to "restaurant", "name" to "Malga Misurina"))
+        assertEquals("farm_hut", features.single().getAttrsAtZoom(14)["class"])
+    }
+
+    @Test
+    fun `an ordinary restaurant outside villages is a farm hut from zoom 13`() {
+        val features = poi(mapOf("amenity" to "restaurant", "name" to "Pizzeria Europa"))
+        assertEquals("farm_hut", features.single().getAttrsAtZoom(14)["class"])
+        assertEquals(13, features.single().minZoom)
+    }
+
+    @Test
+    fun `an ordinary restaurant inside a village is not on the map`() {
+        assertTrue(poiInVillage(mapOf("amenity" to "restaurant", "name" to "Pizzeria Europa")).isEmpty())
+        assertTrue(poiInVillage(mapOf("amenity" to "bar")).isEmpty())
+    }
+
+    @Test
+    fun `a holiday chalet is not on the map`() {
+        assertTrue(poi(mapOf("tourism" to "chalet", "name" to "Chalet Matilde")).isEmpty())
+    }
+
+    // Acqua, cartelli, ordine.
 
     @Test
     fun `a drinking fountain is drinkable unless stated otherwise`() {
@@ -73,8 +125,7 @@ class PoiLayerTest {
 
     @Test
     fun `a guidepost needs both tags`() {
-        val guidepost = poi(mapOf("tourism" to "information", "information" to "guidepost"))
-        assertEquals("guidepost", guidepost[0].getAttrsAtZoom(14)["class"])
+        assertEquals("guidepost", classOf(mapOf("tourism" to "information", "information" to "guidepost")))
         assertTrue(poi(mapOf("tourism" to "information", "information" to "board")).isEmpty())
     }
 
