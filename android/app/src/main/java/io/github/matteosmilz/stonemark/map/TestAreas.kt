@@ -12,4 +12,8 @@ object TestAreas {
     val GRAN_SASSO = Area("gran-sasso", LatLng(42.47, 13.57), 11.5)
 
     val CURRENT = GRIGNE
+
+    val ALL = listOf(GRAN_PARADISO, DOLOMITI_SESTO, GRIGNE, APUANE, GRAN_SASSO)
+
+    fun byName(name: String?): Area = ALL.firstOrNull { it.name == name } ?: CURRENT
 }

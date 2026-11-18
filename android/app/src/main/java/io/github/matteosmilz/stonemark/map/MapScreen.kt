@@ -9,7 +9,10 @@ import io.github.matteosmilz.stonemark.BuildConfig
 import org.maplibre.android.camera.CameraPosition
 
 @Composable
-fun MapScreen(modifier: Modifier = Modifier) {
+fun MapScreen(
+    modifier: Modifier = Modifier,
+    area: TestAreas.Area = TestAreas.CURRENT,
+) {
     val context = LocalContext.current
     val area = TestAreas.CURRENT
     val style = remember {

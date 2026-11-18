@@ -105,24 +105,20 @@ run-profile: emu
     adb shell am force-stop {{app_id}}
     adb shell am start -n {{app_id}}/.MainActivity
 
-    # Misura i fotogrammi al secondo spostando la mappa sempre allo stesso modo (prima: just run-profile)
+# Misura i fotogrammi al secondo spostando la mappa sempre allo stesso modo (prima: just run-profile)
 measure:
     #!/usr/bin/env bash
     set -euo pipefail
-    swipe() { adb shell input swipe "$1" "$2" "$3" "$4" 400; sleep 0.6; }
-    adb logcat -c
-    for i in 1 2 3; do swipe 900 1200 180 1200; done
-    for i in 1 2 3; do swipe 540 1900 540 500; done
-    for i in 1 2 3; do swipe 180 1200 900 1200; done
-    for i in 1 2 3; do swipe 540 500 540 1900; done
-    sleep 1
-    adb logcat -d -s StonemarkFps:D | awk '/fps/ {
-        v = $NF + 0; sum += v; n++
-        if (n == 1 || v < min) min = v
-    } END {
-        if (n == 0) { print "Nessun dato: la build profile è installata e aperta?"; exit 1 }
-        printf "campioni %d, media %.0f fps, minimo %.0f fps\n", n, sum / n, min
-    }'
+    read -r avg min < <(scripts/measure-fps.sh)
+    echo "media $avg fps, minimo $min fps"
+
+# Misura tutte le aree di prova, 3 volte ciascuna, e aggiunge i risultati a docs/map/performance.csv
+benchmark label:
+    scripts/benchmark.sh "{{label}}"
+
+# Risultati delle misure di velocità, in tabella
+performance:
+    column -s, -t < docs/map/performance.csv
 
 # Statistiche dei tasselli di osm.pmtiles di un'area, per layer e zoom
 stats name=test_area:
