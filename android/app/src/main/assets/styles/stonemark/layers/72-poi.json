@@ -5,7 +5,7 @@
         "source": "osm",
         "source-layer": "poi",
         "filter": ["in", ["get", "class"], ["literal", [
-            "alpine_hut", "wilderness_hut", "restaurant", "shelter", "spring",
+            "alpine_hut", "wilderness_hut", "farm_hut", "shelter", "spring",
             "drinking_water", "lift_station", "camp_site", "parking"
         ]]],
         "layout": {
@@ -15,15 +15,15 @@
             "text-field": [
                 "step", ["zoom"],
                 "",
-                11, ["case", ["==", ["get", "class"], "alpine_hut"], ["coalesce", ["get", "name"], ""], ""],
-                12, [
+                12, ["case", ["==", ["get", "class"], "alpine_hut"], ["coalesce", ["get", "name"], ""], ""],
+                13, [
                     "case",
-                    ["in", ["get", "class"], ["literal", ["alpine_hut", "wilderness_hut"]]], ["coalesce", ["get", "name"], ""],
+                    ["in", ["get", "class"], ["literal", ["alpine_hut", "wilderness_hut", "farm_hut"]]], ["coalesce", ["get", "name"], ""],
                     ""
                 ]
             ],
             "text-font": ["literal", ["barlow-condensed-medium"]],
-            "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 13, 11, 16, 14],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 12, 10, 14, 11, 16, 14],
             "text-anchor": "top",
             "text-offset": [0, 0.8],
             "text-max-width": 8,

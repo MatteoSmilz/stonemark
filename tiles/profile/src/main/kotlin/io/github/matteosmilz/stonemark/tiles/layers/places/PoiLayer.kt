@@ -87,7 +87,7 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         private val ALPINE_HUT = Poi("alpine_hut", 11, 0)
         private val WILDERNESS_HUT = Poi("wilderness_hut", 12, 1)
         private val SHELTER = Poi("shelter", 13, 2)
-        private val FARM_HUT = Poi("farm_hut", 13, 3)
+        private val FARM_HUT = Poi("farm_hut", 12, 3)
         private val SPRING = Poi("spring", 13, 4)
         private val DRINKING_WATER = Poi("drinking_water", 14, 5)
         private val VIEWPOINT = Poi("viewpoint", 13, 6)

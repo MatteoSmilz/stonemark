@@ -25,7 +25,7 @@ object MapImages {
     private val ICONS = mapOf(
         "poi-alpine_hut" to R.drawable.map_poi_alpine_hut,
         "poi-wilderness_hut" to R.drawable.map_poi_wilderness_hut,
-        "poi-restaurant" to R.drawable.map_poi_restaurant,
+        "poi-farm_hut" to R.drawable.map_poi_farm_hut,
         "poi-shelter" to R.drawable.map_poi_shelter,
         "poi-spring" to R.drawable.map_poi_spring,
         "poi-drinking_water" to R.drawable.map_poi_drinking_water,
