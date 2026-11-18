@@ -1,10 +1,13 @@
 # Roadmap: velocità della mappa
 
-Problema: la mappa scatta quando entrano zone nuove (sulle zone già caricate scatta meno).
-Il costo principale è la preparazione dei tasselli sul telefono (decompressione e trasformazione
-delle aree in triangoli), non il disegno. Causa: i dati del profilo sono pensati per il dettaglio,
-non ancora per il peso. Prova principale: con la sola acqua la mappa è fluida; con la copertura del
-suolo no. Non dipende dall'emulatore (KVM attivo, 6 core, 4 GB) né dal CheckJNI.
+Problema iniziale: la mappa scattava spostandosi su zone nuove. Causa principale trovata: MapLibre 13
+disegna con Vulkan, che nell'emulatore è emulato (gfxstream) ed è molto lento e instabile.
+Con la variante OpenGL ES (`android-sdk-opengl`), sulle Grigne: da 8 a 54 fotogrammi al secondo,
+fotogramma più lento da 372 a 52 ms, scatti da 82 a 1. Anche le chiusure dell'emulatore venivano
+probabilmente da lì.
+
+I dati restano pesanti (tasselli fino a 124 KB compressi): l'ottimizzazione serve ancora, ma per il
+peso da scaricare e per i telefoni più lenti, non più per l'emulatore.
 
 ## Protocollo di misura
 
@@ -45,7 +48,8 @@ aree): misurava lo script, non la mappa.
 - [ ] 9. **Decisione sull'ibrido**: con le misure dei passi 1–8, decidere se lo sfondo
   (copertura del suolo, motivi, ombreggiatura) diventa un'immagine disegnata in anticipo.
   Pro, contro e confronto con Kompass e Google Maps: vedi "Ibrido" qui sotto.
-- [ ] 10. **Prova sul telefono vero.**
+- [ ] 10. **Prova sul telefono vero**, con Vulkan e OpenGL (`just measure` con le due varianti di
+  MapLibre; valutare `android-sdk-vulkan-opengl`, che li contiene entrambi), e scelta del motore.
 
 ## Ibrido (decisione aperta)
 Tre strade valutate:

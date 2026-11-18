@@ -15,7 +15,6 @@ fun MapScreen(
     runBenchmark: Boolean = false,
 ) {
     val context = LocalContext.current
-    val area = TestAreas.CURRENT
     val style = remember {
         MapStyle.base(context, OfflineMaps.areaFiles(context, area.name))
     }

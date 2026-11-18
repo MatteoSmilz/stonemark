@@ -1,2 +1,4 @@
 date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
-2026-11-18,d6bfb71+,"partenza",grigne,3708,123,8,372,82
+2026-11-18,ff4f1e1+,"partenza (OpenGL)",grigne,3708,123,52,51,1
+2026-11-18,ff4f1e1+,"partenza (OpenGL)",dolomiti-sesto,2918,93,59,44,0
+2026-11-18,ff4f1e1+,"partenza (OpenGL)",gran-paradiso,4222,81,60,45,0
