@@ -123,3 +123,7 @@ performance:
 # Statistiche dei tasselli di osm.pmtiles di un'area, per layer e zoom
 stats name=test_area:
     cd tiles && uv run stonemark-tiles stats {{name}}
+
+# Apre l'app sull'area indicata (deve essere già installata e con i dati copiati)
+open name=test_area: emu
+    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --es area {{name}} > /dev/null
