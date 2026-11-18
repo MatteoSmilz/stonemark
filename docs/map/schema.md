@@ -191,8 +191,11 @@ Correzioni dal nome (`HutNames.kt`):
   altrimenti `farm_hut` solo se fuori dai paesi.
 - `wilderness_hut` e `shelter`: "bivacco"/"biv"/"biwak"/"bivouac" → `wilderness_hut`; parole delle malghe → `farm_hut`.
 
-"Fuori dai paesi": fuori dalle aree `landuse=residential` allargate di 50 m (preparate dalla pipeline,
-`osm/residential.py`), e oltre 1,5 km da `place=city|town`, 600 m da `place=village`, 250 m da
+Ristoranti, bar e caffè senza nome non sono inclusi.
+
+"Fuori dai paesi": fuori dalle aree costruite preparate dalla pipeline (`osm/built_areas.py`): aree
+`landuse=residential` allargate di 50 m, e gruppi di edifici (ogni edificio allargato di 40 m, i vicini
+fusi, almeno 15 edifici); e oltre 1,5 km da `place=city|town`, 600 m da `place=village`, 250 m da
 `place=hamlet` (luoghi mappati come punto).
 
 | Attributo | Valori | Significato |

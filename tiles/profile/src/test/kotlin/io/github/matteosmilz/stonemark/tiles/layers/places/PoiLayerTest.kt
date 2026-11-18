@@ -128,4 +128,10 @@ class PoiLayerTest {
         val parking = poi(mapOf("amenity" to "parking"))[0]
         assertTrue(hut.sortKey < parking.sortKey)
     }
+
+    @Test
+    fun `an unnamed restaurant is not on the map even outside villages`() {
+        assertTrue(poi(mapOf("amenity" to "restaurant")).isEmpty())
+        assertTrue(poi(mapOf("amenity" to "bar")).isEmpty())
+    }
 }

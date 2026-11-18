@@ -5,7 +5,7 @@ import java.nio.file.Path
 import org.locationtech.jts.geom.Geometry
 import org.locationtech.jts.io.WKTReader
 
-object ResidentialAreas {
+object BuiltAreas {
 
     fun read(path: String): List<Geometry> {
         if (path.isBlank()) return emptyList()
