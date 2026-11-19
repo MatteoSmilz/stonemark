@@ -26,15 +26,8 @@ class RoadLayerTest {
     }
 
     @Test
-    fun `a track keeps its grade`() {
-        val features = road(mapOf("highway" to "track", "tracktype" to "grade3"))
-        assertEquals("grade3", features[0].getAttrsAtZoom(14)["tracktype"])
-    }
-
-    @Test
-    fun `tracktype is ignored on paved roads`() {
-        val features = road(mapOf("highway" to "secondary", "tracktype" to "grade1"))
-        assertNull(features[0].getAttrsAtZoom(14)["tracktype"])
+    fun `a track is not a road`() {
+        assertTrue(road(mapOf("highway" to "track")).isEmpty())
     }
 
     @Test

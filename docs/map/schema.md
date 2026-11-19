@@ -92,7 +92,6 @@ I tratti contigui con gli stessi attributi sono uniti.
 | `tertiary` | `tertiary`, `tertiary_link` | 10 |
 | `minor` | `unclassified` | 11 |
 | `minor` | `residential`, `living_street` | 13 |
-| `track` | `track` | 12 |
 | `service` | `service` | 13 |
 
 | Attributo | Valori | Significato |
@@ -101,7 +100,6 @@ I tratti contigui con gli stessi attributi sono uniti.
 | `name` | testo, può mancare | nome |
 | `ref` | testo, può mancare | numero della strada, es. `SS26` |
 | `structure` | `bridge`, `tunnel`, oppure assente | ponte o galleria |
-| `tracktype` | `grade1`–`grade5`, solo per `track` | percorribilità della sterrata |
 
 ## aerialway
 
@@ -127,6 +125,7 @@ Esclusi i sentieri abbandonati (`disused=yes`, `abandoned=yes`).
 |---|---|
 | `path` | `highway=path`, `highway=bridleway`, `highway=footway` (escluso `footway=sidewalk|crossing|access_aisle|traffic_island`) |
 | `via_ferrata` | `highway=via_ferrata` |
+| `track` | `highway=track`, dallo zoom 12 (le altre classi dall'11) |
 | `road` | qualsiasi altro `highway` che fa parte di un percorso escursionistico |
 
 | Attributo | Valori | Significato |
@@ -146,6 +145,7 @@ Esclusi i sentieri abbandonati (`disused=yes`, `abandoned=yes`).
 | `route_ref` | testo, può mancare | numero da mostrare: il primo in ordine naturale |
 | `network` | `iwn`, `nwn`, `rwn`, `lwn`, può mancare | rete più importante tra quelle dei percorsi |
 | `route_name` | testo, può mancare | nome del percorso, solo se il tratto ne ha uno solo |
+| `tracktype` | `grade1`–`grade5`, solo per `track` | percorribilità della sterrata |
 
 ### Categoria (`grade`)
 

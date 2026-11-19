@@ -20,7 +20,6 @@ class RoadLayer : Layer {
             .setAttr("name", source.getString("name"))
             .setAttr("ref", source.getString("ref"))
             .setAttr("structure", structure(source))
-            .setAttr("tracktype", if (road.roadClass == "track") source.getString("tracktype") else null)
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
@@ -51,7 +50,6 @@ class RoadLayer : Layer {
             "unclassified" to Road("minor", 11),
             "residential" to Road("minor", 13),
             "living_street" to Road("minor", 13),
-            "track" to Road("track", 12),
             "service" to Road("service", 13),
         )
     }

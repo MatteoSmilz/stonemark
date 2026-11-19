@@ -5,7 +5,7 @@ Tavole di confronto in `boards/`: `trails-options.webp` (tre stili proposti) e `
 
 | Linea | Quando |
 |---|---|
-| continua | sentieri facili (`grade=easy`) |
+| continua | sentieri facili (`grade=easy`) e sterrate |
 | tratteggiata | sentieri medi (`grade=medium`) |
 | a puntini | sentieri difficili (`grade=hard`) |
 | grigio chiaro, con piccole croci da vicino | sentieri vietati (`restricted`) |
@@ -16,6 +16,10 @@ La categoria è la peggiore tra difficoltà, visibilità del tracciato e terreno
 
 Colore: `#c0392b` (rosso) se il sentiero ha un numero (`routes` o `ref`), `#3e4743` (antracite) se no.
 Le vie ferrate sono sempre rosse.
+
+La linea continua è più sottile e un po' trasparente: senza vuoti, a parità di spessore risulterebbe
+il segno più evidente della mappa, mentre i sentieri facili e le sterrate sono i meno importanti da
+far notare.
 
 Numeri dei sentieri: dallo zoom 13, il primo numero (`route_ref`), di lato alla linea,
 ripetuto ogni 200 pixel.

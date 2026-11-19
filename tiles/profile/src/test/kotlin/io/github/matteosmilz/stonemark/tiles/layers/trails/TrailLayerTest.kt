@@ -25,15 +25,6 @@ class TrailLayerTest {
     }
 
     @Test
-    fun `a via ferrata has its own class`() {
-        val features = trail(mapOf("highway" to "via_ferrata", "via_ferrata_scale" to "3"))
-        assertEquals(TrailLayer.VIA_FERRATA, features[0].getAttrsAtZoom(14)["class"])
-        assertEquals("3", features[0].getAttrsAtZoom(14)["via_ferrata_scale"])
-        assertEquals("EEA", features[0].getAttrsAtZoom(14)["difficulty"])
-        assertEquals("via_ferrata", features[0].getAttrsAtZoom(14)["difficulty_source"])
-    }
-
-    @Test
     fun `a mountain footway is a path`() {
         assertEquals(TrailLayer.PATH, trail(mapOf("highway" to "footway"))[0].getAttrsAtZoom(14)["class"])
     }
@@ -44,8 +35,20 @@ class TrailLayerTest {
     }
 
     @Test
-    fun `a track is not a trail by itself`() {
-        assertTrue(trail(mapOf("highway" to "track")).isEmpty())
+    fun `a track is in the trail layer from zoom 12`() {
+        val features = trail(mapOf("highway" to "track", "tracktype" to "grade3"))
+        assertEquals(TrailLayer.TRACK, features.single().getAttrsAtZoom(14)["class"])
+        assertEquals("grade3", features.single().getAttrsAtZoom(14)["tracktype"])
+        assertEquals(12, features.single().minZoom)
+    }
+
+    @Test
+    fun `a via ferrata has its own class`() {
+        val features = trail(mapOf("highway" to "via_ferrata", "via_ferrata_scale" to "3"))
+        assertEquals(TrailLayer.VIA_FERRATA, features[0].getAttrsAtZoom(14)["class"])
+        assertEquals("3", features[0].getAttrsAtZoom(14)["via_ferrata_scale"])
+        assertEquals("EEA", features[0].getAttrsAtZoom(14)["difficulty"])
+        assertEquals("via_ferrata", features[0].getAttrsAtZoom(14)["difficulty_source"])
     }
 
     @Test
@@ -55,8 +58,15 @@ class TrailLayerTest {
     }
 
     @Test
-    fun `a track in a hiking route is included as road`() {
+    fun `a track in a hiking route stays a track with its number`() {
         val features = trailInRoutes(mapOf("highway" to "track"), RouteInfo(1, "1", null, "lwn"))
+        assertEquals(TrailLayer.TRACK, features[0].getAttrsAtZoom(14)["class"])
+        assertEquals("1", features[0].getAttrsAtZoom(14)["routes"])
+    }
+
+    @Test
+    fun `a road in a hiking route is included as road`() {
+        val features = trailInRoutes(mapOf("highway" to "unclassified"), RouteInfo(1, "1", null, "lwn"))
         assertEquals(TrailLayer.ROAD, features[0].getAttrsAtZoom(14)["class"])
         assertEquals("1", features[0].getAttrsAtZoom(14)["routes"])
     }
@@ -100,9 +110,19 @@ class TrailLayerTest {
     }
 
     @Test
+    fun `a track has no grade`() {
+        assertNull(trail(mapOf("highway" to "track"))[0].getAttrsAtZoom(14)["grade"])
+    }
+
+    @Test
     fun `access no is restricted unless foot is allowed`() {
         assertEquals(true, trail(mapOf("highway" to "path", "access" to "no"))[0].getAttrsAtZoom(14)["restricted"])
         assertNull(trail(mapOf("highway" to "path", "access" to "no", "foot" to "yes"))[0].getAttrsAtZoom(14)["restricted"])
+    }
+
+    @Test
+    fun `a private track is restricted`() {
+        assertEquals(true, trail(mapOf("highway" to "track", "access" to "private"))[0].getAttrsAtZoom(14)["restricted"])
     }
 
     @Test

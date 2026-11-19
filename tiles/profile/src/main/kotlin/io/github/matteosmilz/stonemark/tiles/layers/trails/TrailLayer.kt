@@ -21,7 +21,7 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
         }
         val grade = if (trailClass == PATH) grade(source, difficulty) else null
         features.line(NAME)
-            .setMinZoom(MIN_ZOOM)
+            .setMinZoom(if (trailClass == TRACK) TRACK_MIN_ZOOM else MIN_ZOOM)
             .setAttr("class", trailClass)
             .setAttr("name", source.getString("name"))
             .setAttr("ref", source.getString("ref"))
@@ -30,6 +30,7 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
             .setAttr("sac_scale", source.getString("sac_scale"))
             .setAttr("trail_visibility", source.getString("trail_visibility"))
             .setAttr("surface", source.getString("surface"))
+            .setAttr("tracktype", source.getString("tracktype"))
             .setAttr("via_ferrata_scale", source.getString("via_ferrata_scale"))
             .setAttr("grade", grade?.grade?.value)
             .setAttr("grade_estimated", grade?.estimated)
@@ -47,6 +48,7 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
         source.hasTag("highway", "via_ferrata") -> VIA_FERRATA
         source.hasTag("highway", "path", "bridleway") -> PATH
         source.hasTag("highway", "footway") && source.getString("footway") !in URBAN_FOOTWAYS -> PATH
+        source.hasTag("highway", "track") -> TRACK
         routes.isNotEmpty() && source.hasTag("highway") -> ROAD
         else -> null
     }
@@ -57,7 +59,11 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
         if (hardTerrain.coversMostOf(source.latLonGeometry())) {
             return TrailGrade.Result(TrailGrade.Grade.HARD, estimated = true)
         }
-        val byType = if (source.hasTag("highway", "footway", "bridleway")) TrailGrade.Grade.EASY else TrailGrade.Grade.MEDIUM
+        val byType = if (source.hasTag("highway", "footway", "bridleway")) {
+            TrailGrade.Grade.EASY
+        } else {
+            TrailGrade.Grade.MEDIUM
+        }
         return TrailGrade.Result(byType, estimated = true)
     }
 
@@ -76,9 +82,11 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
     companion object {
         const val NAME = "trail"
         const val PATH = "path"
+        const val TRACK = "track"
         const val VIA_FERRATA = "via_ferrata"
         const val ROAD = "road"
         const val MIN_ZOOM = 11
+        const val TRACK_MIN_ZOOM = 12
 
         private val URBAN_FOOTWAYS = setOf("sidewalk", "crossing", "access_aisle", "traffic_island")
 
