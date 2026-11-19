@@ -5,14 +5,17 @@
         "source": "osm",
         "source-layer": "trail",
         "filter": ["all",
-            ["==", ["get", "class"], "path"],
-            ["==", ["get", "grade"], "easy"],
+            ["any",
+                ["all", ["==", ["get", "class"], "path"], ["==", ["get", "grade"], "easy"]],
+                ["==", ["get", "class"], "track"]
+            ],
             ["!=", ["get", "restricted"], true]
         ],
         "layout": { "line-cap": "round", "line-join": "round" },
         "paint": {
             "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
-            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.9, 16, 2.6]
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.6, 16, 1.7],
+            "line-opacity": 0.8
         }
     },
     {
@@ -55,7 +58,10 @@
         "source": "osm",
         "source-layer": "trail",
         "minzoom": 13,
-        "filter": ["all", ["==", ["get", "class"], "path"], ["==", ["get", "restricted"], true]],
+        "filter": ["all",
+            ["in", ["get", "class"], ["literal", ["path", "track"]]],
+            ["==", ["get", "restricted"], true]
+        ],
         "paint": {
             "line-color": "#b5ada1",
             "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 16, 1.4]
@@ -67,7 +73,10 @@
         "source": "osm",
         "source-layer": "trail",
         "minzoom": 14,
-        "filter": ["all", ["==", ["get", "class"], "path"], ["==", ["get", "restricted"], true]],
+        "filter": ["all",
+            ["in", ["get", "class"], ["literal", ["path", "track"]]],
+            ["==", ["get", "restricted"], true]
+        ],
         "layout": {
             "symbol-placement": "line",
             "symbol-spacing": 24,
