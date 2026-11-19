@@ -5,7 +5,10 @@
         "source": "osm",
         "source-layer": "trail",
         "minzoom": 13,
-        "filter": ["any", ["has", "routes"], ["has", "ref"]],
+        "filter": ["all",
+            ["any", ["has", "routes"], ["has", "ref"]],
+            ["!=", ["get", "restricted"], true]
+        ],
         "layout": {
             "symbol-placement": "line",
             "symbol-spacing": 200,

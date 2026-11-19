@@ -1,10 +1,14 @@
 [
     {
-        "id": "trail-solid",
+        "id": "trail-easy",
         "type": "line",
         "source": "osm",
         "source-layer": "trail",
-        "filter": ["all", ["==", ["get", "class"], "path"], ["==", ["get", "difficulty"], "T"]],
+        "filter": ["all",
+            ["==", ["get", "class"], "path"],
+            ["==", ["get", "grade"], "easy"],
+            ["!=", ["get", "restricted"], true]
+        ],
         "layout": { "line-cap": "round", "line-join": "round" },
         "paint": {
             "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
@@ -12,11 +16,15 @@
         }
     },
     {
-        "id": "trail-dashed",
+        "id": "trail-medium",
         "type": "line",
         "source": "osm",
         "source-layer": "trail",
-        "filter": ["all", ["==", ["get", "class"], "path"], ["==", ["get", "difficulty"], "E"]],
+        "filter": ["all",
+            ["==", ["get", "class"], "path"],
+            ["==", ["get", "grade"], "medium"],
+            ["!=", ["get", "restricted"], true]
+        ],
         "layout": { "line-join": "round" },
         "paint": {
             "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
@@ -25,13 +33,14 @@
         }
     },
     {
-        "id": "trail-dotted",
+        "id": "trail-hard",
         "type": "line",
         "source": "osm",
         "source-layer": "trail",
         "filter": ["all",
             ["==", ["get", "class"], "path"],
-            ["in", ["get", "difficulty"], ["literal", ["EE", "EEA"]]]
+            ["==", ["get", "grade"], "hard"],
+            ["!=", ["get", "restricted"], true]
         ],
         "layout": { "line-cap": "round", "line-join": "round" },
         "paint": {
@@ -41,15 +50,32 @@
         }
     },
     {
-        "id": "trail-unknown",
+        "id": "trail-restricted",
         "type": "line",
         "source": "osm",
         "source-layer": "trail",
-        "filter": ["all", ["==", ["get", "class"], "path"], ["!", ["has", "difficulty"]]],
+        "minzoom": 13,
+        "filter": ["all", ["==", ["get", "class"], "path"], ["==", ["get", "restricted"], true]],
         "paint": {
-            "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
-            "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.7, 16, 1.8],
-            "line-dasharray": [1.5, 2]
+            "line-color": "#b5ada1",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 16, 1.4]
+        }
+    },
+    {
+        "id": "trail-restricted-crosses",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "trail",
+        "minzoom": 14,
+        "filter": ["all", ["==", ["get", "class"], "path"], ["==", ["get", "restricted"], true]],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 24,
+            "icon-image": "restricted-cross",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 14, 0.5, 16, 0.8],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
         }
     },
     {

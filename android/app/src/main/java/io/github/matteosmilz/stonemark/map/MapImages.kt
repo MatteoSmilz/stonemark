@@ -21,6 +21,7 @@ object MapImages {
 
     private val TINTED_ICONS = listOf(
         Triple("ferrata-cross", R.drawable.map_ferrata_cross, TRAIL_NUMBERED),
+        Triple("restricted-cross", R.drawable.map_ferrata_cross, Color.parseColor("#A8A196")),
     )
 
     private val ICONS = mapOf(
