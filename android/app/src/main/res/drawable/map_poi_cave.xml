@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grotta: un arco di roccia con l'apertura scura. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#5A4632"
+        android:pathData="M3,21 C3,11.5 7.5,5 12,5 C16.5,5 21,11.5 21,21 Z" />
+    <path
+        android:fillColor="#1F1A14"
+        android:pathData="M8,21 C8,15.5 10,12 12,12 C14,12 16,15.5 16,21 Z" />
+</vector>

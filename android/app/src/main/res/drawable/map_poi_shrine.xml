@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Capitello: una piccola nicchia con il tetto, su un pilastro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#5A4632"
+        android:pathData="M7,9 L12,5 L17,9 Z M8.5,9 H15.5 V15 H8.5 Z M10.8,15 H13.2 V21 H10.8 Z" />
+    <path
+        android:fillColor="#F6F2E8"
+        android:pathData="M10.5,10.5 H13.5 V13.5 H10.5 Z" />
+</vector>

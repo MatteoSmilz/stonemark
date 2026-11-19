@@ -154,4 +154,24 @@ class PoiLayerTest {
         assertEquals("bus_stop", features.single().getAttrsAtZoom(14)["class"])
         assertEquals(14, features.single().minZoom)
     }
+
+    @Test
+    fun `a chapel outside villages is a landmark`() {
+        val features = poi(mapOf("amenity" to "place_of_worship", "name" to "Cappella degli Alpini"))
+        assertEquals("chapel", features.single().getAttrsAtZoom(14)["class"])
+        assertEquals(13, features.single().minZoom)
+    }
+
+    @Test
+    fun `a church inside a village is not on the map`() {
+        assertTrue(poiInVillage(mapOf("amenity" to "place_of_worship", "name" to "San Candido")).isEmpty())
+    }
+
+    @Test
+    fun `shrines, ruins, caves and waterfalls are landmarks`() {
+        assertEquals("shrine", classOf(mapOf("historic" to "wayside_cross")))
+        assertEquals("ruins", classOf(mapOf("military" to "bunker")))
+        assertEquals("cave", classOf(mapOf("natural" to "cave_entrance")))
+        assertEquals("waterfall", classOf(mapOf("waterway" to "waterfall")))
+    }
 }

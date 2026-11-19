@@ -26,6 +26,7 @@ class PeakLayer : Layer {
             .setAttr("name", peakName)
             .setAttr("ele", ele)
             .setAttr("famous", famous)
+            .setAttr("summit_cross", if (source.hasTag("summit:cross", "yes")) true else null)
     }
 
     private fun classify(source: SourceFeature): String? = when {

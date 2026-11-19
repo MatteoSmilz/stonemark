@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cima con croce di vetta: il triangolo delle cime con una croce sopra. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#5A4632"
+        android:pathData="M12,10 L19.5,21 H4.5 Z" />
+    <path
+        android:strokeColor="#5A4632"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M12,2 V9 M9.5,4.5 H14.5" />
+</vector>

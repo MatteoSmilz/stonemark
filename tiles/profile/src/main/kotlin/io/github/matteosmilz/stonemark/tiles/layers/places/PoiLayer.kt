@@ -36,6 +36,7 @@ class PoiLayer(private val settlements: Settlements) : Layer {
             return eatery(source, words)
         }
         val byTags = classifyByTags(source) ?: return null
+        if (byTags in OUTSIDE_VILLAGES_ONLY && isInSettlement(source)) return null
         if (byTags == WILDERNESS_HUT || byTags == SHELTER) {
             return shelterByName(words) ?: byTags
         }
@@ -53,6 +54,11 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         source.hasTag("tourism", "camp_site") -> CAMP_SITE
         source.hasTag("railway", "station", "halt") && !source.hasTag("station", "subway") -> TRAIN_STATION
         source.hasTag("highway", "bus_stop") -> BUS_STOP
+        source.hasTag("amenity", "place_of_worship") -> CHAPEL
+        source.hasTag("historic", "wayside_shrine", "wayside_cross") -> SHRINE
+        source.hasTag("historic", "ruins", "fort") || source.hasTag("military", "bunker") -> RUINS
+        source.hasTag("natural", "cave_entrance") -> CAVE
+        source.hasTag("waterway", "waterfall") -> WATERFALL
         source.hasTag("amenity", "parking") -> PARKING
         source.hasTag("tourism", "information") && source.hasTag("information", "guidepost") -> GUIDEPOST
         else -> null
@@ -94,12 +100,19 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         private val SPRING = Poi("spring", 13, 4)
         private val DRINKING_WATER = Poi("drinking_water", 14, 5)
         private val TRAIN_STATION = Poi("train_station", 11, 6)
-        private val VIEWPOINT = Poi("viewpoint", 13, 7)
-        private val LIFT_STATION = Poi("lift_station", 13, 8)
-        private val CAMP_SITE = Poi("camp_site", 13, 9)
-        private val PARKING = Poi("parking", 13, 10)
-        private val BUS_STOP = Poi("bus_stop", 14, 11)
-        private val GUIDEPOST = Poi("guidepost", 14, 12)
+        private val CHAPEL = Poi("chapel", 13, 7)
+        private val WATERFALL = Poi("waterfall", 13, 8)
+        private val VIEWPOINT = Poi("viewpoint", 13, 9)
+        private val LIFT_STATION = Poi("lift_station", 13, 10)
+        private val CAVE = Poi("cave", 14, 11)
+        private val RUINS = Poi("ruins", 14, 12)
+        private val SHRINE = Poi("shrine", 14, 13)
+        private val CAMP_SITE = Poi("camp_site", 13, 14)
+        private val PARKING = Poi("parking", 13, 15)
+        private val BUS_STOP = Poi("bus_stop", 14, 16)
+        private val GUIDEPOST = Poi("guidepost", 14, 17)
+
+        private val OUTSIDE_VILLAGES_ONLY = setOf(CHAPEL, RUINS)
 
         private val EATERY_AMENITIES = setOf("restaurant", "cafe", "bar")
 

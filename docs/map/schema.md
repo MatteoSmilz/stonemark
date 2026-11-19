@@ -258,6 +258,11 @@ Ordine: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
 | `parking` | `amenity=parking` | 13 |
 | `bus_stop` | `highway=bus_stop` (non `public_transport=stop_position`, per non contare due volte la stessa fermata) | 14 |
 | `guidepost` | `tourism=information` + `information=guidepost` | 14 |
+| `chapel` | `amenity=place_of_worship`, fuori dai paesi | 13 |
+| `waterfall` | `waterway=waterfall` | 13 |
+| `cave` | `natural=cave_entrance` | 14 |
+| `ruins` | `historic=ruins|fort`, `military=bunker`, fuori dai paesi | 14 |
+| `shrine` | `historic=wayside_shrine|wayside_cross` | 14 |
 
 `shelter` esclude `shelter_type=public_transport|picnic_shelter|field_shelter|sun_shelter|gazebo|changing_rooms`.
 `tourism=chalet` (case vacanze) non è incluso.

@@ -21,6 +21,11 @@ il nome deve coincidere esattamente con quello costruito dallo stile.
 | P su quadrato blu | `parking` | parcheggio |
 | treno su quadrato antracite | `train_station` | stazione o fermata dei treni, dallo zoom 11 |
 | autobus su quadrato antracite | `bus_stop` | fermata degli autobus, dallo zoom 14 |
+| casetta con croce | `chapel` | cappella o chiesetta, fuori dai paesi |
+| nicchia su pilastro | `shrine` | capitello o croce votiva |
+| muro spezzato | `ruins` | rudere, forte, bunker, fuori dai paesi |
+| arco con apertura scura | `cave` | grotta |
+| tre fili d'acqua azzurri | `waterfall` | cascata |
 
 Cartelli e panorami restano nei dati ma non sono disegnati.
 Quando un punto di interesse e una cima si sovrappongono, vince il punto di interesse (es. un bivacco

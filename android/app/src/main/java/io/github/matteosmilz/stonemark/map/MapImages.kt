@@ -43,6 +43,12 @@ object MapImages {
         "cliff-tick" to R.drawable.map_cliff_tick,
         "poi-train_station" to R.drawable.map_poi_train_station,
         "poi-bus_stop" to R.drawable.map_poi_bus_stop,
+        "peak-cross" to R.drawable.map_peak_cross,
+        "poi-chapel" to R.drawable.map_poi_chapel,
+        "poi-shrine" to R.drawable.map_poi_shrine,
+        "poi-ruins" to R.drawable.map_poi_ruins,
+        "poi-cave" to R.drawable.map_poi_cave,
+        "poi-waterfall" to R.drawable.map_poi_waterfall,
     )
 
     fun addTo(builder: Style.Builder, context: Context): Style.Builder {

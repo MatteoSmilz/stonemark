@@ -6,7 +6,11 @@
         "source-layer": "peak",
         "filter": ["!=", ["get", "famous"], true],
         "layout": {
-            "icon-image": ["concat", "peak-", ["get", "class"]],
+            "icon-image": [
+                "case",
+                ["==", ["get", "summit_cross"], true], "peak-cross",
+                ["concat", "peak-", ["get", "class"]]
+            ],
             "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 13, 0.85, 16, 1.1],
             "icon-padding": 1,
             "text-field": [
@@ -38,7 +42,11 @@
         "source-layer": "peak",
         "filter": ["==", ["get", "famous"], true],
         "layout": {
-            "icon-image": ["concat", "peak-", ["get", "class"]],
+            "icon-image": [
+                "case",
+                ["==", ["get", "summit_cross"], true], "peak-cross",
+                ["concat", "peak-", ["get", "class"]]
+            ],
             "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 13, 0.85, 16, 1.1],
             "icon-allow-overlap": true,
             "icon-ignore-placement": true,

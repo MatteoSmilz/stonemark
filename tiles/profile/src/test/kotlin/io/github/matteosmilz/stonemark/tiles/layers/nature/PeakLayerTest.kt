@@ -79,4 +79,10 @@ class PeakLayerTest {
         assertEquals(1, features.size)
         assertEquals(true, features.single().getAttrsAtZoom(14)["famous"])
     }
+
+    @Test
+    fun `a summit cross is kept`() {
+        val features = TestFeatures.point(PeakLayer.NAME, mapOf("natural" to "peak", "name" to "Monte Piana", "summit:cross" to "yes"))
+        assertEquals(true, features.single().getAttrsAtZoom(14)["summit_cross"])
+    }
 }
