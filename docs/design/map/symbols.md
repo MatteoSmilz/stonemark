@@ -39,3 +39,9 @@ del verso in cui l'impianto è disegnato in OSM.
 ## Vie ferrate
 
 Croci staccate, sempre rosse, più fitte da lontano.
+
+## Pareti e creste
+
+Pareti: linea grigio-marrone scura `#5c5348` dallo zoom 13, con trattini verso valle dallo zoom 14
+(a destra del verso OSM). Creste affilate: linea sottile dello stesso colore dallo zoom 13.
+Dorsali: nessuna linea, solo il nome.

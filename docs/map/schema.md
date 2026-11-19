@@ -72,6 +72,18 @@ Corsi d'acqua come linee. I tratti contigui con gli stessi attributi sono uniti.
 | `name` | testo, può mancare | nome |
 | `intermittent` | `true`, `false` | `true` se `intermittent=yes` |
 
+## relief
+
+Linee del terreno. I tratti non sono uniti, per non invertirne il verso.
+
+| `class` | Da OSM | Zoom minimo |
+|---|---|---|
+| `cliff` | `natural=cliff` (verso OSM: lato basso a destra) | 13 |
+| `arete` | `natural=arete` | 12 |
+| `ridge` | `natural=ridge` | 12 |
+
+Attributi: `class`, `name` (può mancare).
+
 ## building
 
 Edifici, solo come forme, senza attributi. Da OSM: `building=*`, escluso `building=no`.

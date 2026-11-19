@@ -1,0 +1,45 @@
+[
+    {
+        "id": "arete",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "relief",
+        "minzoom": 13,
+        "filter": ["==", ["get", "class"], "arete"],
+        "layout": { "line-cap": "round", "line-join": "round" },
+        "paint": {
+            "line-color": "#5c5348",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 16, 1.4],
+            "line-opacity": 0.8
+        }
+    },
+    {
+        "id": "cliff",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "relief",
+        "filter": ["==", ["get", "class"], "cliff"],
+        "layout": { "line-cap": "round", "line-join": "round" },
+        "paint": {
+            "line-color": "#5c5348",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.8, 16, 1.6]
+        }
+    },
+    {
+        "id": "cliff-ticks",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "relief",
+        "minzoom": 14,
+        "filter": ["==", ["get", "class"], "cliff"],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 5,
+            "icon-image": "cliff-tick",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 14, 0.6, 16, 1],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
+        }
+    }
+]
