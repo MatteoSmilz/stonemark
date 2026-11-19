@@ -8,3 +8,4 @@
 | [map/schema.md](map/schema.md) | schema dei dati della mappa: layer, zoom, attributi |
 | [map/profile-roadmap.md](map/profile-roadmap.md) | passaggio dallo schema OpenMapTiles al profilo Stonemark |
 | [map/performance-roadmap.md](map/performance-roadmap.md) | ottimizzazione della velocità della mappa |
+| [map/completion-roadmap.md](map/completion-roadmap.md) | cosa manca alla mappa prima dell'ottimizzazione |

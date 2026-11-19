@@ -5,11 +5,14 @@ Tavole di confronto in `boards/`: `trails-options.webp` (tre stili proposti) e `
 
 | Linea | Quando |
 |---|---|
-| continua | sentieri T |
-| tratteggiata | sentieri E |
-| a puntini | sentieri EE ed EEA |
-| tratteggio corto e sottile | difficoltà non indicata |
-| croci staccate | vie ferrate |
+| continua | sentieri facili (`grade=easy`) |
+| tratteggiata | sentieri medi (`grade=medium`) |
+| a puntini | sentieri difficili (`grade=hard`) |
+| grigio chiaro, con piccole croci da vicino | sentieri vietati (`restricted`) |
+| croci staccate rosse | vie ferrate |
+
+La categoria è la peggiore tra difficoltà, visibilità del tracciato e terreno; i dettagli sono in
+`docs/map/schema.md`. I sentieri abbandonati non sono disegnati.
 
 Colore: `#c0392b` (rosso) se il sentiero ha un numero (`routes` o `ref`), `#3e4743` (antracite) se no.
 Le vie ferrate sono sempre rosse.

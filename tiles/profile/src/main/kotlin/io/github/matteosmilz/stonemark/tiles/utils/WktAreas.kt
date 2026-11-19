@@ -1,11 +1,11 @@
-package io.github.matteosmilz.stonemark.tiles.layers.places
+package io.github.matteosmilz.stonemark.tiles.utils
 
 import java.nio.file.Files
 import java.nio.file.Path
 import org.locationtech.jts.geom.Geometry
 import org.locationtech.jts.io.WKTReader
 
-object BuiltAreas {
+object WktAreas {
 
     fun read(path: String): List<Geometry> {
         if (path.isBlank()) return emptyList()

@@ -19,9 +19,11 @@ import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterwayLayer
 import io.github.matteosmilz.stonemark.tiles.layers.places.BuildingLayer
 import io.github.matteosmilz.stonemark.tiles.layers.places.Settlements
+import io.github.matteosmilz.stonemark.tiles.layers.trails.HardTerrain
 
 class StonemarkProfile(
     private val settlements: Settlements = Settlements(),
+    private val hardTerrain: HardTerrain = HardTerrain(),
 ) : Profile {
 
     private val layers: List<Layer> = listOf(
@@ -34,7 +36,7 @@ class StonemarkProfile(
         PlaceLayer(),
         PeakLayer(),
         PoiLayer(settlements),
-        TrailLayer(),
+        TrailLayer(hardTerrain),
     )
 
     private val layersByName: Map<String, Layer> = layers.associateBy { it.name }

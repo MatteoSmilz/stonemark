@@ -2,8 +2,9 @@ package io.github.matteosmilz.stonemark.tiles
 
 import com.onthegomap.planetiler.Planetiler
 import com.onthegomap.planetiler.config.Arguments
-import io.github.matteosmilz.stonemark.tiles.layers.places.BuiltAreas
 import io.github.matteosmilz.stonemark.tiles.layers.places.Settlements
+import io.github.matteosmilz.stonemark.tiles.layers.trails.HardTerrain
+import io.github.matteosmilz.stonemark.tiles.utils.WktAreas
 import java.nio.file.Path
 
 fun main(args: Array<String>) {
@@ -13,9 +14,17 @@ fun main(args: Array<String>) {
         "aree costruite in WKT (una per riga), per riconoscere i ristoranti in paese",
         "",
     )
-    val settlements = Settlements(BuiltAreas.read(builtAreas))
+    val hardTerrain = arguments.getString(
+        "hard_terrain",
+        "aree di roccia, ghiaione e ghiacciaio in WKT, per stimare il terreno dei sentieri senza dati",
+        "",
+    )
+    val profile = StonemarkProfile(
+        settlements = Settlements(WktAreas.read(builtAreas)),
+        hardTerrain = HardTerrain(WktAreas.read(hardTerrain)),
+    )
     Planetiler.create(arguments)
-        .setProfile(StonemarkProfile(settlements))
+        .setProfile(profile)
         .addOsmSource("osm", Path.of("data", "osm.pbf"))
         .addShapefileSource("water_polygons", Path.of("data", "water-polygons-split-4326.zip"))
         .overwriteOutput(Path.of("build", "base.pmtiles"))

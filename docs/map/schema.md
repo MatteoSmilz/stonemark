@@ -121,6 +121,7 @@ Attributi: `class`, `name`.
 
 Sentieri, vie ferrate, e tratti stradali dei percorsi escursionistici, come linee, dallo zoom 11.
 I percorsi sono le relazioni OSM `type=route` con `route=hiking|foot`.
+Esclusi i sentieri abbandonati (`disused=yes`, `abandoned=yes`).
 
 | `class` | Da OSM |
 |---|---|
@@ -132,18 +133,41 @@ I percorsi sono le relazioni OSM `type=route` con `route=hiking|foot`.
 |---|---|---|
 | `name` | testo, può mancare | nome del tratto |
 | `ref` | testo, può mancare | numero scritto sul singolo tratto |
+| `grade` | `easy`, `medium`, `hard`, solo per `path` | categoria per chi cammina (vedi sotto) |
+| `grade_estimated` | `true`, `false`, solo per `path` | `true` se nessuno tra difficoltà, visibilità e terreno è presente |
+| `restricted` | `true`, oppure assente | vietato a piedi (vedi sotto) |
 | `difficulty` | `T`, `E`, `EE`, `EEA`, può mancare | difficoltà nella scala CAI |
 | `difficulty_source` | `cai`, `sac`, `via_ferrata`, può mancare | da `cai_scale`; stimata da `sac_scale`; EEA per definizione |
 | `sac_scale` | valori OSM, può mancare | difficoltà SAC originale |
 | `trail_visibility` | valori OSM, può mancare | visibilità del tracciato |
+| `surface` | valori OSM, può mancare | terreno |
 | `via_ferrata_scale` | testo, può mancare | grado della via ferrata |
 | `routes` | testo, può mancare | numeri dei percorsi del tratto, in ordine naturale, separati da `;` |
-| `route_ref` | testo, può mancare | numero da mostrare: il primo in ordine naturale (numeri prima, poi sigle) |
+| `route_ref` | testo, può mancare | numero da mostrare: il primo in ordine naturale |
 | `network` | `iwn`, `nwn`, `rwn`, `lwn`, può mancare | rete più importante tra quelle dei percorsi |
 | `route_name` | testo, può mancare | nome del percorso, solo se il tratto ne ha uno solo |
 
-Stima da `sac_scale`: `hiking` → T; `mountain_hiking` → E; `demanding_mountain_hiking`,
-`alpine_hiking` → EE; `demanding_alpine_hiking`, `difficult_alpine_hiking` → EEA.
+### Categoria (`grade`)
+
+La peggiore tra le categorie date da difficoltà, visibilità e terreno, tra quelle presenti:
+
+| | `easy` | `medium` | `hard` |
+|---|---|---|---|
+| difficoltà (CAI) | T | E | EE, EEA |
+| `trail_visibility` | excellent, good | intermediate | bad, horrible, no |
+| `surface` | asphalt, concrete, paved, paving_stones, sett, compacted, fine_gravel | gravel, ground, dirt, earth, grass, unpaved, mud, sand, wood, woodchips | rock, rocks, stone, scree |
+
+Se nessuno dei tre è presente (`grade_estimated=true`): `hard` se almeno metà della lunghezza passa su
+roccia, ghiaione o ghiacciaio OSM (aree preparate dalla pipeline, `osm/hard_terrain.py`); altrimenti
+`easy` per `highway=footway|bridleway`, `medium` per `highway=path`.
+
+La difficoltà CAI è stimata da `sac_scale` se manca `cai_scale`: `hiking` → T; `mountain_hiking` → E;
+`demanding_mountain_hiking`, `alpine_hiking` → EE; `demanding_alpine_hiking`, `difficult_alpine_hiking` → EEA.
+
+### Vietati (`restricted`)
+
+Vietato a piedi se `foot=no|private`, oppure se `access=no|private` e `foot` non è `yes`, `designated`
+o `permissive`.
 
 ## peak
 

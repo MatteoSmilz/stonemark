@@ -3,6 +3,7 @@ package io.github.matteosmilz.stonemark.tiles.layers.trails
 import io.github.matteosmilz.stonemark.tiles.TestFeatures
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TrailLayerTest {
@@ -76,5 +77,36 @@ class TrailLayerTest {
     @Test
     fun `a ferry in a hiking route is not a trail`() {
         assertTrue(trailInRoutes(mapOf("route" to "ferry"), RouteInfo(1, "1", null, null)).isEmpty())
+    }
+
+    @Test
+    fun `the grade is the worst of difficulty, visibility and surface`() {
+        val attrs = trail(mapOf("highway" to "path", "sac_scale" to "mountain_hiking", "trail_visibility" to "bad"))[0]
+            .getAttrsAtZoom(14)
+        assertEquals("hard", attrs["grade"])
+        assertEquals(false, attrs["grade_estimated"])
+    }
+
+    @Test
+    fun `a path without information is estimated medium`() {
+        val attrs = trail(mapOf("highway" to "path"))[0].getAttrsAtZoom(14)
+        assertEquals("medium", attrs["grade"])
+        assertEquals(true, attrs["grade_estimated"])
+    }
+
+    @Test
+    fun `a footway without information is estimated easy`() {
+        assertEquals("easy", trail(mapOf("highway" to "footway"))[0].getAttrsAtZoom(14)["grade"])
+    }
+
+    @Test
+    fun `access no is restricted unless foot is allowed`() {
+        assertEquals(true, trail(mapOf("highway" to "path", "access" to "no"))[0].getAttrsAtZoom(14)["restricted"])
+        assertNull(trail(mapOf("highway" to "path", "access" to "no", "foot" to "yes"))[0].getAttrsAtZoom(14)["restricted"])
+    }
+
+    @Test
+    fun `an abandoned path is not on the map`() {
+        assertTrue(trail(mapOf("highway" to "path", "abandoned" to "yes")).isEmpty())
     }
 }

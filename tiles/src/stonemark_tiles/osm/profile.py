@@ -4,7 +4,7 @@ from pathlib import Path
 
 from stonemark_tiles.common import config
 from stonemark_tiles.common.bounds import Bounds
-from stonemark_tiles.osm import built_areas
+from stonemark_tiles.osm import built_areas, hard_terrain
 
 JAVA_MEMORY = "-Xmx4g"
 
@@ -23,6 +23,7 @@ def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Pa
     output.parent.mkdir(parents=True, exist_ok=True)
     profile = install_profile()
     built_areas_file = built_areas.build(name, bounds, osm_file)
+    hard_terrain_file = hard_terrain.build(name, bounds, osm_file)
     subprocess.run(
         [
             str(profile),
@@ -30,6 +31,7 @@ def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Pa
             f"--water-polygons-path={water_polygons}",
             f"--bounds={bounds}",
             f"--built-areas={built_areas_file}",
+            f"--hard-terrain={hard_terrain_file}",
             f"--output={output}",
             "--output_layerstats=true",
             "--force",
