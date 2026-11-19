@@ -13,6 +13,7 @@ Tutte le etichette hanno un alone del colore dello sfondo (`#f6f2e8`), per il pr
 | bivacchi, casette vuote | Medium | `#8b3a1c` | dallo zoom 13 (simbolo dal 12) |
 | numeri dei sentieri | Medium | `#c0392b` | dallo zoom 13, di lato, ogni 200 px |
 | corsi d'acqua | Medium Italic | `#3d7fb8` | dallo zoom 12, lungo la linea |
+| quote delle direttrici | Medium | `#9a6f45`, `#4f97c8` sui ghiacciai | dallo zoom 13, lungo la curva, ogni 500 px |
 
 Priorità nelle collisioni, dalla più alta: località, numeri dei sentieri, corsi d'acqua,
 punti di interesse, cime. Punti di interesse e cime perdono solo il nome (`text-optional`), mai il simbolo.
