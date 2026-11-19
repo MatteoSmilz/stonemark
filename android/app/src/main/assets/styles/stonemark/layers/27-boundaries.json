@@ -1,0 +1,27 @@
+[
+    {
+        "id": "boundary-region",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "boundary",
+        "filter": ["==", ["get", "class"], "region"],
+        "paint": {
+            "line-color": "#8a6b8f",
+            "line-opacity": 0.8,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 14, 1.4],
+            "line-dasharray": [5, 2.5]
+        }
+    },
+    {
+        "id": "boundary-country",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "boundary",
+        "filter": ["==", ["get", "class"], "country"],
+        "paint": {
+            "line-color": "#7b3f80",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 14, 2.4],
+            "line-dasharray": [6, 2, 1, 2]
+        }
+    }
+]

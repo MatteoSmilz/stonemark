@@ -45,3 +45,9 @@ questo documento va aggiornato se cambiano.
 
 Linea scura `#3a3a3a` con tratteggio bianco al centro dallo zoom 11 (stile Kompass); binari di
 servizio più sottili; gallerie con il tratteggio grigio delle gallerie stradali.
+
+## Confini e parchi
+
+Confine di stato: viola `#7b3f80`, tratto e punto. Confine di regione: `#8a6b8f`, tratteggiato, più sottile.
+Parchi: fascia verde `#4c9a2a` trasparente lungo il bordo, con il bordo tratteggiato `#3e7d22`; nome
+in corsivo verde. Tutti sotto le curve di livello.

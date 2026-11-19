@@ -38,6 +38,10 @@ Alla fine: nuova misura di partenza con `just benchmark`, poi l'ottimizzazione.
 - **Aree pic-nic e servizi igienici** (`tourism=picnic_site`, `amenity=toilets`).
 - **Cancelli e recinzioni** sui sentieri dei pascoli (`barrier=gate|stile|fence`).
 - **Piste da sci** (`piste:type`), per ciaspole e scialpinismo.
+- **Nomi degli stati ai due lati del confine**, agli zoom alti (es. "ITALIA" e "ÖSTERREICH").
+  I nomi vengono dalle relazioni OSM del tratto; il lato no, e negli estratti regionali le forme
+  degli stati sono incomplete. Idea: decidere il lato con le forme di Natural Earth (piccole, poco
+  precise ma sufficienti), controllando punti a qualche km dalla linea su entrambi i lati, a maggioranza.
 
 ## Nell'app, non nella mappa (fase 4)
 - Griglia delle coordinate UTM, per comunicare la posizione al soccorso.

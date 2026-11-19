@@ -10,6 +10,9 @@ import io.github.matteosmilz.stonemark.tiles.layers.transport.AerialwayLayer
 import io.github.matteosmilz.stonemark.tiles.layers.trails.HikingRoutes
 import io.github.matteosmilz.stonemark.tiles.layers.nature.LandcoverLayer
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.layers.boundaries.Boundaries
+import io.github.matteosmilz.stonemark.tiles.layers.boundaries.BoundaryLayer
+import io.github.matteosmilz.stonemark.tiles.layers.boundaries.ParkLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.NaturalLabelLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.PeakLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.ReliefLayer
@@ -31,6 +34,8 @@ class StonemarkProfile(
 
     private val layers: List<Layer> = listOf(
         LandcoverLayer(),
+        ParkLayer(),
+        BoundaryLayer(),
         WaterLayer(),
         WaterwayLayer(),
         ReliefLayer(),
@@ -51,8 +56,10 @@ class StonemarkProfile(
         settlements.add(node.getString("place"), node.lon(), node.lat())
     }
 
-    override fun preprocessOsmRelation(relation: OsmElement.Relation): List<OsmRelationInfo>? =
-        HikingRoutes.fromRelation(relation)?.let { listOf(it) }
+    override fun preprocessOsmRelation(relation: OsmElement.Relation): List<OsmRelationInfo>? {
+        val infos = listOfNotNull(HikingRoutes.fromRelation(relation), Boundaries.fromRelation(relation))
+        return infos.ifEmpty { null }
+    }
 
     override fun processFeature(source: SourceFeature, features: FeatureCollector) {
         layers.forEach { it.process(source, features) }

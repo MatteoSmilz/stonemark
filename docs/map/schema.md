@@ -302,3 +302,26 @@ Ordine per importanza del tipo, poi per popolazione.
 | `isolated_dwelling` | `isolated_dwelling` | 14 |
 
 Attributi: `class`, `name` (come in OSM; può essere bilingue), `population` (può mancare).
+
+## park
+
+Parchi nazionali e regionali con un nome. Per ogni parco: l'area (dallo zoom 8, solo se grande almeno
+4 pixel) e un punto dentro l'area con il nome (dallo zoom 9).
+
+| `class` | Da OSM |
+|---|---|
+| `national_park` | `boundary=national_park`, oppure `boundary=protected_area` con `protect_class=2` |
+| `regional_park` | `boundary=protected_area` con `protect_class=5` |
+
+Attributi: `class`; sul punto anche `name`.
+
+## boundary
+
+Confini di stato e di regione, come linee, ricavati dalle relazioni `boundary=administrative`. Ogni tratto
+prende il livello più importante tra le relazioni a cui appartiene. Esclusi i tratti `maritime=yes`.
+I tratti contigui sono uniti.
+
+| `class` | Da OSM | Zoom minimo |
+|---|---|---|
+| `country` | `admin_level=2` | 0 |
+| `region` | `admin_level=4` | 7 |
