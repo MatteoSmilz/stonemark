@@ -51,15 +51,16 @@ Aspetto (`docs/design/map/`):
 - [x] Simboli di punti di interesse, cime, impianti
 - [x] Etichette con font della mappa e alone
 - [x] Aree abitate ed edifici
+- [ ] Mappa completa (`docs/map/completion-roadmap.md`)
 - [ ] Velocità della mappa (`docs/map/performance-roadmap.md`)
 - [ ] Stile scuro
 
 Aree di test (`tiles/areas.toml`):
 - [x] Gran Paradiso: alta montagna, ghiacciai
 - [x] Dolomiti di Sesto: pareti, ghiaioni, ferrate, nomi bilingui
-- [ ] Grigne: Prealpi, lago, paesi
-- [ ] Apuane: marmo, cave, mare vicino
-- [ ] Gran Sasso: Appennino, altopiani
+- [x] Grigne: Prealpi, lago, paesi
+- [x] Apuane: marmo, cave, mare vicino
+- [x] Gran Sasso: Appennino, altopiani
 
 Distribuzione:
 - [ ] Estratti per regione e manifest
