@@ -15,7 +15,7 @@ Ordine: dalla più utile per chi cammina, a parità di utilità prima le più pi
 - [x] 4. **Nomi del terreno.** Valli, creste, gruppi montuosi, conche e ghiacciai (`natural=valley`,
   `natural=ridge`, nomi dei `natural=glacier`); laghi e mari, con un punto unico per lago
   (un poligono tagliato in più tasselli darebbe un nome per tassello).
-- [ ] 5. **Fermate di autobus e treni** (`highway=bus_stop`, `public_transport=platform`,
+- [x] 5. **Fermate di autobus e treni** (`highway=bus_stop`, `public_transport=platform`,
   `railway=station|halt`): giri che partono o finiscono a una fermata, traversate.
 - [ ] 6. **Confini e parchi.** Confini di stato e di regione; parchi nazionali e regionali con il nome.
   Province e comuni esclusi per ora.
