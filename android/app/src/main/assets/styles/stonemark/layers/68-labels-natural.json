@@ -1,0 +1,74 @@
+[
+    {
+        "id": "label-relief",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "relief",
+        "minzoom": 12,
+        "filter": ["all", ["has", "name"], ["in", ["get", "class"], ["literal", ["valley", "ridge", "arete"]]]],
+        "layout": {
+            "symbol-placement": "line",
+            "symbol-spacing": 400,
+            "text-field": ["get", "name"],
+            "text-font": ["literal", ["barlow-condensed-medium-italic"]],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 12, 10, 16, 13],
+            "text-letter-spacing": 0.1,
+            "text-max-angle": 30
+        },
+        "paint": {
+            "text-color": "#6b5b4a",
+            "text-halo-color": "#f6f2e8",
+            "text-halo-width": 1.5,
+            "text-halo-blur": 0.4
+        }
+    },
+    {
+        "id": "label-terrain",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "natural_label",
+        "filter": ["in", ["get", "class"], ["literal", ["valley", "mountain_range"]]],
+        "layout": {
+            "text-field": ["get", "name"],
+            "text-font": ["literal", ["barlow-condensed-medium-italic"]],
+            "text-size": [
+                "interpolate", ["linear"], ["zoom"],
+                9, ["match", ["get", "class"], "mountain_range", 11, 10],
+                16, ["match", ["get", "class"], "mountain_range", 15, 13]
+            ],
+            "text-transform": ["match", ["get", "class"], "mountain_range", "uppercase", "none"],
+            "text-letter-spacing": ["match", ["get", "class"], "mountain_range", 0.25, 0.1],
+            "text-max-width": 8
+        },
+        "paint": {
+            "text-color": "#6b5b4a",
+            "text-halo-color": "#f6f2e8",
+            "text-halo-width": 1.5,
+            "text-halo-blur": 0.4
+        }
+    },
+    {
+        "id": "label-water",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "natural_label",
+        "filter": ["in", ["get", "class"], ["literal", ["sea", "bay", "lake", "glacier"]]],
+        "layout": {
+            "text-field": ["get", "name"],
+            "text-font": ["literal", ["barlow-condensed-medium-italic"]],
+            "text-size": [
+                "interpolate", ["linear"], ["zoom"],
+                5, ["match", ["get", "class"], "sea", 12, 10],
+                16, ["match", ["get", "class"], "sea", 18, 13]
+            ],
+            "text-letter-spacing": ["match", ["get", "class"], "sea", 0.3, 0.05],
+            "text-max-width": 8
+        },
+        "paint": {
+            "text-color": ["match", ["get", "class"], "glacier", "#4f97c8", "#3d7fb8"],
+            "text-halo-color": "#f6f2e8",
+            "text-halo-width": 1.2,
+            "text-halo-blur": 0.4
+        }
+    }
+]

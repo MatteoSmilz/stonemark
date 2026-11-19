@@ -81,8 +81,28 @@ Linee del terreno. I tratti non sono uniti, per non invertirne il verso.
 | `cliff` | `natural=cliff` (verso OSM: lato basso a destra) | 13 |
 | `arete` | `natural=arete` | 12 |
 | `ridge` | `natural=ridge` | 12 |
+| `valley` | `natural=valley` mappata come linea (non disegnata, solo il nome) | 12 |
 
 Attributi: `class`, `name` (può mancare).
+
+## natural_label
+
+Un punto per ogni nome del terreno e dell'acqua, solo con un nome. Per le aree il punto è unico
+e cade dentro l'area (`pointOnSurface`).
+
+| `class` | Da OSM | Zoom minimo |
+|---|---|---|
+| `sea` | `place=sea|ocean` | 5 |
+| `mountain_range` | `natural=mountain_range` | 9 |
+| `lake` | `natural=water` (escluso `water=river`), `landuse=reservoir` | dall'8, secondo la dimensione |
+| `glacier` | `natural=glacier` | dall'11, secondo la dimensione |
+| `bay` | `natural=bay` | 10 |
+| `valley` | `natural=valley` mappata come punto o area | 12 |
+
+Laghi e ghiacciai: il nome compare dallo zoom in cui l'area occupa sullo schermo almeno 3000 pixel
+quadrati (circa 55 × 55). Ordine nelle collisioni: mari, gruppi montuosi, laghi, ghiacciai, golfi, valli.
+
+Attributi: `class`, `name`.
 
 ## building
 

@@ -10,6 +10,7 @@ import io.github.matteosmilz.stonemark.tiles.layers.transport.AerialwayLayer
 import io.github.matteosmilz.stonemark.tiles.layers.trails.HikingRoutes
 import io.github.matteosmilz.stonemark.tiles.layers.nature.LandcoverLayer
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.layers.nature.NaturalLabelLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.PeakLayer
 import io.github.matteosmilz.stonemark.tiles.layers.nature.ReliefLayer
 import io.github.matteosmilz.stonemark.tiles.layers.places.PlaceLayer
@@ -37,6 +38,7 @@ class StonemarkProfile(
         AerialwayLayer(),
         PlaceLayer(),
         PeakLayer(),
+        NaturalLabelLayer(),
         PoiLayer(settlements),
         TrailLayer(hardTerrain),
     )

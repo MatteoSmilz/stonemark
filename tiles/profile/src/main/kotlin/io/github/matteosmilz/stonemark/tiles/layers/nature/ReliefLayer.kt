@@ -21,6 +21,7 @@ class ReliefLayer : Layer {
         source.hasTag("natural", "cliff") -> CLIFF
         source.hasTag("natural", "arete") -> ARETE
         source.hasTag("natural", "ridge") -> RIDGE
+        source.hasTag("natural", "valley") -> VALLEY
         else -> null
     }
 
@@ -32,5 +33,6 @@ class ReliefLayer : Layer {
         private val CLIFF = Relief("cliff", 13)
         private val ARETE = Relief("arete", 12)
         private val RIDGE = Relief("ridge", 12)
+        private val VALLEY = Relief("valley", 12)
     }
 }
