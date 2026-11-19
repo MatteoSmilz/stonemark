@@ -256,8 +256,7 @@ Ordine: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
 | `viewpoint` | `tourism=viewpoint` | 13 |
 | `lift_station` | `aerialway=station` | 13 |
 | `camp_site` | `tourism=camp_site` | 13 |
-| `parking` | `amenity=parking` | 13 |
-| `bus_stop` | `highway=bus_stop` (non `public_transport=stop_position`, per non contare due volte la stessa fermata) | 14 |
+| `parking` | `amenity=parking`, esclusi `access=private|customers|no` (vedi sotto) | 13 o 14 || `bus_stop` | `highway=bus_stop` (non `public_transport=stop_position`, per non contare due volte la stessa fermata) | 14 |
 | `guidepost` | `tourism=information` + `information=guidepost` | 14 |
 | `chapel` | `amenity=place_of_worship`, fuori dai paesi | 13 |
 | `waterfall` | `waterway=waterfall` | 13 |
@@ -276,6 +275,9 @@ Correzioni dal nome (`HutNames.kt`):
 - `wilderness_hut` e `shelter`: "bivacco"/"biv"/"biwak"/"bivouac" → `wilderness_hut`; parole delle malghe → `farm_hut`.
 
 Ristoranti, bar e caffè senza nome non sono inclusi.
+
+Parcheggi: fuori dai paesi, con nome dallo zoom 13, senza nome dal 14; nei paesi solo quelli con nome,
+dal 14. "Paesi" come per i ristoranti (aree costruite e cerchi attorno ai centri abitati).
 
 "Fuori dai paesi": fuori dalle aree costruite preparate dalla pipeline (`osm/built_areas.py`): aree
 `landuse=residential` allargate di 50 m, e gruppi di edifici (ogni edificio allargato di 40 m, i vicini

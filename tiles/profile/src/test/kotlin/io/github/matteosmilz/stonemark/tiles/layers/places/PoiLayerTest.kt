@@ -187,4 +187,26 @@ class PoiLayerTest {
         val features = TestFeatures.line(PoiLayer.NAME, mapOf("highway" to "path", "ford" to "yes"))
         assertEquals("Point", features.single().geometry.geometryType)
     }
+
+    @Test
+    fun `a named parking outside villages appears from zoom 13`() {
+        val features = poi(mapOf("amenity" to "parking", "name" to "Parcheggio Prato Piazza"))
+        assertEquals(13, features.single().minZoom)
+    }
+
+    @Test
+    fun `an unnamed parking outside villages appears from zoom 14`() {
+        assertEquals(14, poi(mapOf("amenity" to "parking")).single().minZoom)
+    }
+
+    @Test
+    fun `in a village only named parkings are kept`() {
+        assertTrue(poiInVillage(mapOf("amenity" to "parking")).isEmpty())
+        assertEquals(14, poiInVillage(mapOf("amenity" to "parking", "name" to "Parcheggio Centro")).single().minZoom)
+    }
+
+    @Test
+    fun `a private parking is not on the map`() {
+        assertTrue(poi(mapOf("amenity" to "parking", "access" to "customers")).isEmpty())
+    }
 }

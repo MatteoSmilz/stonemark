@@ -37,6 +37,7 @@ class PoiLayer(private val settlements: Settlements) : Layer {
             return eatery(source, words)
         }
         val byTags = classifyByTags(source) ?: return null
+        if (byTags == PARKING) return parking(source, hasName = words.isNotEmpty())
         if (byTags in OUTSIDE_VILLAGES_ONLY && isInSettlement(source)) return null
         if (byTags == WILDERNESS_HUT || byTags == SHELTER) {
             return shelterByName(words) ?: byTags
@@ -72,6 +73,13 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         HutNames.isFarmHut(words) || HutNames.isGenericHutte(words) -> FARM_HUT
         isInSettlement(source) -> null
         else -> FARM_HUT
+    }
+
+    private fun parking(source: SourceFeature, hasName: Boolean): Poi? = when {
+        source.getString("access") in PRIVATE_ACCESS -> null
+        isInSettlement(source) -> if (hasName) PARKING else null
+        hasName -> PARKING_NAMED
+        else -> PARKING
     }
 
     private fun shelterByName(words: List<String>): Poi? = when {
@@ -111,13 +119,14 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         private val RUINS = Poi("ruins", 14, 12)
         private val SHRINE = Poi("shrine", 14, 13)
         private val CAMP_SITE = Poi("camp_site", 13, 14)
-        private val PARKING = Poi("parking", 13, 15)
+        private val PARKING_NAMED = Poi("parking", 13, 15)
+        private val PARKING = Poi("parking", 14, 15)
         private val BUS_STOP = Poi("bus_stop", 14, 16)
         private val GUIDEPOST = Poi("guidepost", 14, 17)
 
         private val OUTSIDE_VILLAGES_ONLY = setOf(CHAPEL, RUINS)
-
         private val EATERY_AMENITIES = setOf("restaurant", "cafe", "bar")
+        private val PRIVATE_ACCESS = setOf("private", "customers", "no")
 
         private val NOT_HIKING_SHELTERS = setOf(
             "public_transport",
