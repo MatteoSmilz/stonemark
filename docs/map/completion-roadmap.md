@@ -8,7 +8,7 @@ Ordine: dalla più utile per chi cammina, a parità di utilità prima le più pi
 - [x] 1. **Sentieri vietati o abbandonati, visibilità del tracciato.** I sentieri con `access=no` o
   `private`, e quelli `disused` o `abandoned`, oggi compaiono come gli altri: escluderli, o disegnarli
   in modo che sia chiaro che non si passa. Tracce con `trail_visibility` bad, horrible o no più tenui.
-- [ ] 2. **Quote sulle curve di livello.** Etichette della quota lungo le direttrici (ogni 100 m),
+- [x] 2. **Quote sulle curve di livello.** Etichette della quota lungo le direttrici (ogni 100 m),
   ripetute ogni tanto. L'attributo `ele` è già nei dati.
 - [ ] 3. **Pareti rocciose e creste.** `natural=cliff` come linee con trattini verso il basso;
   `natural=arete` e `natural=ridge` come linee, con il nome se c'è.
