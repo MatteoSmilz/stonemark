@@ -6,7 +6,7 @@
         "source-layer": "poi",
         "filter": ["in", ["get", "class"], ["literal", [
             "alpine_hut", "wilderness_hut", "farm_hut", "shelter", "spring",
-            "drinking_water", "lift_station", "camp_site", "parking"
+            "drinking_water", "train_station", "lift_station", "camp_site", "parking", "bus_stop"
         ]]],
         "layout": {
             "icon-image": ["concat", "poi-", ["get", "class"]],
@@ -15,10 +15,21 @@
             "text-field": [
                 "step", ["zoom"],
                 "",
-                12, ["case", ["==", ["get", "class"], "alpine_hut"], ["coalesce", ["get", "name"], ""], ""],
+                12, [
+                    "case",
+                    ["in", ["get", "class"], ["literal", ["alpine_hut", "train_station"]]], ["coalesce", ["get", "name"], ""],
+                    ""
+                ],
                 13, [
                     "case",
-                    ["in", ["get", "class"], ["literal", ["alpine_hut", "wilderness_hut", "farm_hut"]]], ["coalesce", ["get", "name"], ""],
+                    ["in", ["get", "class"], ["literal", ["alpine_hut", "train_station", "wilderness_hut", "farm_hut"]]],
+                    ["coalesce", ["get", "name"], ""],
+                    ""
+                ],
+                15, [
+                    "case",
+                    ["in", ["get", "class"], ["literal", ["alpine_hut", "train_station", "wilderness_hut", "farm_hut", "bus_stop"]]],
+                    ["coalesce", ["get", "name"], ""],
                     ""
                 ]
             ],

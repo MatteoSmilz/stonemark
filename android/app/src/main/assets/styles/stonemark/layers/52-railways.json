@@ -1,0 +1,35 @@
+[
+    {
+        "id": "railway",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "railway",
+        "filter": ["!=", ["get", "structure"], "tunnel"],
+        "layout": { "line-join": "round" },
+        "paint": {
+            "line-color": "#3a3a3a",
+            "line-width": [
+                "interpolate", ["exponential", 1.5], ["zoom"],
+                8, ["case", ["==", ["get", "service"], true], 0.4, 0.9],
+                16, ["case", ["==", ["get", "service"], true], 2.2, 4]
+            ]
+        }
+    },
+    {
+        "id": "railway-dashes",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "railway",
+        "minzoom": 11,
+        "filter": ["!=", ["get", "structure"], "tunnel"],
+        "paint": {
+            "line-color": "#ffffff",
+            "line-width": [
+                "interpolate", ["exponential", 1.5], ["zoom"],
+                11, ["case", ["==", ["get", "service"], true], 0.5, 1],
+                16, ["case", ["==", ["get", "service"], true], 1.2, 2.4]
+            ],
+            "line-dasharray": [3, 3]
+        }
+    }
+]

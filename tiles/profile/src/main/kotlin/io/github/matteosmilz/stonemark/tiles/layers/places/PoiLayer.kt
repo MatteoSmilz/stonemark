@@ -51,6 +51,8 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         source.hasTag("tourism", "viewpoint") -> VIEWPOINT
         source.hasTag("aerialway", "station") -> LIFT_STATION
         source.hasTag("tourism", "camp_site") -> CAMP_SITE
+        source.hasTag("railway", "station", "halt") && !source.hasTag("station", "subway") -> TRAIN_STATION
+        source.hasTag("highway", "bus_stop") -> BUS_STOP
         source.hasTag("amenity", "parking") -> PARKING
         source.hasTag("tourism", "information") && source.hasTag("information", "guidepost") -> GUIDEPOST
         else -> null
@@ -91,11 +93,13 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         private val FARM_HUT = Poi("farm_hut", 12, 3)
         private val SPRING = Poi("spring", 13, 4)
         private val DRINKING_WATER = Poi("drinking_water", 14, 5)
-        private val VIEWPOINT = Poi("viewpoint", 13, 6)
-        private val LIFT_STATION = Poi("lift_station", 13, 7)
-        private val CAMP_SITE = Poi("camp_site", 13, 8)
-        private val PARKING = Poi("parking", 13, 9)
-        private val GUIDEPOST = Poi("guidepost", 14, 10)
+        private val TRAIN_STATION = Poi("train_station", 11, 6)
+        private val VIEWPOINT = Poi("viewpoint", 13, 7)
+        private val LIFT_STATION = Poi("lift_station", 13, 8)
+        private val CAMP_SITE = Poi("camp_site", 13, 9)
+        private val PARKING = Poi("parking", 13, 10)
+        private val BUS_STOP = Poi("bus_stop", 14, 11)
+        private val GUIDEPOST = Poi("guidepost", 14, 12)
 
         private val EATERY_AMENITIES = setOf("restaurant", "cafe", "bar")
 

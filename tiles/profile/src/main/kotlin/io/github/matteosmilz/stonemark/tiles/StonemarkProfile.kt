@@ -22,6 +22,7 @@ import io.github.matteosmilz.stonemark.tiles.layers.nature.WaterwayLayer
 import io.github.matteosmilz.stonemark.tiles.layers.places.BuildingLayer
 import io.github.matteosmilz.stonemark.tiles.layers.places.Settlements
 import io.github.matteosmilz.stonemark.tiles.layers.trails.HardTerrain
+import io.github.matteosmilz.stonemark.tiles.layers.transport.RailwayLayer
 
 class StonemarkProfile(
     private val settlements: Settlements = Settlements(),
@@ -35,6 +36,7 @@ class StonemarkProfile(
         ReliefLayer(),
         BuildingLayer(),
         RoadLayer(),
+        RailwayLayer(),
         AerialwayLayer(),
         PlaceLayer(),
         PeakLayer(),

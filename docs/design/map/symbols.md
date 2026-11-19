@@ -19,6 +19,8 @@ il nome deve coincidere esattamente con quello costruito dallo stile.
 | quadrato scuro con cerchio | `lift_station` | stazione di un impianto |
 | tenda | `camp_site` | campeggio |
 | P su quadrato blu | `parking` | parcheggio |
+| treno su quadrato antracite | `train_station` | stazione o fermata dei treni, dallo zoom 11 |
+| autobus su quadrato antracite | `bus_stop` | fermata degli autobus, dallo zoom 14 |
 
 Cartelli e panorami restano nei dati ma non sono disegnati.
 Quando un punto di interesse e una cima si sovrappongono, vince il punto di interesse (es. un bivacco

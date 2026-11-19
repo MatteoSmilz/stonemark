@@ -41,6 +41,8 @@ object MapImages {
         "lift-chair" to R.drawable.map_lift_chair,
         "lift-drag" to R.drawable.map_lift_drag,
         "cliff-tick" to R.drawable.map_cliff_tick,
+        "poi-train_station" to R.drawable.map_poi_train_station,
+        "poi-bus_stop" to R.drawable.map_poi_bus_stop,
     )
 
     fun addTo(builder: Style.Builder, context: Context): Style.Builder {

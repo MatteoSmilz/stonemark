@@ -134,4 +134,24 @@ class PoiLayerTest {
         assertTrue(poi(mapOf("amenity" to "restaurant")).isEmpty())
         assertTrue(poi(mapOf("amenity" to "bar")).isEmpty())
     }
+
+    @Test
+    fun `a train station appears from zoom 11`() {
+        val features = poi(mapOf("railway" to "station", "name" to "Dobbiaco"))
+        assertEquals("train_station", features.single().getAttrsAtZoom(14)["class"])
+        assertEquals(11, features.single().minZoom)
+    }
+
+    @Test
+    fun `a halt is a train station, a subway station is not`() {
+        assertEquals("train_station", classOf(mapOf("railway" to "halt")))
+        assertTrue(poi(mapOf("railway" to "station", "station" to "subway")).isEmpty())
+    }
+
+    @Test
+    fun `a bus stop appears from zoom 14`() {
+        val features = poi(mapOf("highway" to "bus_stop", "name" to "Misurina"))
+        assertEquals("bus_stop", features.single().getAttrsAtZoom(14)["class"])
+        assertEquals(14, features.single().minZoom)
+    }
 }

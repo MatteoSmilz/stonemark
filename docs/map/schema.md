@@ -133,6 +133,26 @@ I tratti contigui con gli stessi attributi sono uniti.
 | `ref` | testo, può mancare | numero della strada, es. `SS26` |
 | `structure` | `bridge`, `tunnel`, oppure assente | ponte o galleria |
 
+## railway
+
+Ferrovie, come linee. I tratti contigui con gli stessi attributi sono uniti.
+
+| `class` | Da OSM | Zoom minimo |
+|---|---|---|
+| `rail` | `railway=rail` | 8 |
+| `narrow_gauge` | `railway=narrow_gauge` | 10 |
+| `funicular` | `railway=funicular` | 12 |
+
+I binari di servizio (`service=siding|yard|spur|crossover`) compaiono dallo zoom 13. Esclusi tram,
+metropolitane e ferrovie dismesse.
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `class` | vedi sopra | tipo di ferrovia |
+| `service` | `true`, oppure assente | binario di servizio |
+| `structure` | `bridge`, `tunnel`, oppure assente | ponte o galleria |
+| `name` | testo, può mancare | nome della linea |
+
 ## aerialway
 
 Impianti a fune, come linee. I tratti contigui con gli stessi attributi sono uniti.
@@ -231,10 +251,12 @@ Ordine: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
 | `shelter` | `amenity=shelter`, esclusi i ripari non escursionistici | 13 |
 | `spring` | `natural=spring` | 13 |
 | `drinking_water` | `amenity=drinking_water` | 14 |
+| `train_station` | `railway=station|halt` (escluso `station=subway`) | 11 |
 | `viewpoint` | `tourism=viewpoint` | 13 |
 | `lift_station` | `aerialway=station` | 13 |
 | `camp_site` | `tourism=camp_site` | 13 |
 | `parking` | `amenity=parking` | 13 |
+| `bus_stop` | `highway=bus_stop` (non `public_transport=stop_position`, per non contare due volte la stessa fermata) | 14 |
 | `guidepost` | `tourism=information` + `information=guidepost` | 14 |
 
 `shelter` esclude `shelter_type=public_transport|picnic_shelter|field_shelter|sun_shelter|gazebo|changing_rooms`.

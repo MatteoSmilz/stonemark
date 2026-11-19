@@ -15,5 +15,18 @@
             ],
             "line-dasharray": [3, 2]
         }
+    },
+    {
+        "id": "railway-tunnel",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "railway",
+        "filter": ["==", ["get", "structure"], "tunnel"],
+        "paint": {
+            "line-color": "#8a8174",
+            "line-opacity": 0.7,
+            "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 8, 0.6, 16, 2.5],
+            "line-dasharray": [3, 2]
+        }
     }
 ]

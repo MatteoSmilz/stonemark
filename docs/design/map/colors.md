@@ -40,3 +40,8 @@ direttrici (ogni 100 m) più marcate; opacità e spessore crescono con lo zoom.
 
 I valori usati davvero sono in `android/app/src/main/assets/styles/stonemark/layers/`:
 questo documento va aggiornato se cambiano.
+
+## Ferrovie
+
+Linea scura `#3a3a3a` con tratteggio bianco al centro dallo zoom 11 (stile Kompass); binari di
+servizio più sottili; gallerie con il tratteggio grigio delle gallerie stradali.
