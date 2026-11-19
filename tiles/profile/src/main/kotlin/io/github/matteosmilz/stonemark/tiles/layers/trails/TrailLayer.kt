@@ -35,6 +35,7 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
             .setAttr("grade", grade?.grade?.value)
             .setAttr("grade_estimated", grade?.estimated)
             .setAttr("restricted", if (isRestricted(source)) true else null)
+            .setAttr("bridge", if (source.hasTag("bridge", "yes", "boardwalk")) true else null)
             .setAttr("routes", HikingRoutes.refs(routes))
             .setAttr("route_ref", HikingRoutes.firstRef(routes))
             .setAttr("network", HikingRoutes.network(routes))

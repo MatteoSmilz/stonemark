@@ -49,6 +49,7 @@ object MapImages {
         "poi-ruins" to R.drawable.map_poi_ruins,
         "poi-cave" to R.drawable.map_poi_cave,
         "poi-waterfall" to R.drawable.map_poi_waterfall,
+        "poi-ford" to R.drawable.map_poi_ford,
     )
 
     fun addTo(builder: Style.Builder, context: Context): Style.Builder {

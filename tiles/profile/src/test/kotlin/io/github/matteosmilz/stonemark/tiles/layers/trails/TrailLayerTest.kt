@@ -129,4 +129,10 @@ class TrailLayerTest {
     fun `an abandoned path is not on the map`() {
         assertTrue(trail(mapOf("highway" to "path", "abandoned" to "yes")).isEmpty())
     }
+
+    @Test
+    fun `a footbridge is marked as a bridge`() {
+        assertEquals(true, trail(mapOf("highway" to "path", "bridge" to "yes"))[0].getAttrsAtZoom(14)["bridge"])
+        assertNull(trail(mapOf("highway" to "path"))[0].getAttrsAtZoom(14)["bridge"])
+    }
 }

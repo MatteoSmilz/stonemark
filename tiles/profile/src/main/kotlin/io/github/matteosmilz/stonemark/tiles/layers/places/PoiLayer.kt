@@ -14,6 +14,7 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         val feature = when {
             source.isPoint -> features.point(NAME)
             source.canBePolygon() -> features.pointOnSurface(NAME)
+            poi == FORD && source.canBeLine() -> features.pointOnSurface(NAME)
             else -> return
         }
         feature
@@ -47,6 +48,7 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         source.hasTag("tourism", "alpine_hut") -> ALPINE_HUT
         source.hasTag("tourism", "wilderness_hut") -> WILDERNESS_HUT
         source.hasTag("amenity", "shelter") && source.getString("shelter_type") !in NOT_HIKING_SHELTERS -> SHELTER
+        source.hasTag("ford", "yes") -> FORD
         source.hasTag("natural", "spring") -> SPRING
         source.hasTag("amenity", "drinking_water") -> DRINKING_WATER
         source.hasTag("tourism", "viewpoint") -> VIEWPOINT
@@ -99,6 +101,7 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         private val FARM_HUT = Poi("farm_hut", 12, 3)
         private val SPRING = Poi("spring", 13, 4)
         private val DRINKING_WATER = Poi("drinking_water", 14, 5)
+        private val FORD = Poi("ford", 14, 5)
         private val TRAIN_STATION = Poi("train_station", 11, 6)
         private val CHAPEL = Poi("chapel", 13, 7)
         private val WATERFALL = Poi("waterfall", 13, 8)

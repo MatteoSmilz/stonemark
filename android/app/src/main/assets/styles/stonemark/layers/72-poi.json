@@ -6,8 +6,8 @@
         "source-layer": "poi",
         "filter": ["in", ["get", "class"], ["literal", [
             "alpine_hut", "wilderness_hut", "farm_hut", "shelter", "spring", "drinking_water",
-            "train_station", "chapel", "waterfall", "lift_station", "cave", "ruins", "shrine",
-            "camp_site", "parking", "bus_stop"
+            "ford", "train_station", "chapel", "waterfall", "lift_station", "cave", "ruins",
+            "shrine", "camp_site", "parking", "bus_stop"
         ]]],
         "layout": {
             "icon-image": ["concat", "poi-", ["get", "class"]],

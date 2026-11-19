@@ -174,4 +174,17 @@ class PoiLayerTest {
         assertEquals("cave", classOf(mapOf("natural" to "cave_entrance")))
         assertEquals("waterfall", classOf(mapOf("waterway" to "waterfall")))
     }
+
+    @Test
+    fun `a ford on a path is a point from zoom 14`() {
+        val features = poi(mapOf("ford" to "yes"))
+        assertEquals("ford", features.single().getAttrsAtZoom(14)["class"])
+        assertEquals(14, features.single().minZoom)
+    }
+
+    @Test
+    fun `a ford mapped on a path segment becomes a point`() {
+        val features = TestFeatures.line(PoiLayer.NAME, mapOf("highway" to "path", "ford" to "yes"))
+        assertEquals("Point", features.single().geometry.geometryType)
+    }
 }

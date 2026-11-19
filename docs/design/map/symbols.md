@@ -26,6 +26,7 @@ il nome deve coincidere esattamente con quello costruito dallo stile.
 | muro spezzato | `ruins` | rudere, forte, bunker, fuori dai paesi |
 | arco con apertura scura | `cave` | grotta |
 | tre fili d'acqua azzurri | `waterfall` | cascata |
+| onde attraversate da un tratteggio | `ford` | guado |
 
 Cartelli e panorami restano nei dati ma non sono disegnati.
 Quando un punto di interesse e una cima si sovrappongono, vince il punto di interesse (es. un bivacco

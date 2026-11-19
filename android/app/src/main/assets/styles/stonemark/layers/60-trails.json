@@ -1,5 +1,22 @@
 [
     {
+        "id": "trail-bridge",
+        "type": "line",
+        "source": "osm",
+        "source-layer": "trail",
+        "minzoom": 14,
+        "filter": ["all",
+            ["in", ["get", "class"], ["literal", ["path", "track"]]],
+            ["==", ["get", "bridge"], true]
+        ],
+        "layout": { "line-cap": "butt" },
+        "paint": {
+            "line-color": "#3e4743",
+            "line-width": 0.8,
+            "line-gap-width": ["interpolate", ["linear"], ["zoom"], 14, 3, 16, 5]
+        }
+    },
+    {
         "id": "trail-easy",
         "type": "line",
         "source": "osm",

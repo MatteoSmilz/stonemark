@@ -31,3 +31,6 @@ Scelte:
 - la difficoltà non indicata ha un segno a sé, per non inventare un grado (principio 3).
 
 Colori in `layers/60-trails.json` e, per le croci, in `MapImages.kt`.
+
+Passerelle e ponti dei sentieri e delle sterrate: due linee sottili antracite ai lati, dallo zoom 14.
+Guadi: simbolo con due onde azzurre attraversate dal sentiero, dallo zoom 14.

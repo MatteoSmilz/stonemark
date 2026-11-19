@@ -198,6 +198,7 @@ Esclusi i sentieri abbandonati (`disused=yes`, `abandoned=yes`).
 | `network` | `iwn`, `nwn`, `rwn`, `lwn`, può mancare | rete più importante tra quelle dei percorsi |
 | `route_name` | testo, può mancare | nome del percorso, solo se il tratto ne ha uno solo |
 | `tracktype` | `grade1`–`grade5`, solo per `track` | percorribilità della sterrata |
+| `bridge` | `true`, oppure assente | ponte o passerella (`bridge=yes|boardwalk`) |
 
 ### Categoria (`grade`)
 
@@ -263,6 +264,7 @@ Ordine: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
 | `cave` | `natural=cave_entrance` | 14 |
 | `ruins` | `historic=ruins|fort`, `military=bunker`, fuori dai paesi | 14 |
 | `shrine` | `historic=wayside_shrine|wayside_cross` | 14 |
+| `ford` | `ford=yes`, su un punto o su un tratto (il punto centrale del tratto) | 14 |
 
 `shelter` esclude `shelter_type=public_transport|picnic_shelter|field_shelter|sun_shelter|gazebo|changing_rooms`.
 `tourism=chalet` (case vacanze) non è incluso.
