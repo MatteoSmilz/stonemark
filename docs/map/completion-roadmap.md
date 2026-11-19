@@ -17,7 +17,7 @@ Ordine: dalla più utile per chi cammina, a parità di utilità prima le più pi
   (un poligono tagliato in più tasselli darebbe un nome per tassello).
 - [x] 5. **Fermate di autobus e treni** (`highway=bus_stop`, `public_transport=platform`,
   `railway=station|halt`): giri che partono o finiscono a una fermata, traversate.
-- [ ] 6. **Confini e parchi.** Confini di stato e di regione; parchi nazionali e regionali con il nome.
+- [x] 6. **Confini e parchi.** Confini di stato e di regione; parchi nazionali e regionali con il nome.
   Province e comuni esclusi per ora.
 - [ ] 7. **Riferimenti lungo il cammino.** Croci di vetta (`summit:cross=yes`), cappelle e capitelli
   (`amenity=place_of_worship`, `historic=wayside_shrine|wayside_cross`), ruderi e resti della Grande
