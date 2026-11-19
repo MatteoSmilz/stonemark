@@ -12,7 +12,7 @@ Ordine: dalla più utile per chi cammina, a parità di utilità prima le più pi
   ripetute ogni tanto. L'attributo `ele` è già nei dati.
 - [x] 3. **Pareti rocciose e creste.** `natural=cliff` come linee con trattini verso il basso;
   `natural=arete` e `natural=ridge` come linee, con il nome se c'è.
-- [ ] 4. **Nomi del terreno.** Valli, creste, gruppi montuosi, conche e ghiacciai (`natural=valley`,
+- [x] 4. **Nomi del terreno.** Valli, creste, gruppi montuosi, conche e ghiacciai (`natural=valley`,
   `natural=ridge`, nomi dei `natural=glacier`); laghi e mari, con un punto unico per lago
   (un poligono tagliato in più tasselli darebbe un nome per tassello).
 - [ ] 5. **Fermate di autobus e treni** (`highway=bus_stop`, `public_transport=platform`,
