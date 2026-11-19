@@ -23,7 +23,7 @@ Ordine: dalla più utile per chi cammina, a parità di utilità prima le più pi
   (`amenity=place_of_worship`, `historic=wayside_shrine|wayside_cross`), ruderi e resti della Grande
   Guerra (`historic=ruins|fort|trench`, `military=bunker`), grotte (`natural=cave_entrance`),
   cascate (`waterway=waterfall`).
-- [ ] 8. **Guadi e passerelle** (`ford=yes`, ponti pedonali): attraversamenti dei torrenti.
+- [x] 8. **Guadi e passerelle** (`ford=yes`, ponti pedonali): attraversamenti dei torrenti.
 - [ ] 9. **Parcheggi.** In zone turistiche sono troppi (es. otto attorno al lago di Misurina): allo zoom 13
   solo quelli con un nome, gli altri dallo zoom 14 o 15.
 - [ ] 10. **Cime duplicate.** Due punti OSM con lo stesso nome a pochi metri (es. Monte Borla nelle
