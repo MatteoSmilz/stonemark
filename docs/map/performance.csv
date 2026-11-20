@@ -4,3 +4,8 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-18,7d43b75+,"partenza (5 aree)",gran-paradiso,4223,81,60,40,0
 2026-11-18,7d43b75+,"partenza (5 aree)",apuane,5644,79,47,46,0
 2026-11-18,7d43b75+,"partenza (5 aree)",gran-sasso,4697,103,56,40,0
+2026-11-20,7901f21+,"mappa completa",grigne,3897,126,48,56,1
+2026-11-20,7901f21+,"mappa completa",dolomiti-sesto,3032,97,54,41,0
+2026-11-20,7901f21+,"mappa completa",gran-paradiso,4521,81,56,37,0
+2026-11-20,7901f21+,"mappa completa",apuane,5875,81,43,59,1
+2026-11-20,7901f21+,"mappa completa",gran-sasso,4791,106,53,58,1
