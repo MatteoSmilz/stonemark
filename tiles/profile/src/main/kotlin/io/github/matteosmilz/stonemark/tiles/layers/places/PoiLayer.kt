@@ -31,6 +31,7 @@ class PoiLayer(private val settlements: Settlements) : Layer {
             .setAttr("capacity", Tags.digits(source.getString("capacity")))
             .setAttr("opening_hours", source.getString("opening_hours"))
             .setAttr("drinkable", drinkable(source, poi))
+            .setAttr("notable", if (poi == CAVE && isNotable(source)) true else null)
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
@@ -104,6 +105,9 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         val tagged = Tags.yesNo(source.getString("drinking_water"))
         return tagged ?: if (poi == DRINKING_WATER) true else null
     }
+
+    private fun isNotable(source: SourceFeature): Boolean =
+        source.hasTag("wikipedia") || source.hasTag("wikidata") || source.hasTag("tourism", "attraction")
 
     private data class Poi(val poiClass: String, val minZoom: Int, val rank: Int)
 

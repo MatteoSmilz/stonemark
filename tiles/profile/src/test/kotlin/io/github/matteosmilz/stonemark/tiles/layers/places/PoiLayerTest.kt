@@ -209,4 +209,11 @@ class PoiLayerTest {
     fun `a private parking is not on the map`() {
         assertTrue(poi(mapOf("amenity" to "parking", "access" to "customers")).isEmpty())
     }
+
+    @Test
+    fun `a cave with a wikipedia link is notable`() {
+        val features = poi(mapOf("natural" to "cave_entrance", "name" to "Antro del Corchia", "wikidata" to "Q3620386"))
+        assertEquals(true, features.single().getAttrsAtZoom(14)["notable"])
+        assertNull(poi(mapOf("natural" to "cave_entrance", "name" to "Buca del Fagiolo"))[0].getAttrsAtZoom(14)["notable"])
+    }
 }
