@@ -10,3 +10,5 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-20,7901f21+,"mappa completa",apuane,5875,81,43,59,1
 2026-11-20,7901f21+,"mappa completa",gran-sasso,4791,106,53,58,1
 2026-11-20,8ea2d10+,"passo 2: copertura semplificata (rapido)",apuane,5582,74,45,43,0
+2026-11-20,01ecf4d+,"passo 3: meno classi agli zoom bassi (rapido)",apuane,5575,74,44,55,1
+2026-11-20,01ecf4d+,"passo 3: roccia e ghiaione in un layer a sé (rapido)",apuane,5575,74,44,55,1

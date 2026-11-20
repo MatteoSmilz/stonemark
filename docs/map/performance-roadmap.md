@@ -30,6 +30,9 @@ Tre livelli, per non aspettare il benchmark completo a ogni modifica:
 3. alla chiusura di un passo, o di due o tre passi piccoli: `just benchmark "descrizione"` su tutte
    le aree, per la riga ufficiale e per controllare che il miglioramento valga ovunque.
 
+Condizioni di misura sempre uguali, per confronti onesti: emulatore, terminale, Chromium e IDE aperti
+ma inattivi, niente musica né video, PC non usato durante la misura.
+
 ## Passi
 - [x] 0. **Strumenti di misura**
   - fotogrammi al secondo nei log, solo nella build profile;
@@ -40,9 +43,10 @@ Tre livelli, per non aspettare il benchmark completo a ogni modifica:
   fotogrammi al secondo spostandosi su zone nuove.
 - [x] 2. **Copertura del suolo**: semplificazione dei contorni (1/4 di pixel anche allo zoom 14),
   unione più forte agli zoom bassi, niente macchie minuscole.
-- [ ] 3. **Copertura del suolo, classi**: agli zoom bassi meno classi (es. arbusti e brughiere uniti
-  a bosco e prati), così le aree si fondono di più; roccia e ghiaione in un layer a sé invece del
-  `fill-sort-key`.
+- [x] 3. **Copertura del suolo, classi**: provato e scartato. Classi simili unite fino allo zoom 11
+  (arbusti → bosco, brughiere e zone umide → prati, ghiaioni → roccia): −5% al massimo agli zoom
+  8–11, nessuna differenza nei fotogrammi. Roccia e ghiaione in un layer a sé invece di
+  `fill-sort-key`: nessuna differenza. Le aree simili erano già fuse dall'unione del passo 2.
 - [ ] 4. **Curve di livello**: semplificazione, lunghezza minima, unione dei tratti; valutare
   allo zoom 13 solo le curve ogni 40 m, quelle ogni 20 m dal 14.
 - [ ] 5. **Sentieri e strade**: semplificazione; agli zoom bassi solo gli attributi necessari allo
