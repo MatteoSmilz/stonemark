@@ -13,7 +13,7 @@ emu:
     #!/usr/bin/env bash
     set -euo pipefail
     if ! adb get-state > /dev/null 2>&1; then
-        nohup ~/Android/Sdk/emulator/emulator -avd {{avd}} -gpu host > /tmp/stonemark-emulator.log 2>&1 &
+        nohup ~/Android/Sdk/emulator/emulator -avd {{avd}} -gpu host -no-snapshot > /tmp/stonemark-emulator.log 2>&1 &
         echo "Emulatore in avvio, messaggi in /tmp/stonemark-emulator.log"
     fi
     adb wait-for-device
@@ -115,6 +115,10 @@ measure area=test_area:
 # Misura tutte le aree di prova, 3 volte ciascuna, e aggiunge i risultati a docs/map/performance.csv
 benchmark label:
     scripts/benchmark.sh "{{label}}"
+
+# Misura rapida su un'area sola (di solito le Apuane, la più lenta); il risultato va nel CSV come "rapido"
+benchmark-quick label area="apuane":
+    BENCHMARK_AREAS="{{area}}" scripts/benchmark.sh "{{label}} (rapido)"
 
 # Risultati delle misure di velocità, in tabella
 performance:

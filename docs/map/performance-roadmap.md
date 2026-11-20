@@ -23,6 +23,13 @@ Prima versione scartata: trascinamenti simulati con `adb` e fotogrammi al second
 tra un trascinamento e l'altro facevano crollare il valore (minimo sempre 0, stessa media per tutte le
 aree): misurava lo script, non la mappa.
 
+Tre livelli, per non aspettare il benchmark completo a ogni modifica:
+1. ogni modifica ai dati: `just stats <area>` (pochi secondi), per vedere se il layer cala;
+2. quando la modifica funziona: `just benchmark-quick "descrizione"`, sulle sole Apuane
+   (l'area più lenta), con tre misure;
+3. alla chiusura di un passo, o di due o tre passi piccoli: `just benchmark "descrizione"` su tutte
+   le aree, per la riga ufficiale e per controllare che il miglioramento valga ovunque.
+
 ## Passi
 - [ ] 0. **Strumenti di misura**
   - fotogrammi al secondo nei log, solo nella build profile;

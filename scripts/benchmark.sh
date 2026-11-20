@@ -2,8 +2,8 @@
 cd "$(dirname "$0")/.."
 
 LABEL="${1:?Uso: scripts/benchmark.sh \"descrizione del passo\"}"
-AREAS=(grigne dolomiti-sesto gran-paradiso apuane gran-sasso)
-RUNS=3
+read -r -a AREAS <<< "${BENCHMARK_AREAS:-grigne dolomiti-sesto gran-paradiso apuane gran-sasso}"
+RUNS="${BENCHMARK_RUNS:-3}"
 APP=io.github.matteosmilz.stonemark
 CSV=docs/map/performance.csv
 LOG=/tmp/stonemark-benchmark.log
