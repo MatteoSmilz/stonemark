@@ -47,7 +47,7 @@ ma inattivi, niente musica né video, PC non usato durante la misura.
   (arbusti → bosco, brughiere e zone umide → prati, ghiaioni → roccia): −5% al massimo agli zoom
   8–11, nessuna differenza nei fotogrammi. Roccia e ghiaione in un layer a sé invece di
   `fill-sort-key`: nessuna differenza. Le aree simili erano già fuse dall'unione del passo 2.
-- [ ] 4. **Curve di livello**: semplificazione, lunghezza minima, unione dei tratti; valutare
+- [x] 4. **Curve di livello**: semplificazione, lunghezza minima, unione dei tratti; valutare
   allo zoom 13 solo le curve ogni 40 m, quelle ogni 20 m dal 14.
 - [ ] 5. **Sentieri e strade**: semplificazione; agli zoom bassi solo gli attributi necessari allo
   stile (meno attributi = più tratti uniti).

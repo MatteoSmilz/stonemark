@@ -281,6 +281,7 @@ fusi, almeno 15 edifici); e oltre 1,5 km da `place=city|town`, 600 m da `place=v
 | `capacity` | numero intero, può mancare | posti letto |
 | `opening_hours` | testo OSM, può mancare | orari, così come sono in OSM |
 | `drinkable` | `true`, `false`, può mancare | da `drinking_water=yes/no`; `true` per le fontane se non indicato |
+| `notable` | `true`, oppure assente | solo per `cave`: con Wikipedia/Wikidata o `tourism=attraction` |
 
 ## place
 
@@ -336,6 +337,8 @@ oggetto mappato due volte in OSM (es. un rifugio come punto e come edificio). Se
 ## contours.pmtiles
 
 Curve di livello dal modello del terreno TINITALY, tagliate sui bordi dei ghiacciai OSM.
+Le curve chiuse più corte di 200 m (500 m per le direttrici), cioè piccole gobbe e conche, sono tolte.
+Nei tasselli le curve sono semplificate a 1/4 di pixel a ogni zoom.
 
 | Layer | Zoom | Contenuto |
 |---|---|---|
