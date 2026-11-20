@@ -1,8 +1,10 @@
 package io.github.matteosmilz.stonemark.tiles.layers.nature
 
 import com.onthegomap.planetiler.FeatureCollector
+import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
 import kotlin.math.roundToInt
 
 class PeakLayer : Layer {
@@ -29,6 +31,9 @@ class PeakLayer : Layer {
             .setAttr("summit_cross", if (source.hasTag("summit:cross", "yes")) true else null)
     }
 
+    override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
+        PointDeduplication.dropDuplicates(items, zoom, DUPLICATE_DISTANCE_METERS) { it.tags()["name"] }
+
     private fun classify(source: SourceFeature): String? = when {
         source.hasTag("natural", "peak", "volcano") -> PEAK
         source.hasTag("natural", "saddle") || source.hasTag("mountain_pass", "yes") -> SADDLE
@@ -50,6 +55,8 @@ class PeakLayer : Layer {
         private const val GRID_MAX_ZOOM = 12
         private const val GRID_SIZE = 64.0
         private const val GRID_LIMIT = 2
+
+        private const val DUPLICATE_DISTANCE_METERS = 500.0
 
         private val NUMBER = Regex("""\d+(\.\d+)?""")
 

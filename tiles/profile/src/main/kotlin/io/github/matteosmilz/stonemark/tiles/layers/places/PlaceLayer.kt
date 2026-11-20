@@ -1,8 +1,10 @@
 package io.github.matteosmilz.stonemark.tiles.layers.places
 
 import com.onthegomap.planetiler.FeatureCollector
+import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
 
 class PlaceLayer : Layer {
 
@@ -25,10 +27,15 @@ class PlaceLayer : Layer {
             .setAttr("population", population)
     }
 
+    override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
+        PointDeduplication.dropDuplicates(items, zoom, DUPLICATE_DISTANCE_METERS) { it.tags()["name"] }
+
     private data class Place(val placeClass: String, val minZoom: Int, val rank: Int)
 
     companion object {
         const val NAME = "place"
+
+        private const val DUPLICATE_DISTANCE_METERS = 500.0
 
         private val PLACES = listOf(
             Place("city", 6, 0),

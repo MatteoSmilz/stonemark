@@ -1,9 +1,11 @@
 package io.github.matteosmilz.stonemark.tiles.layers.nature
 
 import com.onthegomap.planetiler.FeatureCollector
+import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.geo.GeometryException
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
 import kotlin.math.ceil
 import kotlin.math.log2
 import kotlin.math.sqrt
@@ -26,6 +28,11 @@ class NaturalLabelLayer : Layer {
             .setAttr("class", label.labelClass)
             .setAttr("name", name)
     }
+
+    override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
+        PointDeduplication.dropDuplicates(items, zoom, DUPLICATE_DISTANCE_METERS) { item ->
+            item.tags()["name"]?.let { name -> item.tags()["class"] to name }
+        }
 
     private fun classify(source: SourceFeature): Label? = when {
         source.hasTag("place", "sea", "ocean") -> SEA
@@ -60,6 +67,8 @@ class NaturalLabelLayer : Layer {
 
         private const val LABEL_AREA_PIXELS = 3000.0
         private const val TILE_PIXELS = 256.0
+
+        private const val DUPLICATE_DISTANCE_METERS = 500.0
 
         private val SEA = Label("sea", 5, bySize = false, rank = 0)
         private val MOUNTAIN_RANGE = Label("mountain_range", 9, bySize = false, rank = 1)

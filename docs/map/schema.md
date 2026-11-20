@@ -11,20 +11,6 @@ Tre file per area, prodotti da `tiles/`:
 | `hillshade.pmtiles` | pipeline Python (`terrain/hillshade.py`) | ombreggiatura: sole ombre, WebP con trasparenza, zoom 9–14 |
 | `contours.pmtiles` | pipeline Python (`terrain/contours.py`) | curve di livello |
 
-## contours.pmtiles
-
-Curve di livello dal modello del terreno TINITALY, tagliate sui bordi dei ghiacciai OSM.
-
-| Layer | Zoom | Contenuto |
-|---|---|---|
-| `contour_index` | 11–12 | solo le direttrici (ogni 100 m) |
-| `contour` | dal 13 | tutte le curve (ogni 20 m) |
-
-| Attributo | Valori | Significato |
-|---|---|---|
-| `ele` | numero | quota in metri |
-| `glacier` | `true`, `false` | `true` per i tratti su un ghiacciaio OSM (`natural=glacier`) |
-
 ## landcover
 
 Copertura del suolo. Agli zoom inferiori al 14 le aree vicine della stessa classe sono unite.
@@ -334,3 +320,29 @@ I tratti contigui sono uniti.
 |---|---|---|
 | `country` | `admin_level=2` | 0 |
 | `region` | `admin_level=4` | 7 |
+
+## Doppioni
+
+Nei layer di punti si tiene solo il più importante tra i punti che sono quasi certamente lo stesso
+oggetto mappato due volte in OSM (es. un rifugio come punto e come edificio). Senza nome, mai.
+
+| Layer | Stesso oggetto se | Distanza |
+|---|---|---|
+| `peak` | stesso nome | 200 m |
+| `poi` | stessa classe e stesso nome | 150 m |
+| `natural_label` | stessa classe e stesso nome | 500 m |
+| `place` | stesso nome | 500 m |
+
+## contours.pmtiles
+
+Curve di livello dal modello del terreno TINITALY, tagliate sui bordi dei ghiacciai OSM.
+
+| Layer | Zoom | Contenuto |
+|---|---|---|
+| `contour_index` | 11–12 | solo le direttrici (ogni 100 m) |
+| `contour` | dal 13 | tutte le curve (ogni 20 m) |
+
+| Attributo | Valori | Significato |
+|---|---|---|
+| `ele` | numero | quota in metri |
+| `glacier` | `true`, `false` | `true` per i tratti su un ghiacciaio OSM (`natural=glacier`) |

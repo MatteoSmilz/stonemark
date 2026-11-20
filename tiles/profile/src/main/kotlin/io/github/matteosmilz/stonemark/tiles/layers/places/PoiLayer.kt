@@ -1,8 +1,10 @@
 package io.github.matteosmilz.stonemark.tiles.layers.places
 
 import com.onthegomap.planetiler.FeatureCollector
+import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
 import io.github.matteosmilz.stonemark.tiles.utils.Tags
 
 class PoiLayer(private val settlements: Settlements) : Layer {
@@ -30,6 +32,11 @@ class PoiLayer(private val settlements: Settlements) : Layer {
             .setAttr("opening_hours", source.getString("opening_hours"))
             .setAttr("drinkable", drinkable(source, poi))
     }
+
+    override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
+        PointDeduplication.dropDuplicates(items, zoom, DUPLICATE_DISTANCE_METERS) { item ->
+            item.tags()["name"]?.let { name -> item.tags()["class"] to name }
+        }
 
     private fun classify(source: SourceFeature): Poi? {
         val words = HutNames.words(source.getString("name"))
@@ -127,6 +134,8 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         private val OUTSIDE_VILLAGES_ONLY = setOf(CHAPEL, RUINS)
         private val EATERY_AMENITIES = setOf("restaurant", "cafe", "bar")
         private val PRIVATE_ACCESS = setOf("private", "customers", "no")
+
+        private const val DUPLICATE_DISTANCE_METERS = 150.0
 
         private val NOT_HIKING_SHELTERS = setOf(
             "public_transport",
