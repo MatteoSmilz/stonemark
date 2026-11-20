@@ -14,14 +14,14 @@ class TrailLayerTest {
         TestFeatures.lineInRelations(TrailLayer.NAME, tags, routes.toList())
 
     @Test
-    fun `a path appears from zoom 11 with its estimated difficulty`() {
+    fun `an unnumbered path appears from zoom 12 with its estimated difficulty`() {
         val features = trail(mapOf("highway" to "path", "sac_scale" to "mountain_hiking"))
         val attrs = features[0].getAttrsAtZoom(14)
         assertEquals(TrailLayer.PATH, attrs["class"])
         assertEquals("E", attrs["difficulty"])
         assertEquals("sac", attrs["difficulty_source"])
         assertEquals("mountain_hiking", attrs["sac_scale"])
-        assertEquals(11, features[0].minZoom)
+        assertEquals(12, features[0].minZoom)
     }
 
     @Test
@@ -134,5 +134,33 @@ class TrailLayerTest {
     fun `a footbridge is marked as a bridge`() {
         assertEquals(true, trail(mapOf("highway" to "path", "bridge" to "yes"))[0].getAttrsAtZoom(14)["bridge"])
         assertNull(trail(mapOf("highway" to "path"))[0].getAttrsAtZoom(14)["bridge"])
+    }
+
+    @Test
+    fun `a numbered path appears from zoom 11`() {
+        val features = trailInRoutes(mapOf("highway" to "path"), RouteInfo(1, "7", null, "lwn"))
+        assertEquals(11, features[0].minZoom)
+        assertEquals(true, features[0].getAttrsAtZoom(11)["numbered"])
+    }
+
+    @Test
+    fun `details are only at zoom 14`() {
+        val features = trailInRoutes(
+            mapOf("highway" to "path", "name" to "Via dei Colli", "surface" to "ground"),
+            RouteInfo(1, "7", null, "lwn"),
+        )
+        val low = features[0].getAttrsAtZoom(12)
+        assertNull(low["name"])
+        assertNull(low["surface"])
+        assertNull(low["route_ref"])
+        assertEquals("7", features[0].getAttrsAtZoom(13)["route_ref"])
+        assertEquals("Via dei Colli", features[0].getAttrsAtZoom(14)["name"])
+    }
+
+    @Test
+    fun `a ref on the segment is enough to be numbered`() {
+        val attrs = trail(mapOf("highway" to "path", "ref" to "12A"))[0].getAttrsAtZoom(13)
+        assertEquals(true, attrs["numbered"])
+        assertEquals("12A", attrs["route_ref"])
     }
 }

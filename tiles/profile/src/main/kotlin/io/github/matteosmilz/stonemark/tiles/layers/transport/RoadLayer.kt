@@ -16,10 +16,13 @@ class RoadLayer : Layer {
         val road = ROADS[highway] ?: return
         features.line(NAME)
             .setMinZoom(road.minZoom)
+            .setPixelTolerance(PIXEL_TOLERANCE)
             .setAttr("class", road.roadClass)
             .setAttr("name", source.getString("name"))
             .setAttr("ref", source.getString("ref"))
             .setAttr("structure", structure(source))
+            .setAttrWithMinzoom("name", source.getString("name"), DETAIL_ZOOM)
+            .setAttrWithMinzoom("ref", source.getString("ref"), DETAIL_ZOOM)
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
@@ -35,6 +38,9 @@ class RoadLayer : Layer {
 
     companion object {
         const val NAME = "road"
+
+        const val DETAIL_ZOOM = 14
+        private const val PIXEL_TOLERANCE = 0.25
 
         private val ROADS = mapOf(
             "motorway" to Road("motorway", 6),

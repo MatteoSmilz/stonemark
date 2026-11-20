@@ -6,7 +6,7 @@
         "source-layer": "trail",
         "minzoom": 13,
         "filter": ["all",
-            ["any", ["has", "routes"], ["has", "ref"]],
+            ["==", ["get", "numbered"], true],
             ["!=", ["get", "restricted"], true]
         ],
         "layout": {

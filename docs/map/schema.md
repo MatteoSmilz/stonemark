@@ -156,6 +156,8 @@ Attributi: `class`, `name`.
 ## trail
 
 Sentieri, vie ferrate, e tratti stradali dei percorsi escursionistici, come linee, dallo zoom 11.
+Zoom minimo: 11 per sentieri numerati, vie ferrate e tratti stradali dei percorsi; 12 per sentieri
+senza numero e sterrate. Sotto lo zoom 14 i tratti sono semplificati a 1/4 di pixel.
 I percorsi sono le relazioni OSM `type=route` con `route=hiking|foot`.
 Esclusi i sentieri abbandonati (`disused=yes`, `abandoned=yes`).
 
@@ -185,6 +187,10 @@ Esclusi i sentieri abbandonati (`disused=yes`, `abandoned=yes`).
 | `route_name` | testo, può mancare | nome del percorso, solo se il tratto ne ha uno solo |
 | `tracktype` | `grade1`–`grade5`, solo per `track` | percorribilità della sterrata |
 | `bridge` | `true`, oppure assente | ponte o passerella (`bridge=yes|boardwalk`) |
+| `numbered` | `true`, oppure assente | il tratto ha un numero: fa parte di un percorso numerato o ha `ref` |
+
+Attributi a seconda dello zoom: `class`, `grade`, `numbered`, `restricted`, `bridge` a tutti gli zoom;
+`route_ref` dallo zoom 13; tutti gli altri solo allo zoom 14 (pannello di dettaglio).
 
 ### Categoria (`grade`)
 

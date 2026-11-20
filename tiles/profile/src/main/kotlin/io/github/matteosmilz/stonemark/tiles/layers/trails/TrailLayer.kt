@@ -20,26 +20,30 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
             Difficulty.of(source.getString("cai_scale"), source.getString("sac_scale"))
         }
         val grade = if (trailClass == PATH) grade(source, difficulty) else null
+        val ref = source.getString("ref")?.trim()?.takeIf { it.isNotEmpty() }
+        val numbered = routes.isNotEmpty() || ref != null
         features.line(NAME)
-            .setMinZoom(if (trailClass == TRACK) TRACK_MIN_ZOOM else MIN_ZOOM)
+            .setMinZoom(minZoom(trailClass, numbered))
+            .setPixelTolerance(PIXEL_TOLERANCE)
             .setAttr("class", trailClass)
-            .setAttr("name", source.getString("name"))
-            .setAttr("ref", source.getString("ref"))
-            .setAttr("difficulty", difficulty?.value)
-            .setAttr("difficulty_source", difficulty?.source)
-            .setAttr("sac_scale", source.getString("sac_scale"))
-            .setAttr("trail_visibility", source.getString("trail_visibility"))
-            .setAttr("surface", source.getString("surface"))
-            .setAttr("tracktype", source.getString("tracktype"))
-            .setAttr("via_ferrata_scale", source.getString("via_ferrata_scale"))
             .setAttr("grade", grade?.grade?.value)
-            .setAttr("grade_estimated", grade?.estimated)
+            .setAttr("numbered", if (numbered) true else null)
             .setAttr("restricted", if (isRestricted(source)) true else null)
             .setAttr("bridge", if (source.hasTag("bridge", "yes", "boardwalk")) true else null)
-            .setAttr("routes", HikingRoutes.refs(routes))
-            .setAttr("route_ref", HikingRoutes.firstRef(routes))
-            .setAttr("network", HikingRoutes.network(routes))
-            .setAttr("route_name", HikingRoutes.name(routes))
+            .setAttrWithMinzoom("route_ref", HikingRoutes.firstRef(routes) ?: ref, LABEL_ZOOM)
+            .setAttrWithMinzoom("name", source.getString("name"), DETAIL_ZOOM)
+            .setAttrWithMinzoom("ref", ref, DETAIL_ZOOM)
+            .setAttrWithMinzoom("difficulty", difficulty?.value, DETAIL_ZOOM)
+            .setAttrWithMinzoom("difficulty_source", difficulty?.source, DETAIL_ZOOM)
+            .setAttrWithMinzoom("sac_scale", source.getString("sac_scale"), DETAIL_ZOOM)
+            .setAttrWithMinzoom("trail_visibility", source.getString("trail_visibility"), DETAIL_ZOOM)
+            .setAttrWithMinzoom("surface", source.getString("surface"), DETAIL_ZOOM)
+            .setAttrWithMinzoom("tracktype", source.getString("tracktype"), DETAIL_ZOOM)
+            .setAttrWithMinzoom("via_ferrata_scale", source.getString("via_ferrata_scale"), DETAIL_ZOOM)
+            .setAttrWithMinzoom("grade_estimated", grade?.estimated, DETAIL_ZOOM)
+            .setAttrWithMinzoom("routes", HikingRoutes.refs(routes), DETAIL_ZOOM)
+            .setAttrWithMinzoom("network", HikingRoutes.network(routes), DETAIL_ZOOM)
+            .setAttrWithMinzoom("route_name", HikingRoutes.name(routes), DETAIL_ZOOM)
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
@@ -52,6 +56,12 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
         source.hasTag("highway", "track") -> TRACK
         routes.isNotEmpty() && source.hasTag("highway") -> ROAD
         else -> null
+    }
+
+    private fun minZoom(trailClass: String, numbered: Boolean): Int = when {
+        trailClass == TRACK -> TRACK_MIN_ZOOM
+        trailClass == PATH && !numbered -> UNNUMBERED_MIN_ZOOM
+        else -> MIN_ZOOM
     }
 
     private fun grade(source: SourceFeature, difficulty: Difficulty.Grade?): TrailGrade.Result {
@@ -86,9 +96,13 @@ class TrailLayer(private val hardTerrain: HardTerrain = HardTerrain()) : Layer {
         const val TRACK = "track"
         const val VIA_FERRATA = "via_ferrata"
         const val ROAD = "road"
-        const val MIN_ZOOM = 11
-        const val TRACK_MIN_ZOOM = 12
 
+        const val MIN_ZOOM = 11
+        const val UNNUMBERED_MIN_ZOOM = 12
+        const val TRACK_MIN_ZOOM = 12
+        const val LABEL_ZOOM = 13
+        const val DETAIL_ZOOM = 14
+        private const val PIXEL_TOLERANCE = 0.25
         private val URBAN_FOOTWAYS = setOf("sidewalk", "crossing", "access_aisle", "traffic_island")
 
         private val DENIED = setOf("no", "private")

@@ -30,7 +30,7 @@
         ],
         "layout": { "line-cap": "round", "line-join": "round" },
         "paint": {
-            "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
+            "line-color": ["case", ["==", ["get", "numbered"], true], "#c0392b", "#3e4743"],
             "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.6, 16, 1.7],
             "line-opacity": 0.8
         }
@@ -47,7 +47,7 @@
         ],
         "layout": { "line-join": "round" },
         "paint": {
-            "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
+            "line-color": ["case", ["==", ["get", "numbered"], true], "#c0392b", "#3e4743"],
             "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.9, 16, 2.6],
             "line-dasharray": [4, 2.5]
         }
@@ -64,7 +64,7 @@
         ],
         "layout": { "line-cap": "round", "line-join": "round" },
         "paint": {
-            "line-color": ["case", ["any", ["has", "routes"], ["has", "ref"]], "#c0392b", "#3e4743"],
+            "line-color": ["case", ["==", ["get", "numbered"], true], "#c0392b", "#3e4743"],
             "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.1, 16, 3],
             "line-dasharray": [0.1, 2]
         }

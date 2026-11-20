@@ -24,3 +24,4 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-20,a97cd84+,"passo 4: curve di livello",apuane,5582,74,43,53,1
 2026-11-20,a97cd84+,"passo 4: curve di livello",gran-sasso,3770,75,54,43,0
 2026-11-20,a97cd84+,"grotte comuni dallo zoom 15 (rapido)",apuane,5582,74,45,47,0
+2026-11-20,e50f9d7+,"passo 5: sentieri e strade (rapido)",apuane,4954,71,44,53,1
