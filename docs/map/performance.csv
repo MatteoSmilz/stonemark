@@ -9,3 +9,4 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-20,7901f21+,"mappa completa",gran-paradiso,4521,81,56,37,0
 2026-11-20,7901f21+,"mappa completa",apuane,5875,81,43,59,1
 2026-11-20,7901f21+,"mappa completa",gran-sasso,4791,106,53,58,1
+2026-11-20,8ea2d10+,"passo 2: copertura semplificata (rapido)",apuane,5582,74,45,43,0

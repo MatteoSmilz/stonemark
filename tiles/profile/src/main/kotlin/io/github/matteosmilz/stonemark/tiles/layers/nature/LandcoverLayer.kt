@@ -16,6 +16,8 @@ class LandcoverLayer : Layer {
         features.polygon(NAME)
             .setMinZoom(rule.minZoom)
             .setMinPixelSize(MIN_PIXEL_SIZE)
+            .setPixelTolerance(PIXEL_TOLERANCE)
+            .setPixelToleranceAtMaxZoom(PIXEL_TOLERANCE)
             .setAttr("class", rule.landcover)
     }
 
@@ -33,9 +35,10 @@ class LandcoverLayer : Layer {
         const val MIN_PIXEL_SIZE = 2.0
 
         const val MERGE_UNTIL_ZOOM = 14
-        const val MIN_AREA = 4.0
-        const val MIN_HOLE_AREA = 4.0
-        const val MIN_DISTANCE = 0.5
+        const val MIN_AREA = 8.0
+        const val MIN_HOLE_AREA = 8.0
+        const val MIN_DISTANCE = 1.0
+        const val PIXEL_TOLERANCE = 0.25
         const val BUFFER = 0.5
 
         private val RULES = listOf(
