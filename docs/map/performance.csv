@@ -12,3 +12,8 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-20,8ea2d10+,"passo 2: copertura semplificata (rapido)",apuane,5582,74,45,43,0
 2026-11-20,01ecf4d+,"passo 3: meno classi agli zoom bassi (rapido)",apuane,5575,74,44,55,1
 2026-11-20,01ecf4d+,"passo 3: roccia e ghiaione in un layer a sé (rapido)",apuane,5575,74,44,55,1
+2026-11-20,8a68b6a,"passi 2 e 3: copertura del suolo",grigne,3546,111,48,41,0
+2026-11-20,8a68b6a,"passi 2 e 3: copertura del suolo",dolomiti-sesto,2709,67,54,39,0
+2026-11-20,8a68b6a,"passi 2 e 3: copertura del suolo",gran-paradiso,3831,59,57,46,0
+2026-11-20,8a68b6a,"passi 2 e 3: copertura del suolo",apuane,5582,74,43,48,0
+2026-11-20,8a68b6a,"passi 2 e 3: copertura del suolo",gran-sasso,3770,75,53,45,0
