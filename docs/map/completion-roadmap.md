@@ -26,7 +26,7 @@ Ordine: dalla più utile per chi cammina, a parità di utilità prima le più pi
 - [x] 8. **Guadi e passerelle** (`ford=yes`, ponti pedonali): attraversamenti dei torrenti.
 - [x] 9. **Parcheggi.** In zone turistiche sono troppi (es. otto attorno al lago di Misurina): allo zoom 13
   solo quelli con un nome, gli altri dallo zoom 14 o 15.
-- [ ] 10. **Cime duplicate.** Due punti OSM con lo stesso nome a pochi metri (es. Monte Borla nelle
+- [x] 10. **Punti duplicati.** Due punti OSM con lo stesso nome a pochi metri (es. Monte Borla nelle
   Apuane): tenere solo il più importante se sono a meno di ~200 m.
 
 Alla fine: nuova misura di partenza con `just benchmark`, poi l'ottimizzazione.
