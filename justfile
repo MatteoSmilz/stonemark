@@ -45,15 +45,36 @@ areas:
 area name=test_area:
     cd tiles && uv run stonemark-tiles area {{name}}
 
+# Genera contours.pmtiles di un'area (curve di livello)
+contours name=test_area:
+    cd tiles && uv run stonemark-tiles contours {{name}}
+
+# Genera hillshade.pmtiles di un'area (ombreggiatura)
+hillshade name=test_area:
+    cd tiles && uv run stonemark-tiles hillshade {{name}}
+
 # Genera osm.pmtiles di un'area con il profilo di Stonemark
 osm name=test_area:
     cd tiles && uv run stonemark-tiles osm {{name}}
 
-# Copia sull'emulatore i file .pmtiles di un'area
+# Copia sull'emulatore i file .pmtiles di un'area, e verifica che siano arrivati interi
 push-area name=test_area: emu
-    adb shell mkdir -p {{device_maps}}/{{name}}
-    cd tiles/build/{{name}} && adb push osm.pmtiles hillshade.pmtiles contours.pmtiles {{device_maps}}/{{name}}/
-
+    #!/usr/bin/env bash
+    set -euo pipefail
+    target="{{device_maps}}/{{name}}"
+    adb shell mkdir -p "$target"
+    for file in osm hillshade contours; do
+        source="tiles/build/{{name}}/$file.pmtiles"
+        adb push "$source" "$target/" > /dev/null
+        local_size=$(stat -c %s "$source")
+        device_size=$(adb shell stat -c %s "$target/$file.pmtiles")
+        if [ "$local_size" != "$device_size" ]; then
+            echo "Copia incompleta di $file.pmtiles: $device_size byte invece di $local_size" >&2
+            exit 1
+        fi
+    done
+    echo "Copiati osm, hillshade e contours di {{name}}"
+    
 # Pesi dei file .pmtiles di un'area, o di tutte le aree generate se non indichi un nome
 sizes name="":
     #!/usr/bin/env bash
