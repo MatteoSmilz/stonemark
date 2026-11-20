@@ -31,14 +31,14 @@ Tre livelli, per non aspettare il benchmark completo a ogni modifica:
    le aree, per la riga ufficiale e per controllare che il miglioramento valga ovunque.
 
 ## Passi
-- [ ] 0. **Strumenti di misura**
+- [x] 0. **Strumenti di misura**
   - fotogrammi al secondo nei log, solo nella build profile;
   - statistiche per layer e zoom dei tasselli (opzione `--output-layerstats` di Planetiler);
   - protocollo: stessi percorsi di prova sulle stesse aree (Grigne, Dolomiti di Sesto, Gran Paradiso),
     con lo stesso zoom di partenza.
 - [x] 1. **Misure di partenza** e obiettivi: peso massimo e medio dei tasselli per zoom,
   fotogrammi al secondo spostandosi su zone nuove.
-- [ ] 2. **Copertura del suolo**: semplificazione dei contorni (1/4 di pixel anche allo zoom 14),
+- [x] 2. **Copertura del suolo**: semplificazione dei contorni (1/4 di pixel anche allo zoom 14),
   unione più forte agli zoom bassi, niente macchie minuscole.
 - [ ] 3. **Copertura del suolo, classi**: agli zoom bassi meno classi (es. arbusti e brughiere uniti
   a bosco e prati), così le aree si fondono di più; roccia e ghiaione in un layer a sé invece del

@@ -33,6 +33,10 @@ done
 echo "Installo la build profile (dettagli in $LOG)"
 just emu >> "$LOG" 2>&1
 (cd android && ./gradlew --quiet installProfile) >> "$LOG" 2>&1
+if ! adb shell pm path "$APP" > /dev/null 2>&1; then
+    echo "La build profile non risulta installata sull'emulatore: vedi $LOG" >&2
+    exit 1
+fi
 
 for area in "${AREAS[@]}"; do
     echo "$area: copio i dati e misuro"
@@ -45,7 +49,8 @@ for area in "${AREAS[@]}"; do
     worsts=()
     jankies=()
     for run in $(seq "$RUNS"); do
-        read -r fps worst janky < <(scripts/measure-map.sh "$area")
+        result=$(scripts/measure-map.sh "$area")
+        read -r fps worst janky <<< "$result"
         fpss+=("$fps")
         worsts+=("$worst")
         jankies+=("$janky")

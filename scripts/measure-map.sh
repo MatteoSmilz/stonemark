@@ -7,7 +7,11 @@ TIMEOUT_S=40
 
 adb logcat -c
 
-adb shell am start -n "$APP/.MainActivity" --activity-clear-task --es area "$AREA" --ez benchmark true > /dev/null
+started=$(adb shell am start -n "$APP/.MainActivity" --activity-clear-task --es area "$AREA" --ez benchmark true)
+if echo "$started" | grep -q "Error"; then
+    echo "Impossibile aprire l'app: $started" >&2
+    exit 1
+fi
 
 for _ in $(seq "$TIMEOUT_S"); do
     sleep 1
