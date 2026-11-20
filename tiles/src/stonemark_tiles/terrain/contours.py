@@ -12,6 +12,8 @@ INDEX_INTERVAL_M = 100
 SMOOTHING_RESOLUTION_M = 20
 SMOOTHING_ITERATIONS = 2
 SIMPLIFY_M = 1
+TILE_SIMPLIFICATION = 4
+MIN_RING_LENGTH_M = {"contour": 200, "contour_index": 500}
 
 LAYER_ZOOMS = {
     "contour_index": (11, 12),
@@ -39,15 +41,21 @@ def smooth(dem_file: Path, output: Path) -> Path:
     return output
 
 
-def smooth_lines(source: Path, output: Path) -> Path:
+def smooth_lines(source: Path, output: Path, min_ring_length: float) -> Path:
     output.unlink(missing_ok=True)
     layer = geopandas.list_layers(source)["name"][0]
     lines = geopandas.read_file(source, layer=layer)
+    lines = drop_small_rings(lines, min_ring_length)
     lines["geometry"] = lines.geometry.apply(
         smoothing.smooth, iterations=SMOOTHING_ITERATIONS, tolerance=SIMPLIFY_M
     )
     lines.to_file(output, layer=layer, driver="GPKG")
     return output
+
+
+def drop_small_rings(lines: geopandas.GeoDataFrame, min_length: float) -> geopandas.GeoDataFrame:
+    small_ring = lines.geometry.is_closed & (lines.geometry.length < min_length)
+    return lines[~small_ring]
 
 
 def mark_glaciers(source: Path, output: Path, glaciers_file: Path) -> Path:
@@ -110,6 +118,8 @@ def to_pmtiles(source: Path, output: Path) -> Path:
             "-dsco",
             f"MAXZOOM={maxzoom}",
             "-dsco",
+            f"SIMPLIFICATION={TILE_SIMPLIFICATION}",
+            "-dsco",
             f"CONF={layer_config()}",
             str(output),
             str(source),
@@ -128,8 +138,10 @@ def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
     )
     every = contour_lines(smoothed_dem, work_dir / "contours-all.gpkg", INTERVAL_M, "contour")
     rounded = [
-        smooth_lines(index, work_dir / "contours-index-smooth.gpkg"),
-        smooth_lines(every, work_dir / "contours-all-smooth.gpkg"),
+        smooth_lines(
+            index, work_dir / "contours-index-smooth.gpkg", MIN_RING_LENGTH_M["contour_index"]
+        ),
+        smooth_lines(every, work_dir / "contours-all-smooth.gpkg", MIN_RING_LENGTH_M["contour"]),
     ]
     marked = [
         mark_glaciers(path, work_dir / f"{path.stem}-glacier.gpkg", glaciers_file)

@@ -17,3 +17,4 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-20,8a68b6a,"passi 2 e 3: copertura del suolo",gran-paradiso,3831,59,57,46,0
 2026-11-20,8a68b6a,"passi 2 e 3: copertura del suolo",apuane,5582,74,43,48,0
 2026-11-20,8a68b6a,"passi 2 e 3: copertura del suolo",gran-sasso,3770,75,53,45,0
+2026-11-20,73914b4+,"passo 4: curve semplificate (rapido)",apuane,5582,74,46,50,0
