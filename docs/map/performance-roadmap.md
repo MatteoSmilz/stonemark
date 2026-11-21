@@ -52,7 +52,7 @@ ma inattivi, niente musica né video, PC non usato durante la misura.
 - [x] 5. **Sentieri e strade**: semplificazione; agli zoom bassi solo gli attributi necessari allo
   stile (meno attributi = più tratti uniti).
 - [x] 6. **Edifici e aree abitate**: isolati più semplici agli zoom 12–13.
-- [ ] 7. **Punti ed etichette**: limite di densità agli zoom bassi per punti di interesse e località
+- [x] 7. **Punti ed etichette**: limite di densità agli zoom bassi per punti di interesse e località
   (griglia, come per le cime).
 - [ ] 8. **Stile e MapLibre**: meno layer dove possibile, `minzoom`/`maxzoom` stretti,
   precaricamento degli zoom bassi (`prefetchZoomDelta`).
