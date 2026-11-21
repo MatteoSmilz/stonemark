@@ -1,6 +1,8 @@
 [
     {
         "id": "contour-index-overview",
+        "maxzoom": 13,
+        "minzoom": 11,
         "type": "line",
         "source": "contours",
         "source-layer": "contour_index",
@@ -12,6 +14,7 @@
     },
     {
         "id": "contour",
+        "minzoom": 13,
         "type": "line",
         "source": "contours",
         "source-layer": "contour",
@@ -24,6 +27,7 @@
     },
     {
         "id": "contour-index",
+        "minzoom": 13,
         "type": "line",
         "source": "contours",
         "source-layer": "contour",

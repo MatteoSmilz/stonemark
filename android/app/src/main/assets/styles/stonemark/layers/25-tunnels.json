@@ -1,6 +1,7 @@
 [
     {
         "id": "road-tunnel",
+        "minzoom": 11,
         "type": "line",
         "source": "osm",
         "source-layer": "road",
@@ -18,6 +19,7 @@
     },
     {
         "id": "railway-tunnel",
+        "minzoom": 11,
         "type": "line",
         "source": "osm",
         "source-layer": "railway",

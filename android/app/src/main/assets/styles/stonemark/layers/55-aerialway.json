@@ -1,6 +1,7 @@
 [
     {
         "id": "aerialway",
+        "minzoom": 11,
         "type": "line",
         "source": "osm",
         "source-layer": "aerialway",

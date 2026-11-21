@@ -30,6 +30,7 @@
     },
     {
         "id": "poi",
+        "minzoom": 11,
         "type": "symbol",
         "source": "osm",
         "source-layer": "poi",

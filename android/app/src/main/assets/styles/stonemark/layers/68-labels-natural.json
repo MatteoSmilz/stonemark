@@ -24,6 +24,7 @@
     },
     {
         "id": "label-terrain",
+        "minzoom": 9,
         "type": "symbol",
         "source": "osm",
         "source-layer": "natural_label",
@@ -73,6 +74,7 @@
     },
     {
         "id": "label-park",
+        "minzoom": 9,
         "type": "symbol",
         "source": "osm",
         "source-layer": "park",

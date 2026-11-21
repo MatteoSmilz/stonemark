@@ -1,6 +1,7 @@
 [
     {
         "id": "peak",
+        "minzoom": 9,
         "type": "symbol",
         "source": "osm",
         "source-layer": "peak",
@@ -37,6 +38,7 @@
     },
     {
         "id": "peak-famous",
+        "minzoom": 9,
         "type": "symbol",
         "source": "osm",
         "source-layer": "peak",

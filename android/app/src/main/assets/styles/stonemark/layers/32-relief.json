@@ -15,6 +15,7 @@
     },
     {
         "id": "cliff",
+        "minzoom": 13,
         "type": "line",
         "source": "osm",
         "source-layer": "relief",

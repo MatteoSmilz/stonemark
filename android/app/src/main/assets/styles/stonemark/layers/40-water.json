@@ -24,6 +24,7 @@
     },
     {
         "id": "waterway-intermittent",
+        "minzoom": 12,
         "type": "line",
         "source": "osm",
         "source-layer": "waterway",

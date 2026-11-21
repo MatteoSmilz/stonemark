@@ -1,6 +1,7 @@
 [
     {
         "id": "boundary-region",
+        "minzoom": 7,
         "type": "line",
         "source": "osm",
         "source-layer": "boundary",

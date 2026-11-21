@@ -1,6 +1,7 @@
 [
     {
         "id": "park-band",
+        "minzoom": 8,
         "type": "line",
         "source": "osm",
         "source-layer": "park",
@@ -14,6 +15,7 @@
     },
     {
         "id": "park-border",
+        "minzoom": 8,
         "type": "line",
         "source": "osm",
         "source-layer": "park",

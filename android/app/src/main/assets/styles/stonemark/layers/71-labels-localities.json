@@ -1,6 +1,7 @@
 [
     {
         "id": "label-locality",
+        "minzoom": 13,
         "type": "symbol",
         "source": "osm",
         "source-layer": "place",
