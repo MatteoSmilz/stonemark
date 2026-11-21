@@ -39,7 +39,7 @@ class StonemarkProfile(
         WaterLayer(),
         WaterwayLayer(),
         ReliefLayer(),
-        BuildingLayer(),
+        BuildingLayer(settlements),
         RoadLayer(),
         RailwayLayer(),
         AerialwayLayer(),

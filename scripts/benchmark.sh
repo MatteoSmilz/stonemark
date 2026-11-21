@@ -2,6 +2,7 @@
 cd "$(dirname "$0")/.."
 
 LABEL="${1:?Uso: scripts/benchmark.sh \"descrizione del passo\"}"
+LABEL="${LABEL//,/;}"
 read -r -a AREAS <<< "${BENCHMARK_AREAS:-grigne dolomiti-sesto gran-paradiso apuane gran-sasso}"
 RUNS="${BENCHMARK_RUNS:-3}"
 APP=io.github.matteosmilz.stonemark
