@@ -49,9 +49,9 @@ ma inattivi, niente musica né video, PC non usato durante la misura.
   `fill-sort-key`: nessuna differenza. Le aree simili erano già fuse dall'unione del passo 2.
 - [x] 4. **Curve di livello**: semplificazione, lunghezza minima, unione dei tratti; valutare
   allo zoom 13 solo le curve ogni 40 m, quelle ogni 20 m dal 14.
-- [ ] 5. **Sentieri e strade**: semplificazione; agli zoom bassi solo gli attributi necessari allo
+- [x] 5. **Sentieri e strade**: semplificazione; agli zoom bassi solo gli attributi necessari allo
   stile (meno attributi = più tratti uniti).
-- [ ] 6. **Edifici e aree abitate**: isolati più semplici agli zoom 12–13.
+- [x] 6. **Edifici e aree abitate**: isolati più semplici agli zoom 12–13.
 - [ ] 7. **Punti ed etichette**: limite di densità agli zoom bassi per punti di interesse e località
   (griglia, come per le cime).
 - [ ] 8. **Stile e MapLibre**: meno layer dove possibile, `minzoom`/`maxzoom` stretti,

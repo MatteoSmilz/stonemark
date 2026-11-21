@@ -25,3 +25,9 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-20,a97cd84+,"passo 4: curve di livello",gran-sasso,3770,75,54,43,0
 2026-11-20,a97cd84+,"grotte comuni dallo zoom 15 (rapido)",apuane,5582,74,45,47,0
 2026-11-20,e50f9d7+,"passo 5: sentieri e strade (rapido)",apuane,4954,71,44,53,1
+2026-11-20,52a98c4+,"passo 6: edifici semplificati, piccoli tolti nei paesi (rapido)",apuane,4468,52,45,46,0
+2026-11-21,52a98c4+,"passi 5 e 6: sentieri, strade, edifici",grigne,2838,72,48,41,0
+2026-11-21,52a98c4+,"passi 5 e 6: sentieri, strade, edifici",dolomiti-sesto,2389,59,56,41,0
+2026-11-21,52a98c4+,"passi 5 e 6: sentieri, strade, edifici",gran-paradiso,3450,47,56,37,0
+2026-11-21,52a98c4+,"passi 5 e 6: sentieri, strade, edifici",apuane,4468,52,43,47,0
+2026-11-21,52a98c4+,"passi 5 e 6: sentieri, strade, edifici",gran-sasso,3480,59,54,43,0

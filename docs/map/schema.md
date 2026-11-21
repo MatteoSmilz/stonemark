@@ -95,6 +95,9 @@ Attributi: `class`, `name`.
 Edifici, solo come forme, senza attributi. Da OSM: `building=*`, escluso `building=no`.
 - Zoom 12 e 13: edifici più vicini di 1 pixel fusi in isolati; quelli piccoli e isolati spariscono.
 - Dallo zoom 14: ogni edificio con la sua forma (da circa 3 m), riuniti in un poligono multiplo per tassello.
+- Semplificati a 1/4 di pixel a tutti gli zoom.
+- Allo zoom 14, dentro i paesi (aree costruite e cerchi dei centri abitati), sono tolti gli edifici più
+  piccoli di 1 pixel (circa 7 m di lato); fuori dai paesi restano tutti, per le baite.
 
 ## road
 
