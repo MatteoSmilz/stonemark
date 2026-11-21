@@ -5,6 +5,13 @@ mappe offline, tracciamento delle uscite e pianificazione degli itinerari.
 
 Stato del progetto: [roadmap](docs/roadmap.md).
 
+## Com'è fatto
+
+Un'app Android in Kotlin con la mappa disegnata da MapLibre, un core in Rust condiviso, e una
+pipeline che prepara le mappe offline in formato PMTiles: OpenStreetMap con un profilo Planetiler
+in Kotlin, ombreggiatura e curve di livello dal modello del terreno TINITALY in Python.
+Tutti i dettagli in [docs/architecture.md](docs/architecture.md).
+
 ## Struttura
 
 | Cartella | Contenuto |
