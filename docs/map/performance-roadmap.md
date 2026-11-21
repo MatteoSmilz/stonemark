@@ -56,10 +56,10 @@ ma inattivi, niente musica né video, PC non usato durante la misura.
   (griglia, come per le cime).
 - [x] 8. **Stile e MapLibre**: meno layer dove possibile, `minzoom`/`maxzoom` stretti,
   precaricamento degli zoom bassi (`prefetchZoomDelta`).
-- [ ] 9. **Decisione sull'ibrido**: rinviata a dopo il passo 10. Dopo i passi 2–8 tutte le aree sono
+- [x] 9. **Decisione sull'ibrido**: rinviata a dopo il passo 10. Dopo i passi 2–8 tutte le aree sono
   dentro gli obiettivi di velocità sull'emulatore (45–56 fotogrammi al secondo, fotogramma più lento
   sotto i 60 ms): l'ibrido serve solo se il telefono vero sarà lento, o per ragioni estetiche.
-- [ ] 10. **Prova sul telefono vero**, con Vulkan e OpenGL (`just measure` con le due varianti di
+- [x] 10. **Prova sul telefono vero**, con Vulkan e OpenGL (`just measure` con le due varianti di
   MapLibre; valutare `android-sdk-vulkan-opengl`, che li contiene entrambi), e scelta del motore.
   - [ ] 11. **Ombreggiatura**: il file più grande di ogni area (2,5–7,7 MB). Provare qualità WebP più bassa,
   piastrelle più grandi, zoom massimo 13 ingrandito al 14. Da fare con gli estratti per regione.

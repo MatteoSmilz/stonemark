@@ -41,3 +41,13 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-21,8d0154d,"passi 2-8: fine ottimizzazione sull'emulatore",gran-paradiso,3486,47,56,39,0
 2026-11-21,8d0154d,"passi 2-8: fine ottimizzazione sull'emulatore",apuane,4501,53,45,56,1
 2026-11-21,8d0154d,"passi 2-8: fine ottimizzazione sull'emulatore",gran-sasso,3502,60,55,43,0
+2026-11-21,38dfdfb,"passo 10: Nothing Phone 4a; OpenGL",grigne,2876,70,90,29,0
+2026-11-21,38dfdfb,"passo 10: Nothing Phone 4a; OpenGL",dolomiti-sesto,2415,60,90,37,0
+2026-11-21,38dfdfb,"passo 10: Nothing Phone 4a; OpenGL",gran-paradiso,3486,47,90,35,0
+2026-11-21,38dfdfb,"passo 10: Nothing Phone 4a; OpenGL",apuane,4501,53,90,28,0
+2026-11-21,38dfdfb,"passo 10: Nothing Phone 4a; OpenGL",gran-sasso,3502,60,90,28,0
+2026-11-21,38dfdfb+,"passo 10: Nothing Phone 4a; Vulkan",grigne,2876,70,90,48,0
+2026-11-21,38dfdfb+,"passo 10: Nothing Phone 4a; Vulkan",dolomiti-sesto,2415,60,89,105,1
+2026-11-21,38dfdfb+,"passo 10: Nothing Phone 4a; Vulkan",gran-paradiso,3486,47,90,59,1
+2026-11-21,38dfdfb+,"passo 10: Nothing Phone 4a; Vulkan",apuane,4501,53,90,33,0
+2026-11-21,38dfdfb+,"passo 10: Nothing Phone 4a; Vulkan",gran-sasso,3502,60,90,28,0

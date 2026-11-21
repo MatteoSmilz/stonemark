@@ -137,6 +137,10 @@ measure area=test_area:
 benchmark label:
     scripts/benchmark.sh "{{label}}"
 
+# Come benchmark, ma con i dati già generati: per confrontare build diverse dell'app sugli stessi dati
+benchmark-nogen label:
+    BENCHMARK_SKIP_GENERATE=1 scripts/benchmark.sh "{{label}}"
+
 # Misura rapida su un'area sola (di solito le Apuane, la più lenta); il risultato va nel CSV come "rapido"
 benchmark-quick label area="apuane":
     BENCHMARK_AREAS="{{area}}" scripts/benchmark.sh "{{label}} (rapido)"

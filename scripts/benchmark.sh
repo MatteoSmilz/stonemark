@@ -26,10 +26,14 @@ max_tile_kb() {
 [ -f "$CSV" ] || echo "date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky" > "$CSV"
 : > "$LOG"
 
-for area in "${AREAS[@]}"; do
-    echo "$area: genero i dati"
-    just osm "$area" >> "$LOG" 2>&1
-done
+if [ "${BENCHMARK_SKIP_GENERATE:-}" = "1" ]; then
+    echo "Dati già generati: salto la generazione"
+else
+    for area in "${AREAS[@]}"; do
+        echo "$area: genero i dati"
+        just osm "$area" >> "$LOG" 2>&1
+    done
+fi
 
 echo "Installo la build profile (dettagli in $LOG)"
 just emu >> "$LOG" 2>&1
