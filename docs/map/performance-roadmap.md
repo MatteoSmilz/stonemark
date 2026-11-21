@@ -56,11 +56,13 @@ ma inattivi, niente musica né video, PC non usato durante la misura.
   (griglia, come per le cime).
 - [x] 8. **Stile e MapLibre**: meno layer dove possibile, `minzoom`/`maxzoom` stretti,
   precaricamento degli zoom bassi (`prefetchZoomDelta`).
-- [ ] 9. **Decisione sull'ibrido**: con le misure dei passi 1–8, decidere se lo sfondo
-  (copertura del suolo, motivi, ombreggiatura) diventa un'immagine disegnata in anticipo.
-  Pro, contro e confronto con Kompass e Google Maps: vedi "Ibrido" qui sotto.
+- [ ] 9. **Decisione sull'ibrido**: rinviata a dopo il passo 10. Dopo i passi 2–8 tutte le aree sono
+  dentro gli obiettivi di velocità sull'emulatore (45–56 fotogrammi al secondo, fotogramma più lento
+  sotto i 60 ms): l'ibrido serve solo se il telefono vero sarà lento, o per ragioni estetiche.
 - [ ] 10. **Prova sul telefono vero**, con Vulkan e OpenGL (`just measure` con le due varianti di
   MapLibre; valutare `android-sdk-vulkan-opengl`, che li contiene entrambi), e scelta del motore.
+  - [ ] 11. **Ombreggiatura**: il file più grande di ogni area (2,5–7,7 MB). Provare qualità WebP più bassa,
+  piastrelle più grandi, zoom massimo 13 ingrandito al 14. Da fare con gli estratti per regione.
 
 ## Ibrido (decisione aperta)
 Tre strade valutate:
@@ -72,6 +74,12 @@ Tre strade valutate:
   strade, punti, nomi, curve. Toglie dal telefono la parte più pesante e permette uno sfondo
   disegnato come Kompass; peso in crescita moderato; lo stile scuro richiede un secondo sfondo.
   Da decidere al passo 9.
+
+## Risultato dei passi 2–8 (emulatore)
+Dalla mappa completa alla fine dei passi 2–8: `osm.pmtiles` dal 20 al 27% in meno, curve di livello
+dal 35 al 45% in meno, tassello più pesante da 81–126 a 47–70 KB. Fotogrammi al secondo quasi uguali
+(+1/2): sull'emulatore il limite non è più la preparazione dei tasselli. Il guadagno di velocità
+atteso è sui telefoni più lenti: da verificare al passo 10.
 
 ## Misure
 
