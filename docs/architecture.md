@@ -176,4 +176,5 @@ per l'app, `tiles/profile/build.gradle.kts` per il profilo, `tiles/pyproject.tom
 | Come appare la mappa, e perché | [`design/map/`](design/map/) |
 | Cosa manca alla mappa | [`map/completion-roadmap.md`](map/completion-roadmap.md) |
 | Velocità e peso della mappa | [`map/performance-roadmap.md`](map/performance-roadmap.md) |
+| Come le mappe arrivano sul telefono | [`map/distribution-roadmap.md`](map/distribution-roadmap.md) |
 | Come usare ogni parte | il README della sua cartella |
