@@ -36,3 +36,8 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-21,550029a+,"passo 8: precaricamento 2 zoom (rapido)",apuane,4501,53,46,41,0
 2026-11-21,550029a+,"passo 8: precaricamento 0 zoom (rapido)",apuane,4501,53,44,54,1
 2026-11-21,8a611dd+,"passo 8: minzoom nello stile; via il layer track (rapido)",apuane,4501,53,45,49,0
+2026-11-21,8d0154d,"passi 2-8: fine ottimizzazione sull'emulatore",grigne,2876,70,49,50,0
+2026-11-21,8d0154d,"passi 2-8: fine ottimizzazione sull'emulatore",dolomiti-sesto,2415,60,55,54,1
+2026-11-21,8d0154d,"passi 2-8: fine ottimizzazione sull'emulatore",gran-paradiso,3486,47,56,39,0
+2026-11-21,8d0154d,"passi 2-8: fine ottimizzazione sull'emulatore",apuane,4501,53,45,56,1
+2026-11-21,8d0154d,"passi 2-8: fine ottimizzazione sull'emulatore",gran-sasso,3502,60,55,43,0
