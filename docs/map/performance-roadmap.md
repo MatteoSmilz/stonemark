@@ -54,7 +54,7 @@ ma inattivi, niente musica né video, PC non usato durante la misura.
 - [x] 6. **Edifici e aree abitate**: isolati più semplici agli zoom 12–13.
 - [x] 7. **Punti ed etichette**: limite di densità agli zoom bassi per punti di interesse e località
   (griglia, come per le cime).
-- [ ] 8. **Stile e MapLibre**: meno layer dove possibile, `minzoom`/`maxzoom` stretti,
+- [x] 8. **Stile e MapLibre**: meno layer dove possibile, `minzoom`/`maxzoom` stretti,
   precaricamento degli zoom bassi (`prefetchZoomDelta`).
 - [ ] 9. **Decisione sull'ibrido**: con le misure dei passi 1–8, decidere se lo sfondo
   (copertura del suolo, motivi, ombreggiatura) diventa un'immagine disegnata in anticipo.
