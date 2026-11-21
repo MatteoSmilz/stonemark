@@ -3,6 +3,7 @@ package io.github.matteosmilz.stonemark.tiles.layers.places
 import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
+import com.onthegomap.planetiler.util.ZoomFunction
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
 import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
 import io.github.matteosmilz.stonemark.tiles.utils.Tags
@@ -22,6 +23,8 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         feature
             .setMinZoom(poi.minZoom)
             .setSortKey(poi.rank)
+            .setPointLabelGridSizeAndLimit(GRID_MAX_ZOOM, GRID_SIZE, GRID_LIMIT)
+            .setBufferPixelOverrides(ZoomFunction.maxZoom(GRID_MAX_ZOOM, GRID_SIZE))
             .setAttr("class", poi.poiClass)
             .setAttr("name", source.getString("name"))
             .setAttr("ele", Tags.meters(source.getString("ele")))
@@ -140,6 +143,10 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         private val PRIVATE_ACCESS = setOf("private", "customers", "no")
 
         private const val DUPLICATE_DISTANCE_METERS = 150.0
+
+        private const val GRID_MAX_ZOOM = 13
+        private const val GRID_SIZE = 64.0
+        private const val GRID_LIMIT = 4
 
         private val NOT_HIKING_SHELTERS = setOf(
             "public_transport",

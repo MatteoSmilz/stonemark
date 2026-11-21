@@ -3,6 +3,7 @@ package io.github.matteosmilz.stonemark.tiles.layers.places
 import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
+import com.onthegomap.planetiler.util.ZoomFunction
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
 import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
 
@@ -22,6 +23,8 @@ class PlaceLayer : Layer {
         feature
             .setMinZoom(place.minZoom)
             .setSortKey(sortKey(place, population))
+            .setPointLabelGridSizeAndLimit(GRID_MAX_ZOOM, GRID_SIZE, GRID_LIMIT)
+            .setBufferPixelOverrides(ZoomFunction.maxZoom(GRID_MAX_ZOOM, GRID_SIZE))
             .setAttr("class", place.placeClass)
             .setAttr("name", placeName)
             .setAttr("population", population)
@@ -36,6 +39,10 @@ class PlaceLayer : Layer {
         const val NAME = "place"
 
         private const val DUPLICATE_DISTANCE_METERS = 500.0
+
+        private const val GRID_MAX_ZOOM = 12
+        private const val GRID_SIZE = 64.0
+        private const val GRID_LIMIT = 4
 
         private val PLACES = listOf(
             Place("city", 6, 0),

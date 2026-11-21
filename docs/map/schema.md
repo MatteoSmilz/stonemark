@@ -279,6 +279,9 @@ dal 14. "Paesi" come per i ristoranti (aree costruite e cerchi attorno ai centri
 fusi, almeno 15 edifici); e oltre 1,5 km da `place=city|town`, 600 m da `place=village`, 250 m da
 `place=hamlet` (luoghi mappati come punto).
 
+Fino allo zoom 13 compreso, in ogni cella di 64 × 64 pixel restano al massimo 4 punti, i più importanti
+secondo l'ordine della tabella. Dallo zoom 14 ci sono tutti.
+
 | Attributo | Valori | Significato |
 |---|---|---|
 | `class` | vedi sopra | tipo di punto |
@@ -307,6 +310,7 @@ Ordine per importanza del tipo, poi per popolazione.
 | `isolated_dwelling` | `isolated_dwelling` | 14 |
 
 Attributi: `class`, `name` (come in OSM; può essere bilingue), `population` (può mancare).
+Fino allo zoom 12 compreso, in ogni cella di 64 × 64 pixel restano al massimo 4 località, le più importanti.
 
 ## park
 

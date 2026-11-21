@@ -31,3 +31,5 @@ date,commit,label,area,osm_kb,max_tile_kb,fps,worst_ms,janky
 2026-11-21,52a98c4+,"passi 5 e 6: sentieri; strade; edifici",gran-paradiso,3450,47,56,37,0
 2026-11-21,52a98c4+,"passi 5 e 6: sentieri; strade; edifici",apuane,4468,52,43,47,0
 2026-11-21,52a98c4+,"passi 5 e 6: sentieri; strade; edifici",gran-sasso,3480,59,54,43,0
+2026-11-21,e205905+,"passo 7: griglia di punti e località; guadi e capitelli dal 15 (rapido)",apuane,4501,53,45,49,0
+2026-11-21,e205905+,"passo 7: griglia di punti e località; guadi e capitelli dal 15 (rapido)",apuane,4501,53,46,48,0

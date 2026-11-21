@@ -35,8 +35,8 @@
         "source-layer": "poi",
         "filter": ["all",
             ["in", ["get", "class"], ["literal", [
-                "alpine_hut", "wilderness_hut", "farm_hut", "shelter", "spring", "drinking_water", "ford",
-                "train_station", "chapel", "waterfall", "lift_station", "cave", "ruins", "shrine",
+                "alpine_hut", "wilderness_hut", "farm_hut", "shelter", "spring", "drinking_water",
+                "train_station", "chapel", "waterfall", "lift_station", "cave", "ruins",
                 "camp_site", "parking", "bus_stop"
             ]]],
             ["any", ["!=", ["get", "class"], "cave"], ["==", ["get", "notable"], true]]
