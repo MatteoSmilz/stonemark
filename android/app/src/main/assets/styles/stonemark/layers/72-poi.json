@@ -1,16 +1,19 @@
 [
     {
-        "id": "poi-cave",
+        "id": "poi-detail",
         "type": "symbol",
         "source": "osm",
         "source-layer": "poi",
         "minzoom": 15,
-        "filter": ["all", ["==", ["get", "class"], "cave"], ["!=", ["get", "notable"], true]],
+        "filter": ["any",
+            ["in", ["get", "class"], ["literal", ["ford", "shrine"]]],
+            ["all", ["==", ["get", "class"], "cave"], ["!=", ["get", "notable"], true]]
+        ],
         "layout": {
-            "icon-image": "poi-cave",
+            "icon-image": ["concat", "poi-", ["get", "class"]],
             "icon-size": ["interpolate", ["linear"], ["zoom"], 15, 0.9, 16, 1.1],
             "icon-padding": 2,
-            "text-field": ["get", "name"],
+            "text-field": ["case", ["==", ["get", "class"], "cave"], ["coalesce", ["get", "name"], ""], ""],
             "text-font": ["literal", ["barlow-condensed-medium"]],
             "text-size": 11,
             "text-anchor": "top",

@@ -22,3 +22,6 @@ Tutte le etichette hanno un alone del colore dello sfondo (`#f6f2e8`), per il pr
 
 Priorità nelle collisioni, dalla più alta: località, numeri dei sentieri, corsi d'acqua,
 punti di interesse, cime. Punti di interesse e cime perdono solo il nome (`text-optional`), mai il simbolo.
+Priorità nelle collisioni, dalla più alta: città, paesi, villaggi e frazioni; numeri dei sentieri; corsi
+d'acqua; punti di interesse; località e case isolate; cime; nomi del terreno e dell'acqua; quote delle
+curve. Le località minori cedono ai punti di interesse: un rifugio vince sul nome del prato accanto.

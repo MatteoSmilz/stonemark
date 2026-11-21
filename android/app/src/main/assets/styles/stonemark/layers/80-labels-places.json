@@ -4,6 +4,7 @@
         "type": "symbol",
         "source": "osm",
         "source-layer": "place",
+        "filter": ["!", ["in", ["get", "class"], ["literal", ["locality", "isolated_dwelling"]]]],
         "layout": {
             "text-field": ["get", "name"],
             "text-font": [

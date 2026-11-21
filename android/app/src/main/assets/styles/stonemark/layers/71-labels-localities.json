@@ -1,0 +1,21 @@
+[
+    {
+        "id": "label-locality",
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "place",
+        "filter": ["in", ["get", "class"], ["literal", ["locality", "isolated_dwelling"]]],
+        "layout": {
+            "text-field": ["get", "name"],
+            "text-font": ["literal", ["barlow-condensed-medium-italic"]],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 13, 11, 16, 13],
+            "text-max-width": 8
+        },
+        "paint": {
+            "text-color": "#4a5650",
+            "text-halo-color": "#f6f2e8",
+            "text-halo-width": 1.5,
+            "text-halo-blur": 0.4
+        }
+    }
+]

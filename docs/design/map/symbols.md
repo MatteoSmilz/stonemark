@@ -33,6 +33,8 @@ Quando un punto di interesse e una cima si sovrappongono, vince il punto di inte
 su una forcella). Eccezione: le cime famose (con Wikipedia/Wikidata) si vedono sempre, anche sotto
 un rifugio in vetta, con il nome sopra il triangolo.
 (es. un bivacco su una forcella).
+Dallo zoom 15 (nei dati dal 14, lo stile li mostra più tardi per non affollare la mappa): guadi,
+capitelli, grotte non notevoli.
 
 ## Cime
 
