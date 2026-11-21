@@ -11,9 +11,10 @@ sul dispositivo.
 - **Riproducibile**: una regione si rigenera con un comando, sempre uguale.
 
 ## Decisioni da prendere
-- **Unità di distribuzione**: regioni amministrative (familiari a tutti, confini da OSM), zone
-  montuose (es. "Alpi Pennine", più vicine a come si cammina ma da definire a mano), o una griglia.
-  Proposta: regioni amministrative, con tasselli di confine presenti in entrambe le regioni vicine.
+- **Unità di distribuzione**: deciso. Regioni amministrative; quelle che superano una soglia di peso
+  (es. 250 MB) divise in gruppi di province, scelti per separare montagna e pianura (es. Lombardia:
+  Alpi e Prealpi; pianura). Regioni e gruppi in `tiles/regions.toml`. Ai confini, i tasselli sono in
+  entrambe le parti vicine.
 - **Formato del catalogo** (manifest): cosa contiene e come si versiona.
 - **Indice di ricerca**: cosa si cerca (cime, rifugi, località, sentieri per numero) e in che formato.
 - **Hosting**: dove stanno i file. Cloudflare R2 (nessun costo di traffico, richiede un account di un
@@ -21,9 +22,10 @@ sul dispositivo.
 - **Aggiornamenti**: ogni quanto rigenerare le regioni, e su quale macchina.
 
 ## Passi
-- [ ] 1. **Una regione intera** (Valle d'Aosta, piccola e tutta montagna): area definita dal confine
-  OSM della regione invece che da un riquadro (opzione `--polygon` di Planetiler, ritaglio del
-  terreno sul confine). Misure: tempo di generazione, memoria, peso dei tre file.
+- [ ] 1. **Una regione intera** (Valle d'Aosta, piccola e tutta montagna), poi **una regione grande**
+  (Lombardia) per decidere soglia e gruppi di province. Area definita dal confine OSM (opzione
+  `--polygon` di Planetiler, ritaglio del terreno sul confine). Misure: tempo di generazione,
+  memoria, peso dei tre file.
 - [ ] 2. **Ombreggiatura** (passo 11 della roadmap della velocità): il file più grande. Qualità WebP,
   dimensione delle piastrelle, zoom massimo.
 - [ ] 3. **Tutta l'Italia nella pipeline**: riquadri TINITALY a est dei 1000 km (Puglia, Calabria,
