@@ -34,3 +34,20 @@ def test_attributes_are_kept():
 def test_no_glaciers_means_no_ice():
     result = split(lines(LineString([(0, 15), (30, 15)])), GeometryCollection())
     assert list(result["glacier"]) == [False]
+
+
+def test_each_line_is_split_only_by_the_glaciers_it_touches():
+    crs = "EPSG:32632"
+    glaciers = geopandas.GeoDataFrame(
+        geometry=[box(10, -5, 20, 5), box(1000, -5, 1010, 5)], crs=crs
+    )
+    lines = geopandas.GeoDataFrame(
+        geometry=[LineString([(0, 0), (30, 0)]), LineString([(0, 100), (30, 100)])], crs=crs
+    )
+
+    parts = split(lines, glaciers)
+
+    on_glacier = parts[parts.glacier]
+    assert len(on_glacier) == 1
+    assert on_glacier.geometry.iloc[0].length == 10
+    assert len(parts[~parts.glacier]) == 3

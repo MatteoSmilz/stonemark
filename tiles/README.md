@@ -26,6 +26,18 @@ Un file alla volta:
 
 Dalla radice del progetto: `just area <nome>`, `just osm <nome>`.
 
+## Regioni
+
+Le regioni da distribuire sono in `regions.toml`: per ognuna il nome, il codice ISO 3166-2 e l'estratto
+OSM. Si generano come le aree, con lo stesso comando:
+
+    uv run stonemark-tiles area valle-d-aosta
+
+La prima volta il confine della regione viene estratto da OSM e salvato in `build/<regione>/`
+(`boundary.gpkg` e `boundary.poly`). Se questi file ci sono, la pipeline li usa: il modello del
+terreno viene ritagliato sul confine allargato di 1 km, e Planetiler scrive solo i tasselli che
+toccano la regione (`--polygon`). Le aree di prova non li hanno, e restano riquadri.
+
 ## Risultati
 
     build/<area>/

@@ -1,13 +1,17 @@
 import argparse
 
-from stonemark_tiles.common import areas, config, download
+from stonemark_tiles.common import areas, config, download, regions
 from stonemark_tiles.osm import profile, stats
 from stonemark_tiles.terrain import contours, dem, hillshade
 
 
 def run_areas(args: argparse.Namespace) -> None:
+    print("Aree di prova:")
     for area in areas.load().values():
-        print(f"{area.name:16} {area.osm:11} {area.description}")
+        print(f"  {area.name:16} {area.osm:11} {area.description}")
+    print("Regioni:")
+    for name, values in regions.load().items():
+        print(f"  {name:16} {values['osm']:11} {values['name']}")
 
 
 def run_fetch(args: argparse.Namespace) -> None:
@@ -56,7 +60,9 @@ def run_stats(args: argparse.Namespace) -> None:
 
 
 def add_area_arguments(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("area", type=areas.get, help="nome dell'area in areas.toml")
+    parser.add_argument(
+        "area", type=areas.get, help="nome dell'area (areas.toml) o della regione (regions.toml)"
+    )
 
 
 def main() -> None:

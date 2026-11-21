@@ -30,6 +30,7 @@ def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Pa
             f"--osm-path={osm_file}",
             f"--water-polygons-path={water_polygons}",
             f"--bounds={bounds}",
+            *polygon_argument(name),
             f"--built-areas={built_areas_file}",
             f"--hard-terrain={hard_terrain_file}",
             f"--output={output}",
@@ -41,3 +42,8 @@ def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Pa
         check=True,
     )
     return output
+
+
+def polygon_argument(name: str) -> list[str]:
+    polygon = config.BUILD_DIR / name / "boundary.poly"
+    return [f"--polygon={polygon}"] if polygon.exists() else []

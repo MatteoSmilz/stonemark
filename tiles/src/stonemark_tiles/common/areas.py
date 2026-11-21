@@ -33,7 +33,11 @@ def load() -> dict[str, Area]:
 
 def get(name: str) -> Area:
     areas = load()
-    if name not in areas:
-        available = ", ".join(sorted(areas))
-        raise SystemExit(f"Area sconosciuta: {name}. Aree disponibili: {available}")
-    return areas[name]
+    if name in areas:
+        return areas[name]
+    from stonemark_tiles.common import regions
+
+    if name in regions.load():
+        return regions.get(name)
+    available = ", ".join(sorted(areas) + sorted(regions.load()))
+    raise SystemExit(f"Area o regione sconosciuta: {name}. Disponibili: {available}")

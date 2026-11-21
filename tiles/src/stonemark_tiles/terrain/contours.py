@@ -3,7 +3,7 @@ from pathlib import Path
 
 import geopandas
 
-from stonemark_tiles.common import config, gdal
+from stonemark_tiles.common import config, gdal, progress
 from stonemark_tiles.common.bounds import Bounds
 from stonemark_tiles.terrain import dem, glaciers, smoothing
 
@@ -62,7 +62,7 @@ def mark_glaciers(source: Path, output: Path, glaciers_file: Path) -> Path:
     output.unlink(missing_ok=True)
     layer = geopandas.list_layers(source)["name"][0]
     lines = geopandas.read_file(source, layer=layer)
-    marked = glaciers.split(lines, glaciers.union(glaciers_file, lines.crs))
+    marked = glaciers.split(lines, glaciers.load(glaciers_file, lines.crs))
     marked.to_file(output, layer=layer, driver="GPKG")
     return output
 
@@ -130,22 +130,29 @@ def to_pmtiles(source: Path, output: Path) -> Path:
 
 def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
     work_dir = config.BUILD_DIR / name
+    progress.step("curve: modello del terreno")
     dem_file = dem.prepare(name, bounds)
     glaciers_file = glaciers.extract(osm_file, bounds, work_dir / "glaciers.gpkg")
     smoothed_dem = smooth(dem_file, work_dir / "dem-smoothed.vrt")
+    progress.step("curve: estrazione con GDAL")
     index = contour_lines(
         smoothed_dem, work_dir / "contours-index.gpkg", INDEX_INTERVAL_M, "contour_index"
     )
     every = contour_lines(smoothed_dem, work_dir / "contours-all.gpkg", INTERVAL_M, "contour")
+    progress.step("curve: ammorbidimento")
     rounded = [
         smooth_lines(
             index, work_dir / "contours-index-smooth.gpkg", MIN_RING_LENGTH_M["contour_index"]
         ),
         smooth_lines(every, work_dir / "contours-all-smooth.gpkg", MIN_RING_LENGTH_M["contour"]),
     ]
+    progress.step("curve: ghiacciai")
     marked = [
         mark_glaciers(path, work_dir / f"{path.stem}-glacier.gpkg", glaciers_file)
         for path in rounded
     ]
+    progress.step("curve: tasselli")
     merged = merge(marked, work_dir / "contours.gpkg")
-    return to_pmtiles(merged, work_dir / "contours.pmtiles")
+    output = to_pmtiles(merged, work_dir / "contours.pmtiles")
+    progress.step("curve: fatto")
+    return output

@@ -46,3 +46,4 @@ della roadmap principale, e userà il catalogo del passo 4.
 ## Misure
 | Regione | Superficie | Tempo | `osm` | `hillshade` | `contours` | Ricerca | Totale |
 |---|---|---|---|---|---|---|---|
+| Valle d'Aosta | 3.263 km² | ~5 min (25 prima dell'ottimizzazione dei ghiacciai) | 17 MB | 26 MB | 27 MB | – | 68 MB |
