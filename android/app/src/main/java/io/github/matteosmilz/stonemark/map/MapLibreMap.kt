@@ -26,9 +26,12 @@ fun MapLibreMap(
                 }
             }
             map.cameraPosition = initialCamera
+
+            map.prefetchZoomDelta = PREFETCH_ZOOM_DELTA
         }
     }
 
     AndroidView(factory = { mapView }, modifier = modifier)
 }
 private const val BENCHMARK_DELAY_MS = 5_000L
+private const val PREFETCH_ZOOM_DELTA = 2
