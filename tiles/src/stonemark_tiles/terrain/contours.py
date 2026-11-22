@@ -14,6 +14,7 @@ SMOOTHING_ITERATIONS = 2
 SIMPLIFY_M = 1
 TILE_SIMPLIFICATION = 4
 MIN_RING_LENGTH_M = {"contour": 200, "contour_index": 500}
+PHASES = 5
 
 LAYER_ZOOMS = {
     "contour_index": (11, 12),
@@ -130,29 +131,28 @@ def to_pmtiles(source: Path, output: Path) -> Path:
 
 def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
     work_dir = config.BUILD_DIR / name
-    progress.step("curve: modello del terreno")
+    progress.phase("curve: modello del terreno")
     dem_file = dem.prepare(name, bounds)
     glaciers_file = glaciers.extract(osm_file, bounds, work_dir / "glaciers.gpkg")
     smoothed_dem = smooth(dem_file, work_dir / "dem-smoothed.vrt")
-    progress.step("curve: estrazione con GDAL")
+    progress.phase("curve: estrazione con GDAL")
     index = contour_lines(
         smoothed_dem, work_dir / "contours-index.gpkg", INDEX_INTERVAL_M, "contour_index"
     )
     every = contour_lines(smoothed_dem, work_dir / "contours-all.gpkg", INTERVAL_M, "contour")
-    progress.step("curve: ammorbidimento")
+    progress.phase("curve: ammorbidimento")
     rounded = [
         smooth_lines(
             index, work_dir / "contours-index-smooth.gpkg", MIN_RING_LENGTH_M["contour_index"]
         ),
         smooth_lines(every, work_dir / "contours-all-smooth.gpkg", MIN_RING_LENGTH_M["contour"]),
     ]
-    progress.step("curve: ghiacciai")
+    progress.phase("curve: ghiacciai")
     marked = [
         mark_glaciers(path, work_dir / f"{path.stem}-glacier.gpkg", glaciers_file)
         for path in rounded
     ]
-    progress.step("curve: tasselli")
+    progress.phase("curve: tasselli")
     merged = merge(marked, work_dir / "contours.gpkg")
     output = to_pmtiles(merged, work_dir / "contours.pmtiles")
-    progress.step("curve: fatto")
     return output

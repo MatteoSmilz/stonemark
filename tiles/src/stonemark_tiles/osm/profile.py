@@ -2,11 +2,12 @@ import os
 import subprocess
 from pathlib import Path
 
-from stonemark_tiles.common import config
+from stonemark_tiles.common import config, progress
 from stonemark_tiles.common.bounds import Bounds
 from stonemark_tiles.osm import built_areas, hard_terrain
 
 JAVA_MEMORY = "-Xmx4g"
+PHASES = 3
 
 
 def install_profile() -> Path:
@@ -14,6 +15,8 @@ def install_profile() -> Path:
         ["./gradlew", "--quiet", "installDist"],
         cwd=config.PROFILE_DIR,
         check=True,
+        stdout=progress.output(),
+        stderr=subprocess.STDOUT,
     )
     return config.PROFILE_BIN
 
@@ -24,6 +27,11 @@ def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Pa
     profile = install_profile()
     built_areas_file = built_areas.build(name, bounds, osm_file)
     hard_terrain_file = hard_terrain.build(name, bounds, osm_file)
+    progress.phase("OSM: aree costruite")
+    built_areas_file = built_areas.build(name, bounds, osm_file)
+    progress.phase("OSM: terreno difficile")
+    hard_terrain_file = hard_terrain.build(name, bounds, osm_file)
+    progress.phase("OSM: Planetiler")
     subprocess.run(
         [
             str(profile),
@@ -40,6 +48,8 @@ def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Pa
         cwd=config.TILES_DIR,
         env={**os.environ, "JAVA_OPTS": JAVA_MEMORY},
         check=True,
+        stdout=progress.output(),
+        stderr=subprocess.STDOUT,
     )
     return output
 

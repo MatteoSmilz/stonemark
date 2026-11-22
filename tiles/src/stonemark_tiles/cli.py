@@ -1,8 +1,10 @@
 import argparse
 
-from stonemark_tiles.common import areas, config, download, regions
+from stonemark_tiles.common import areas, config, download, progress, regions
 from stonemark_tiles.osm import profile, stats
 from stonemark_tiles.terrain import contours, dem, hillshade
+
+AREA_PHASES = 2 + profile.PHASES + contours.PHASES
 
 
 def run_areas(args: argparse.Namespace) -> None:
@@ -44,9 +46,17 @@ def run_osm(args: argparse.Namespace) -> None:
 
 
 def run_area(args: argparse.Namespace) -> None:
-    run_osm(args)
-    run_hillshade(args)
-    run_contours(args)
+    area = args.area
+    log_path = config.BUILD_DIR / area.name / "generate.log"
+    with progress.run(area.name, total=AREA_PHASES, log_path=log_path):
+        progress.phase("download dei dati")
+        pmtiles_bin = download.fetch_pmtiles()
+        osm_file = download.fetch_osm(area.osm)
+        water_polygons = download.fetch_water_polygons()
+        profile.build(area.name, area.bounds, osm_file, water_polygons)
+        progress.phase("ombreggiatura")
+        hillshade.build(area.name, area.bounds, pmtiles_bin)
+        contours.build(area.name, area.bounds, osm_file)
 
 
 def run_stats(args: argparse.Namespace) -> None:
