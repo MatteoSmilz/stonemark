@@ -1,49 +1,81 @@
 # Roadmap: distribuzione delle mappe
 
-Obiettivo: chi installa Stonemark sceglie una regione, la scarica, e ha la mappa offline completa,
-con la ricerca per nome. Oggi le mappe esistono solo per cinque aree di prova, copiate a mano
-sul dispositivo.
+Obiettivo: chi installa Stonemark vede subito la mappa di tutta l'Italia, online, e scarica per l'uso
+offline solo le zone che gli servono: una zona disegnata a mano sulla mappa, oppure una zona già pronta
+(una regione, un gruppo montuoso). Senza rete, le zone scaricate funzionano complete: mappa,
+ombreggiatura, curve, ricerca per nome.
+
+## Perché così
+La prima versione di questa roadmap prevedeva un file per regione, da scaricare prima di vedere
+la mappa (come Organic Maps). Questa versione segue invece le app escursionistiche più usate
+(Komoot, Gaia GPS, Kompass): la mappa si vede subito, e si scarica solo quello che serve. È più
+semplice per chi cammina a cavallo di due regioni, e semplifica la pipeline: un'Italia sola invece
+di venti regioni da tenere allineate.
+
+## Come funziona
+- **Una mappa per tutta l'Italia**: tre file PMTiles (`osm`, `hillshade`, `contours`) pubblicati su un
+  servizio di hosting che supporta le richieste HTTP a intervalli (range request).
+- **Online**: l'app legge i tre file direttamente da internet. MapLibre chiede solo i tasselli che
+  servono, e tiene in una cache quelli visti di recente.
+- **Offline**: per la zona scelta, l'app calcola i tasselli necessari a tutti gli zoom, li scarica dai
+  tre file online e li salva sul telefono. Il download sta nel core Rust (condiviso con iOS).
+- **Ricerca**: l'indice per nome si costruisce sul telefono dai tasselli scaricati, che contengono già
+  i nomi di cime, rifugi, località, laghi e valli.
+- **Catalogo**: un piccolo file JSON con la versione della mappa, gli indirizzi dei tre file e le zone
+  già pronte.
 
 ## Principi
-- **Una regione si scarica una volta e funziona senza rete**: mappa, ombreggiatura, curve, ricerca.
-- **Peso contenuto**: ogni MB conta per chi scarica in montagna o con poco spazio sul telefono.
-- **Aggiornabile**: le mappe invecchiano; l'app deve sapere se c'è una versione nuova.
-- **Riproducibile**: una regione si rigenera con un comando, sempre uguale.
+- **Le zone scaricate funzionano senza rete**, complete.
+- **Peso contenuto**: ogni tassello passa su internet mentre si guarda la mappa, e ogni MB conta per
+  chi scarica in montagna o ha poco spazio.
+- **Aggiornabile**: l'app sa quando c'è una mappa nuova, e può aggiornare le zone scaricate.
+- **Riproducibile**: la mappa di tutta l'Italia si rigenera con un comando.
 
-## Decisioni da prendere
-- **Unità di distribuzione**: deciso. Regioni amministrative; quelle che superano una soglia di peso
-  (es. 250 MB) divise in gruppi di province, scelti per separare montagna e pianura (es. Lombardia:
-  Alpi e Prealpi; pianura). Regioni e gruppi in `tiles/regions.toml`. Ai confini, i tasselli sono in
-  entrambe le parti vicine.
-- **Formato del catalogo** (manifest): cosa contiene e come si versiona.
-- **Indice di ricerca**: cosa si cerca (cime, rifugi, località, sentieri per numero) e in che formato.
-- **Hosting**: dove stanno i file. Cloudflare R2 (nessun costo di traffico, richiede un account di un
-  genitore) o GitHub Releases come soluzione temporanea.
-- **Aggiornamenti**: ogni quanto rigenerare le regioni, e su quale macchina.
+## Decisioni
+- **Online più zone offline a scelta**: deciso (vedi "Perché così").
+- **Zone già pronte**: le regioni, dal loro confine OSM (`tiles/regions.toml`); più avanti anche
+  gruppi montuosi. Da decidere se e come mostrarle nell'app accanto alla zona libera.
+- **Hosting**: Cloudflare R2 (nessun costo di traffico, richiede l'account di un genitore). Da
+  decidere: una soluzione temporanea per le prove (es. GitHub Releases, se supporta le range request
+  in modo affidabile).
+- **Versioni**: ogni pubblicazione in un percorso con la sua data (es. `2026-12/osm.pmtiles`), così la
+  cache dell'app e le zone scaricate non mescolano tasselli di versioni diverse.
+- **Dimensione massima di una zona offline**: da decidere (limite di superficie o di peso stimato).
+- **Formato delle zone scaricate**: un file PMTiles per zona, o un unico file locale in cui si
+  aggiungono le zone. Da decidere al passo del download.
+- **Aggiornamenti**: ogni quanto rigenerare l'Italia, e su quale macchina. Da decidere.
 
 ## Passi
-- [ ] 1. **Una regione intera** (Valle d'Aosta, piccola e tutta montagna), poi **una regione grande**
-  (Lombardia) per decidere soglia e gruppi di province. Area definita dal confine OSM (opzione
-  `--polygon` di Planetiler, ritaglio del terreno sul confine). Misure: tempo di generazione,
-  memoria, peso dei tre file.
-- [ ] 2. **Ombreggiatura** (passo 11 della roadmap della velocità): il file più grande. Qualità WebP,
-  dimensione delle piastrelle, zoom massimo.
-- [ ] 3. **Tutta l'Italia nella pipeline**: riquadri TINITALY a est dei 1000 km (Puglia, Calabria,
-  Sicilia), isole, regioni che attraversano due estratti Geofabrik.
-- [ ] 4. **Il catalogo**: file JSON con le regioni disponibili, per ognuna nome, confine, versione
-  (data dei dati), file con indirizzo, peso e impronta (SHA-256) per verificare il download,
-  attribuzioni delle sorgenti.
-- [ ] 5. **L'indice di ricerca**: un file per regione (SQLite con ricerca testuale FTS5) con i nomi
-  di cime, rifugi, località, laghi, valli e i numeri dei sentieri, ognuno con la sua posizione.
-- [ ] 6. **L'hosting**: caricamento dei file e del catalogo, con un comando.
-- [ ] 7. **Tutte le regioni**: generazione in serie, tempi totali, pesi.
-- [ ] 8. **Aggiornamenti periodici**: rigenerare le regioni con i dati OSM nuovi, pubblicare il
-  catalogo aggiornato.
 
-Il download nell'app (scelta della regione, scaricamento, verifica, aggiornamento) è nella fase 4
-della roadmap principale, e userà il catalogo del passo 4.
+### Generare l'Italia
+- [x] 1. **Una regione intera** (Valle d'Aosta): area definita dal confine OSM (`--polygon` di
+  Planetiler, terreno ritagliato sul confine). 68 MB, circa 5 minuti dopo l'ottimizzazione della
+  marcatura dei ghiacciai sulle curve (prima più di 25). Nelle regioni alpine le curve sono il file
+  più pesante.
+- [ ] 2. **Una macroarea intera** (Nord-Ovest): prova di scala per tempo, memoria e disco. Dice se
+  ombreggiatura e curve vanno generate a pezzi e poi unite.
+- [ ] 3. **Ombreggiatura** (passo 11 della roadmap della velocità): il file più pesante in pianura e
+  collina. Qualità WebP, dimensione delle piastrelle, zoom massimo.
+- [ ] 4. **Tutta l'Italia**: estratto OSM nazionale, terreno a pezzi e unito, riquadri TINITALY a est
+  dei 1000 km (Puglia, Calabria, Sicilia), isole. Misure: tempo totale, pesi dei tre file.
+
+### Pubblicare
+- [ ] 5. **Hosting**: caricamento dei tre file con un comando, in un percorso con la versione;
+  verifica delle range request.
+- [ ] 6. **Catalogo**: versione della mappa, indirizzi dei tre file, zone già pronte con il loro
+  confine semplificato e il peso stimato, attribuzioni delle sorgenti.
+
+### Nell'app
+- [ ] 7. **Mappa online**: l'app legge i tre file da internet; dimensione e comportamento della
+  cache; cosa mostrare senza rete fuori dalle zone scaricate.
+- [ ] 8. **Download di una zona** (core Rust): calcolo dei tasselli per una zona e tutti gli zoom,
+  download dai file online raggruppando le richieste, salvataggio sul telefono, ripresa dopo
+  un'interruzione, verifica. Zona disegnata a mano o zona già pronta.
+- [ ] 9. **Ricerca offline**: indice per nome costruito sul telefono dai tasselli delle zone scaricate.
+- [ ] 10. **Aggiornamenti**: l'app confronta la versione delle zone scaricate con il catalogo e
+  propone di aggiornarle; rigenerazione periodica dell'Italia.
 
 ## Misure
-| Regione | Superficie | Tempo | `osm` | `hillshade` | `contours` | Ricerca | Totale |
-|---|---|---|---|---|---|---|---|
-| Valle d'Aosta | 3.263 km² | ~5 min (25 prima dell'ottimizzazione dei ghiacciai) | 17 MB | 26 MB | 27 MB | – | 68 MB |
+| Area | Superficie | Tempo | `osm` | `hillshade` | `contours` | Totale |
+|---|---|---|---|---|---|---|
+| Valle d'Aosta | 3.263 km² | ~5 min | 17 MB | 26 MB | 27 MB | 68 MB |

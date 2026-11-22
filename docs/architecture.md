@@ -44,6 +44,10 @@ Ogni area produce tre file PMTiles, che l'app legge senza connessione:
 | `contours.pmtiles` | curve di livello, azzurre sui ghiacciai | vettoriali (MVT), zoom 11–13 |
 | `hillshade.pmtiles` | ombreggiatura "solo ombre" | immagini WebP con trasparenza, zoom 9–14 |
 
+Oggi i file si generano per area e si copiano sul telefono a mano. Il piano è di generarli per tutta
+l'Italia, pubblicarli online e farli leggere all'app direttamente da internet, con il download delle
+sole zone che servono offline: vedi [`map/distribution-roadmap.md`](map/distribution-roadmap.md).
+
 **PMTiles** è un formato a file unico per i tasselli: un solo file per area, letto direttamente
 dal telefono senza un server. I tasselli vettoriali sono nel formato **Mapbox Vector Tile (MVT)**,
 lo standard delle mappe vettoriali. Lo schema dei dati, layer per layer, è in
