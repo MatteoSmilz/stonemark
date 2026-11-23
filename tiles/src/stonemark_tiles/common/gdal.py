@@ -16,5 +16,5 @@ def run(args: list[str]) -> None:
         print(result.stderr, end="", file=progress.output() or sys.stderr)
     errors = [line for line in result.stderr.splitlines() if line.startswith("ERROR")]
     if result.returncode != 0 or errors:
-        detail = errors[0] if errors else f"codice di uscita {result.returncode}"
+        detail = errors[0] if errors else f"codice di uscita {result.returncode}, comando: {' '.join(args)}"
         raise GdalError(f"{args[0]}: {detail}")

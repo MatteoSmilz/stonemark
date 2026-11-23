@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import geopandas
+import pyogrio
 
 from stonemark_tiles.common import config, gdal, progress
 from stonemark_tiles.common.bounds import Bounds
@@ -14,7 +15,8 @@ SMOOTHING_ITERATIONS = 2
 SIMPLIFY_M = 1
 TILE_SIMPLIFICATION = 4
 MIN_RING_LENGTH_M = {"contour": 200, "contour_index": 500}
-PHASES = 5
+CHUNK_FEATURES = 100_000
+PHASES = 4
 
 LAYER_ZOOMS = {
     "contour_index": (11, 12),
@@ -42,29 +44,25 @@ def smooth(dem_file: Path, output: Path) -> Path:
     return output
 
 
-def smooth_lines(source: Path, output: Path, min_ring_length: float) -> Path:
-    output.unlink(missing_ok=True)
-    layer = geopandas.list_layers(source)["name"][0]
-    lines = geopandas.read_file(source, layer=layer)
-    lines = drop_small_rings(lines, min_ring_length)
-    lines["geometry"] = lines.geometry.apply(
-        smoothing.smooth, iterations=SMOOTHING_ITERATIONS, tolerance=SIMPLIFY_M
-    )
-    lines.to_file(output, layer=layer, driver="GPKG")
-    return output
-
-
 def drop_small_rings(lines: geopandas.GeoDataFrame, min_length: float) -> geopandas.GeoDataFrame:
     small_ring = lines.geometry.is_closed & (lines.geometry.length < min_length)
     return lines[~small_ring]
 
 
-def mark_glaciers(source: Path, output: Path, glaciers_file: Path) -> Path:
+def refine(
+    source: Path, output: Path, min_ring_length: float, glacier_areas: geopandas.GeoDataFrame
+) -> Path:
     output.unlink(missing_ok=True)
     layer = geopandas.list_layers(source)["name"][0]
-    lines = geopandas.read_file(source, layer=layer)
-    marked = glaciers.split(lines, glaciers.load(glaciers_file, lines.crs))
-    marked.to_file(output, layer=layer, driver="GPKG")
+    total = pyogrio.read_info(source, layer=layer)["features"]
+    for start in range(0, total, CHUNK_FEATURES):
+        lines = geopandas.read_file(source, layer=layer, rows=slice(start, start + CHUNK_FEATURES))
+        lines = drop_small_rings(lines, min_ring_length)
+        lines["geometry"] = lines.geometry.apply(
+            smoothing.smooth, iterations=SMOOTHING_ITERATIONS, tolerance=SIMPLIFY_M
+        )
+        marked = glaciers.split(lines, glacier_areas)
+        marked.to_file(output, layer=layer, driver="GPKG", mode="a" if start else "w")
     return output
 
 
@@ -140,19 +138,22 @@ def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
         smoothed_dem, work_dir / "contours-index.gpkg", INDEX_INTERVAL_M, "contour_index"
     )
     every = contour_lines(smoothed_dem, work_dir / "contours-all.gpkg", INTERVAL_M, "contour")
-    progress.phase("curve: ammorbidimento")
-    rounded = [
-        smooth_lines(
-            index, work_dir / "contours-index-smooth.gpkg", MIN_RING_LENGTH_M["contour_index"]
+    progress.phase("curve: ammorbidimento e ghiacciai")
+    glacier_areas = glaciers.load(glaciers_file, pyogrio.read_info(every)["crs"])
+    refined = [
+        refine(
+            index,
+            work_dir / "contours-index-refined.gpkg",
+            MIN_RING_LENGTH_M["contour_index"],
+            glacier_areas,
         ),
-        smooth_lines(every, work_dir / "contours-all-smooth.gpkg", MIN_RING_LENGTH_M["contour"]),
-    ]
-    progress.phase("curve: ghiacciai")
-    marked = [
-        mark_glaciers(path, work_dir / f"{path.stem}-glacier.gpkg", glaciers_file)
-        for path in rounded
+        refine(
+            every,
+            work_dir / "contours-all-refined.gpkg",
+            MIN_RING_LENGTH_M["contour"],
+            glacier_areas,
+        ),
     ]
     progress.phase("curve: tasselli")
-    merged = merge(marked, work_dir / "contours.gpkg")
-    output = to_pmtiles(merged, work_dir / "contours.pmtiles")
-    return output
+    merged = merge(refined, work_dir / "contours.gpkg")
+    return to_pmtiles(merged, work_dir / "contours.pmtiles")

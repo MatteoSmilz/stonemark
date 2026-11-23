@@ -2,3 +2,8 @@
 name = "Valle d'Aosta"
 iso = "IT-23"
 osm = "nord-ovest"
+
+[nord-ovest]
+name = "Nord-Ovest"
+iso = ["IT-21", "IT-23", "IT-25", "IT-42"]
+osm = "nord-ovest"

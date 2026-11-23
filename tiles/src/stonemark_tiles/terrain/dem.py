@@ -2,7 +2,7 @@ from pathlib import Path
 
 import geopandas
 
-from stonemark_tiles.common import config, gdal
+from stonemark_tiles.common import cache, config, gdal
 from stonemark_tiles.common.bounds import Bounds
 from stonemark_tiles.terrain import tinitaly
 
@@ -37,6 +37,8 @@ def crop(source: Path, bounds: Bounds, output: Path) -> Path:
         [
             "gdalwarp",
             "-overwrite",
+            "-of",
+            "GTiff",
             "-te_srs",
             "EPSG:4326",
             "-te",
@@ -67,6 +69,8 @@ def crop_to_boundary(source: Path, boundary: Path, output: Path) -> Path:
         [
             "gdalwarp",
             "-overwrite",
+            "-of",
+            "GTiff",
             "-cutline",
             str(cutline),
             "-crop_to_cutline",
@@ -86,8 +90,14 @@ def crop_to_boundary(source: Path, boundary: Path, output: Path) -> Path:
 def prepare(name: str, bounds: Bounds) -> Path:
     work_dir = config.BUILD_DIR / name
     tiles = tinitaly.ensure_tiles(bounds.expanded(MARGIN_DEGREES))
-    mosaic = build_mosaic(tiles, work_dir / "dem-mosaic.vrt")
+    output = work_dir / "dem.tif"
     boundary = work_dir / "boundary.gpkg"
-    if boundary.exists():
-        return crop_to_boundary(mosaic, boundary, work_dir / "dem.tif")
-    return crop(mosaic, bounds, work_dir / "dem.tif")
+    if cache.is_fresh(output, Path(__file__), boundary, *tiles):
+        return output
+    mosaic = build_mosaic(tiles, work_dir / "dem-mosaic.vrt")
+    with cache.completed(output) as temporary:
+        if boundary.exists():
+            crop_to_boundary(mosaic, boundary, temporary)
+        else:
+            crop(mosaic, bounds, temporary)
+    return output

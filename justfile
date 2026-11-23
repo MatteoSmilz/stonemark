@@ -41,9 +41,9 @@ logs:
 areas:
     cd tiles && uv run stonemark-tiles areas
 
-# Genera tutti i file di un'area
+# Genera tutti i file di un'area o di una regione (con un limite di memoria, per non bloccare il PC)
 area name=test_area:
-    cd tiles && uv run stonemark-tiles area {{name}}
+    cd tiles && systemd-run --user --scope --quiet -p MemoryMax=24G uv run stonemark-tiles area {{name}}
 
 # Genera contours.pmtiles di un'area (curve di livello)
 contours name=test_area:

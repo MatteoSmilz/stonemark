@@ -30,19 +30,19 @@ def compute(dem_file: Path, output: Path) -> Path:
 def to_shadows(shade_file: Path, output: Path) -> Path:
     output.unlink(missing_ok=True)
     with rasterio.open(shade_file) as source:
-        shade = source.read(1)
-        valid = source.read_masks(1) > 0
         profile = source.profile
-
-    profile.update(count=4, dtype="uint8", nodata=None, photometric="RGB")
-    with rasterio.open(output, "w", **profile) as target:
-        target.write(shading.shadow_rgba(shade, valid))
-        target.colorinterp = [
-            ColorInterp.red,
-            ColorInterp.green,
-            ColorInterp.blue,
-            ColorInterp.alpha,
-        ]
+        profile.update(count=4, dtype="uint8", nodata=None, photometric="RGB")
+        with rasterio.open(output, "w", **profile) as target:
+            for _, window in source.block_windows(1):
+                shade = source.read(1, window=window)
+                valid = source.read_masks(1, window=window) > 0
+                target.write(shading.shadow_rgba(shade, valid), window=window)
+            target.colorinterp = [
+                ColorInterp.red,
+                ColorInterp.green,
+                ColorInterp.blue,
+                ColorInterp.alpha,
+            ]
     return output
 
 

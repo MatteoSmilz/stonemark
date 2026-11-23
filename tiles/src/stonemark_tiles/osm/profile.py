@@ -2,15 +2,18 @@ import os
 import subprocess
 from pathlib import Path
 
-from stonemark_tiles.common import config, progress
+from stonemark_tiles.common import cache, config, progress
 from stonemark_tiles.common.bounds import Bounds
 from stonemark_tiles.osm import built_areas, hard_terrain
 
-JAVA_MEMORY = "-Xmx4g"
-PHASES = 3
+JAVA_MEMORY = "-Xmx12g"
+PHASES = 4
 
 
 def install_profile() -> Path:
+    sources = [*config.PROFILE_DIR.joinpath("src").rglob("*"), *config.PROFILE_DIR.glob("*.gradle.kts")]
+    if cache.is_fresh(config.PROFILE_BIN, *sources):
+        return config.PROFILE_BIN
     subprocess.run(
         ["./gradlew", "--quiet", "installDist"],
         cwd=config.PROFILE_DIR,
@@ -18,12 +21,14 @@ def install_profile() -> Path:
         stdout=progress.output(),
         stderr=subprocess.STDOUT,
     )
+    config.PROFILE_BIN.touch()
     return config.PROFILE_BIN
 
 
 def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Path:
     output = config.BUILD_DIR / name / "osm.pmtiles"
     output.parent.mkdir(parents=True, exist_ok=True)
+    progress.phase("OSM: compilazione del profilo")
     profile = install_profile()
     built_areas_file = built_areas.build(name, bounds, osm_file)
     hard_terrain_file = hard_terrain.build(name, bounds, osm_file)

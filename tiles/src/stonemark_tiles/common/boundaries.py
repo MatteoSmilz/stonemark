@@ -6,7 +6,10 @@ from shapely.geometry import MultiPolygon
 from stonemark_tiles.common import gdal
 
 
-def extract(osm_file: Path, iso: str, output: Path) -> Path:
+def extract(osm_file: Path, iso: str | list[str], output: Path) -> Path:
+    """Il confine della regione, o l'unione delle regioni, con questi codici ISO 3166-2."""
+    codes = [iso] if isinstance(iso, str) else iso
+    matches = " OR ".join(f'other_tags LIKE \'%"ISO3166-2"=>"{code}"%\'' for code in codes)
     output.unlink(missing_ok=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     gdal.run(
@@ -15,7 +18,7 @@ def extract(osm_file: Path, iso: str, output: Path) -> Path:
             "-f",
             "GPKG",
             "-where",
-            f"boundary = 'administrative' AND other_tags LIKE '%\"ISO3166-2\"=>\"{iso}\"%'",
+            f"boundary = 'administrative' AND ({matches})",
             "-nln",
             "boundary",
             str(output),

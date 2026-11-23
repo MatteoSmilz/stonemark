@@ -2,10 +2,13 @@ import geopandas
 from shapely import wkt
 from shapely.geometry import box
 
+from stonemark_tiles.common.bounds import Bounds
 from stonemark_tiles.osm.built_areas import (
+    CELL_DEGREES,
     METRIC_CRS,
     MIN_BUILDINGS,
     building_clusters,
+    cells,
     residential_areas,
     write_wkt,
 )
@@ -50,3 +53,13 @@ def test_areas_are_written_in_degrees(tmp_path):
 def test_no_areas_means_an_empty_file(tmp_path):
     empty = geopandas.GeoSeries([], crs=METRIC_CRS)
     assert write_wkt(empty, tmp_path / "built-areas.wkt").read_text() == ""
+
+
+def test_cells_cover_the_bounds_without_gaps():
+    bounds = Bounds(7.0, 45.0, 7.25, 45.15)
+    grid = cells(bounds)
+    assert len(grid) == 3 * 2
+    assert min(cell.west for cell in grid) == bounds.west
+    assert max(cell.east for cell in grid) == bounds.east
+    assert max(cell.north for cell in grid) == bounds.north
+    assert all(cell.east - cell.west <= CELL_DEGREES + 1e-9 for cell in grid)
