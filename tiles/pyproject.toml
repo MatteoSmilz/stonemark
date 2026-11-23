@@ -8,6 +8,7 @@ dependencies = [
     "geopandas>=1.2.0",
     "numpy>=2.5.4",
     "pandas>=3.1.1",
+    "pillow>=13.0.0",
     "rasterio>=1.5.2",
     "rich>=15.0.0",
     "shapely>=2.2.0",

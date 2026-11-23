@@ -52,4 +52,5 @@ def build(name: str, bounds: Bounds, pmtiles_bin: Path) -> Path:
     shade = compute(dem_file, work_dir / "hillshade.tif")
     shadows = to_shadows(shade, work_dir / "hillshade-shadows.tif")
     mbtiles = raster_tiles.to_mbtiles(shadows, work_dir / "hillshade.mbtiles", f"{name}-hillshade")
+    raster_tiles.quantize_overviews(mbtiles, shading.quantize)
     return raster_tiles.to_pmtiles(mbtiles, work_dir / "hillshade.pmtiles", pmtiles_bin)

@@ -44,6 +44,11 @@ di venti regioni da tenere allineate.
 - **Formato delle zone scaricate**: un file PMTiles per zona, o un unico file locale in cui si
   aggiungono le zone. Da decidere al passo del download.
 - **Aggiornamenti**: ogni quanto rigenerare l'Italia, e su quale macchina. Da decidere.
+- **Tasselli di quota invece delle ombre** (decisione aperta): spedire la quota del terreno
+  (raster-dem) e far calcolare l'ombreggiatura a MapLibre sul telefono. Servirebbero comunque per il
+  profilo altimetrico, il dislivello delle tracce e la vista 3D, e darebbero ombre più morbide da
+  vicino; ma il peso potrebbe crescere e l'aspetto andrebbe rifatto. Da decidere con il profilo
+  altimetrico nell'app (fase 4).
 
 ## Passi
 
@@ -54,7 +59,7 @@ di venti regioni da tenere allineate.
   più pesante.
 - [x] 2. **Una macroarea intera** (Nord-Ovest): prova di scala per tempo, memoria e disco. Dice se
   ombreggiatura e curve vanno generate a pezzi e poi unite.
-- [ ] 3. **Ombreggiatura** (passo 11 della roadmap della velocità): il file più pesante in pianura e
+- [x] 3. **Ombreggiatura** (passo 11 della roadmap della velocità): il file più pesante in pianura e
   collina. Qualità WebP, dimensione delle piastrelle, zoom massimo.
 - [ ] 4. **Tutta l'Italia**: estratto OSM nazionale, terreno a pezzi e unito, riquadri TINITALY a est
   dei 1000 km (Puglia, Calabria, Sicilia), isole. Misure: tempo totale, pesi dei tre file.
