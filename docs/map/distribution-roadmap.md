@@ -52,7 +52,7 @@ di venti regioni da tenere allineate.
   Planetiler, terreno ritagliato sul confine). 68 MB, circa 5 minuti dopo l'ottimizzazione della
   marcatura dei ghiacciai sulle curve (prima più di 25). Nelle regioni alpine le curve sono il file
   più pesante.
-- [ ] 2. **Una macroarea intera** (Nord-Ovest): prova di scala per tempo, memoria e disco. Dice se
+- [x] 2. **Una macroarea intera** (Nord-Ovest): prova di scala per tempo, memoria e disco. Dice se
   ombreggiatura e curve vanno generate a pezzi e poi unite.
 - [ ] 3. **Ombreggiatura** (passo 11 della roadmap della velocità): il file più pesante in pianura e
   collina. Qualità WebP, dimensione delle piastrelle, zoom massimo.
@@ -79,3 +79,4 @@ di venti regioni da tenere allineate.
 | Area | Superficie | Tempo | `osm` | `hillshade` | `contours` | Totale |
 |---|---|---|---|---|---|---|
 | Valle d'Aosta | 3.263 km² | ~5 min | 17 MB | 26 MB | 27 MB | 68 MB |
+| Nord-Ovest | ~58.000 km² | 41 min (~33 senza ricompilare il profilo) | 295 MB | 248 MB | 187 MB | 729 MB |

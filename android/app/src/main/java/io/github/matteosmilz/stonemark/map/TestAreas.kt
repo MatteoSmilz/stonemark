@@ -13,9 +13,11 @@ object TestAreas {
 
     val VALLE_D_AOSTA = Area("valle-d-aosta", LatLng(45.74, 7.37), 10.0)
 
-    val CURRENT = GRIGNE
+    val NORD_OVEST = Area("nord-ovest", LatLng(45.4, 8.6), 8.0)
 
-    val ALL = listOf(GRAN_PARADISO, DOLOMITI_SESTO, GRIGNE, APUANE, GRAN_SASSO, VALLE_D_AOSTA)
+    val CURRENT = NORD_OVEST
+
+    val ALL = listOf(GRAN_PARADISO, DOLOMITI_SESTO, GRIGNE, APUANE, GRAN_SASSO, VALLE_D_AOSTA, NORD_OVEST)
 
     fun byName(name: String?): Area = ALL.firstOrNull { it.name == name } ?: CURRENT
 }

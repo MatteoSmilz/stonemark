@@ -11,7 +11,10 @@ PHASES = 4
 
 
 def install_profile() -> Path:
-    sources = [*config.PROFILE_DIR.joinpath("src").rglob("*"), *config.PROFILE_DIR.glob("*.gradle.kts")]
+    sources = [
+        *config.PROFILE_DIR.joinpath("src").rglob("*"),
+        *config.PROFILE_DIR.glob("*.gradle.kts"),
+    ]
     if cache.is_fresh(config.PROFILE_BIN, *sources):
         return config.PROFILE_BIN
     subprocess.run(
