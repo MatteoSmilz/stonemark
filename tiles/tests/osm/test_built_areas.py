@@ -1,6 +1,6 @@
 import geopandas
 from shapely import wkt
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from stonemark_tiles.common.bounds import Bounds
 from stonemark_tiles.osm.built_areas import (
@@ -9,6 +9,7 @@ from stonemark_tiles.osm.built_areas import (
     MIN_BUILDINGS,
     building_clusters,
     cells,
+    lighten,
     residential_areas,
     write_wkt,
 )
@@ -63,3 +64,19 @@ def test_cells_cover_the_bounds_without_gaps():
     assert max(cell.east for cell in grid) == bounds.east
     assert max(cell.north for cell in grid) == bounds.north
     assert all(cell.east - cell.west <= CELL_DEGREES + 1e-9 for cell in grid)
+
+
+def test_lightened_areas_lose_their_holes():
+    outer = [(500_000, 5_100_000), (500_500, 5_100_000), (500_500, 5_100_500), (500_000, 5_100_500)]
+    courtyard = [
+        (500_200, 5_100_200),
+        (500_300, 5_100_200),
+        (500_300, 5_100_300),
+        (500_200, 5_100_300),
+    ]
+    areas = geopandas.GeoSeries([Polygon(outer, [courtyard])], crs=METRIC_CRS)
+
+    lightened = lighten(areas).iloc[0]
+
+    assert len(lightened.interiors) == 0
+    assert lightened.area == 500 * 500

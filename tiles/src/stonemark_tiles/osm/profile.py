@@ -6,7 +6,7 @@ from stonemark_tiles.common import cache, config, progress
 from stonemark_tiles.common.bounds import Bounds
 from stonemark_tiles.osm import built_areas, hard_terrain
 
-JAVA_MEMORY = "-Xmx12g"
+JAVA_MEMORY = "-Xmx16g"
 PHASES = 4
 
 
@@ -33,8 +33,6 @@ def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Pa
     output.parent.mkdir(parents=True, exist_ok=True)
     progress.phase("OSM: compilazione del profilo")
     profile = install_profile()
-    built_areas_file = built_areas.build(name, bounds, osm_file)
-    hard_terrain_file = hard_terrain.build(name, bounds, osm_file)
     progress.phase("OSM: aree costruite")
     built_areas_file = built_areas.build(name, bounds, osm_file)
     progress.phase("OSM: terreno difficile")
