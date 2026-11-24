@@ -10,14 +10,19 @@ from stonemark_tiles.common.bounds import Bounds
 
 BASE_URL = "https://tinitaly.pi.ingv.it/data_1.1"
 TILE_SIZE_KM = 50
-MAX_EASTING_KM = 1000
+EAST_ZONE_KM = 1000
+MISSING_FILE = config.TINITALY_DIR / "missing.txt"
 
 _TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32632", always_xy=True)
 
 
 def tile_name(south_km: int, west_km: int) -> str:
-    """Il nome del riquadro con questi bordi sud e ovest, in km."""
-    return f"w{south_km // 10}{west_km // 10:02d}_s10"
+    south = south_km // 10
+    if west_km < EAST_ZONE_KM:
+        return f"w{south}{west_km // 10:02d}_s10"
+    if west_km == EAST_ZONE_KM:
+        return f"w{south}10_s10"
+    return f"e{south}{(west_km - EAST_ZONE_KM) // 10:02d}_s10"
 
 
 def tile_url(name: str) -> str:
@@ -39,8 +44,6 @@ def tile_names(bounds: Bounds) -> list[str]:
         (bounds.east, bounds.north),
     ]
     eastings, northings = zip(*(_TO_UTM.transform(lon, lat) for lon, lat in corners))
-    if max(eastings) / 1000 >= MAX_EASTING_KM:
-        raise SystemExit(f"L'area arriva oltre {MAX_EASTING_KM} km di est (UTM 32N): ")
     return sorted(
         tile_name(south, west)
         for south in _tile_starts(min(northings) / 1000, max(northings) / 1000)
@@ -59,13 +62,26 @@ def extract_tif(archive: Path, dest: Path) -> None:
     partial.rename(dest)
 
 
+def _missing() -> set[str]:
+    if not MISSING_FILE.exists():
+        return set()
+    return set(MISSING_FILE.read_text().split())
+
+
+def _remember_missing(name: str) -> None:
+    MISSING_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with MISSING_FILE.open("a") as file:
+        file.write(f"{name}\n")
+
+
 def _fetch_tile(name: str) -> bool:
     archive = config.TINITALY_DIR / f"{name}.zip"
     try:
         download.download(tile_url(name), archive)
     except urllib.error.HTTPError as error:
         if error.code == 404:
-            print(f"Riquadro {name} non disponibile (probabilmente solo mare): saltato")
+            print(f"Riquadro {name} non disponibile (probabilmente solo mare): annotato e saltato")
+            _remember_missing(name)
             return False
         raise
     extract_tif(archive, config.TINITALY_DIR / f"{name}.tif")
@@ -75,7 +91,10 @@ def _fetch_tile(name: str) -> bool:
 
 def ensure_tiles(bounds: Bounds) -> list[Path]:
     paths = []
+    missing = _missing()
     for name in tile_names(bounds):
+        if name in missing:
+            continue
         path = config.TINITALY_DIR / f"{name}.tif"
         if path.exists() or _fetch_tile(name):
             paths.append(path)

@@ -21,11 +21,6 @@ def test_tile_url():
     )
 
 
-def test_far_east_is_not_supported():
-    with pytest.raises(SystemExit):
-        tile_names(Bounds(18.0, 40.0, 18.3, 40.2))
-
-
 def test_extract_tif_keeps_only_the_dem(tmp_path):
     archive = tmp_path / "w50035_s10.zip"
     with zipfile.ZipFile(archive, "w") as zip_file:
@@ -42,3 +37,17 @@ def test_extract_tif_without_dem(tmp_path):
         zip_file.writestr("notes.pdf", b"notes")
     with pytest.raises(FileNotFoundError):
         extract_tif(archive, tmp_path / "broken.tif")
+
+
+def test_names_west_of_1000_km():
+    assert tile_name(5050, 400) == "w50540_s10"
+    assert tile_name(4650, 950) == "w46595_s10"
+
+
+def test_name_of_the_tile_at_1000_km():
+    assert tile_name(4650, 1000) == "w46510_s10"
+
+
+def test_names_east_of_1000_km():
+    assert tile_name(4650, 1050) == "e46505_s10"
+    assert tile_name(4450, 1300) == "e44530_s10"
