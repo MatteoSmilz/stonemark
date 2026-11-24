@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 val coreDir = rootProject.file("../core")
@@ -13,10 +14,6 @@ android {
         version = release(37)
     }
 
-    buildFeatures {
-        buildConfig = true
-    }
-
     defaultConfig {
         applicationId = "io.github.matteosmilz.stonemark"
         minSdk = 26
@@ -25,10 +22,14 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "CATALOG_URL", "\"\"")
         buildConfigField("boolean", "PERFORMANCE_TEST", "false")
     }
 
     buildTypes {
+        getByName("debug") {
+            buildConfigField("String", "CATALOG_URL", "\"http://localhost:8080/catalog.json\"")
+        }
         release {
             optimization {
                 enable = true
@@ -47,6 +48,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -72,6 +74,8 @@ dependencies {
     implementation(libs.jna) {
         artifact { type = "aar" }
     }
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.maplibre.android)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

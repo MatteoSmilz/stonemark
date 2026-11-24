@@ -10,16 +10,16 @@ object MapStyle {
     private const val STYLE_DIR = "styles/stonemark"
     private const val LAYERS_DIR = "$STYLE_DIR/layers"
 
-    fun base(context: Context, files: MapAreaFiles): Style.Builder {
-        val style = JSONObject(withSources(readAsset(context, "$STYLE_DIR/style.json"), files))
+    fun base(context: Context, sources: MapSources): Style.Builder {
+        val style = JSONObject(withSources(readAsset(context, "$STYLE_DIR/style.json"), sources))
         style.put("layers", collectLayers(context))
         return MapImages.addTo(Style.Builder().fromJson(style.toString()), context)
     }
 
-    private fun withSources(json: String, files: MapAreaFiles): String = json
-        .replace("{OSM_URI}", pmtilesUri(files.osm))
-        .replace("{HILLSHADE_URI}", pmtilesUri(files.hillshade))
-        .replace("{CONTOURS_URI}", pmtilesUri(files.contours))
+    private fun withSources(json: String, sources: MapSources): String = json
+        .replace("{OSM_URI}", sources.osm)
+        .replace("{HILLSHADE_URI}", sources.hillshade)
+        .replace("{CONTOURS_URI}", sources.contours)
 
     private fun collectLayers(context: Context): JSONArray {
         val layers = JSONArray()

@@ -156,3 +156,8 @@ stats name=test_area:
 # Apre l'app sull'area indicata (deve essere già installata e con i dati copiati)
 open name=test_area: emu
     adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --es area {{name}} > /dev/null
+
+# Offre sul PC, a localhost:8080, la cartella da pubblicare di un'area (prima: stonemark-tiles publish)
+serve name=test_area:
+    adb reverse tcp:8080 tcp:8080
+    caddy file-server --root tiles/build/{{name}}/publish --listen :8080 --browse --access-log

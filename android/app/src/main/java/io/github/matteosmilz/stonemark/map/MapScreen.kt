@@ -10,15 +10,28 @@ import org.maplibre.android.camera.CameraPosition
 
 @Composable
 fun MapScreen(
+    source: MapSource,
     modifier: Modifier = Modifier,
-    area: TestAreas.Area = TestAreas.CURRENT,
+    runBenchmark: Boolean = false,
+) {
+    when (source) {
+        is MapSource.Local -> LocalMap(source.area, modifier, runBenchmark)
+        is MapSource.Online -> OnlineMap(source.catalogUrl, modifier)
+    }
+}
+
+/** La mappa di un'area di prova, dai file copiati sul telefono. */
+@Composable
+fun LocalMap(
+    area: TestAreas.Area,
+    modifier: Modifier = Modifier,
     runBenchmark: Boolean = false,
 ) {
     val context = LocalContext.current
-    val style = remember {
-        MapStyle.base(context, OfflineMaps.areaFiles(context, area.name))
+    val style = remember(area) {
+        MapStyle.base(context, MapSources.local(OfflineMaps.areaFiles(context, area.name)))
     }
-    val camera = remember {
+    val camera = remember(area) {
         CameraPosition.Builder()
             .target(area.center)
             .zoom(if (BuildConfig.PERFORMANCE_TEST) PERFORMANCE_ZOOM else area.zoom)
