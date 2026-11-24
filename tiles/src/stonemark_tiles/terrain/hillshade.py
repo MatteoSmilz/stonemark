@@ -20,6 +20,8 @@ def compute(dem_file: Path, output: Path) -> Path:
             "COMPRESS=DEFLATE",
             "-co",
             "TILED=YES",
+            "-co",
+            "BIGTIFF=IF_SAFER",
             str(dem_file),
             str(output),
         ],
@@ -31,7 +33,7 @@ def to_shadows(shade_file: Path, output: Path) -> Path:
     output.unlink(missing_ok=True)
     with rasterio.open(shade_file) as source:
         profile = source.profile
-        profile.update(count=4, dtype="uint8", nodata=None, photometric="RGB")
+        profile.update(count=4, dtype="uint8", nodata=None, photometric="RGB", BIGTIFF="IF_SAFER")
         with rasterio.open(output, "w", **profile) as target:
             for _, window in source.block_windows(1):
                 shade = source.read(1, window=window)
