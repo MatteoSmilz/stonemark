@@ -1,8 +1,3 @@
-[valle-d-aosta]
-name = "Valle d'Aosta"
-iso = "IT-23"
-osm = "nord-ovest"
-
 [nord-ovest]
 name = "Nord-Ovest"
 iso = ["IT-21", "IT-23", "IT-25", "IT-42"]
@@ -16,3 +11,123 @@ iso = [
     "SM", "VA",
 ]
 osm = "italia"
+
+[valle-d-aosta]
+name = "Valle d'Aosta"
+iso = "IT-23"
+osm = "nord-ovest"
+zone = true
+
+[piemonte]
+name = "Piemonte"
+iso = "IT-21"
+osm = "italia"
+zone = true
+
+[lombardia]
+name = "Lombardia"
+iso = "IT-25"
+osm = "italia"
+zone = true
+
+[trentino-alto-adige]
+name = "Trentino-Alto Adige"
+iso = "IT-32"
+osm = "italia"
+zone = true
+
+[veneto]
+name = "Veneto"
+iso = "IT-34"
+osm = "italia"
+zone = true
+
+[friuli-venezia-giulia]
+name = "Friuli-Venezia Giulia"
+iso = "IT-36"
+osm = "italia"
+zone = true
+
+[liguria]
+name = "Liguria"
+iso = "IT-42"
+osm = "italia"
+zone = true
+
+[emilia-romagna]
+name = "Emilia-Romagna"
+iso = "IT-45"
+osm = "italia"
+zone = true
+
+[toscana]
+name = "Toscana"
+iso = "IT-52"
+osm = "italia"
+zone = true
+
+[umbria]
+name = "Umbria"
+iso = "IT-55"
+osm = "italia"
+zone = true
+
+[marche]
+name = "Marche"
+iso = "IT-57"
+osm = "italia"
+zone = true
+
+[lazio]
+name = "Lazio"
+iso = "IT-62"
+osm = "italia"
+zone = true
+
+[abruzzo]
+name = "Abruzzo"
+iso = "IT-65"
+osm = "italia"
+zone = true
+
+[molise]
+name = "Molise"
+iso = "IT-67"
+osm = "italia"
+zone = true
+
+[campania]
+name = "Campania"
+iso = "IT-72"
+osm = "italia"
+zone = true
+
+[puglia]
+name = "Puglia"
+iso = "IT-75"
+osm = "italia"
+zone = true
+
+[basilicata]
+name = "Basilicata"
+iso = "IT-77"
+osm = "italia"
+zone = true
+
+[calabria]
+name = "Calabria"
+iso = "IT-78"
+osm = "italia"
+zone = true
+
+[sicilia]
+name = "Sicilia"
+iso = "IT-82"
+osm = "italia"
+zone = true
+
+[sardegna]
+name = "Sardegna"
+iso = "IT-88"
+osm = "italia"
+zone = true

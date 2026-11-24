@@ -1,7 +1,7 @@
 import argparse
 
 from stonemark_tiles.common import areas, config, download, progress, regions
-from stonemark_tiles.osm import profile, stats
+from stonemark_tiles.osm import catalog, profile, stats
 from stonemark_tiles.terrain import contours, dem, hillshade
 
 AREA_PHASES = 2 + profile.PHASES + contours.PHASES
@@ -75,6 +75,11 @@ def add_area_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def run_publish(args: argparse.Namespace) -> None:
+    output = catalog.publish(args.area.name)
+    print(f"Creato {output}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="stonemark-tiles",
@@ -93,6 +98,7 @@ def main() -> None:
         ("osm", "genera i dati OSM di un'area con il profilo Stonemark", run_osm),
         ("area", "genera tutti i file di un'area", run_area),
         ("stats", "statistiche dei tasselli di osm.pmtiles di un'area", run_stats),
+        ("publish", "prepara la cartella da pubblicare (catalogo e file) di un'area", run_publish),
     ]
     for name, help_text, handler in area_commands:
         command = commands.add_parser(name, help=help_text)

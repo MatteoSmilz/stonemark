@@ -1,6 +1,8 @@
+import re
 from pathlib import Path
 
 import geopandas
+import pandas
 from shapely.geometry import MultiPolygon
 
 from stonemark_tiles.common import gdal
@@ -55,3 +57,11 @@ def write_poly(boundary: Path, output: Path, name: str) -> Path:
 
 def ring_section(label: str, coords) -> list[str]:
     return [label, *(f"   {x:.7f}   {y:.7f}" for x, y in coords), "END"]
+
+
+ISO_TAG = re.compile(r'"ISO3166-[12]"=>"([^"]+)"')
+
+
+def iso_codes(boundaries: geopandas.GeoDataFrame) -> pandas.Series:
+    """Il codice ISO di ogni forma (regione o stato), letto dai tag OSM in other_tags."""
+    return boundaries["other_tags"].str.extract(ISO_TAG, expand=False)
