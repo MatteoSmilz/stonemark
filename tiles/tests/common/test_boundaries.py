@@ -1,7 +1,7 @@
 import geopandas
 from shapely.geometry import Polygon
 
-from stonemark_tiles.common.boundaries import write_poly
+from stonemark_tiles.common.boundaries import iso_condition, write_poly
 
 
 def test_poly_file_has_outer_ring_and_hole(tmp_path):
@@ -17,3 +17,8 @@ def test_poly_file_has_outer_ring_and_hole(tmp_path):
     assert "!2" in lines
     assert lines.count("END") == 3
     assert lines[-1] == "END"
+
+
+def test_regions_and_countries_use_their_iso_key():
+    assert '"ISO3166-2"=>"IT-23"' in iso_condition("IT-23")
+    assert '"ISO3166-1"=>"SM"' in iso_condition("SM")

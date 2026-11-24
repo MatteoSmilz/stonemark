@@ -4,11 +4,15 @@ TILES_DIR = Path(__file__).resolve().parents[3]
 DATA_DIR = TILES_DIR / "data"
 BUILD_DIR = TILES_DIR / "build"
 
-OSM_BASE_URL = "https://download.geofabrik.de/europe/italy"
+GEOFABRIK_ITALY = "https://download.geofabrik.de/europe/italy"
+ITALY_OSM_URL = "https://download.geofabrik.de/europe/italy-latest.osm.pbf"
 
 
 def osm_url(region: str) -> str:
-    return f"{OSM_BASE_URL}/{region}-latest.osm.pbf"
+    """L'indirizzo dell'estratto Geofabrik: una macroarea, oppure "italia" per tutta l'Italia."""
+    if region == "italia":
+        return ITALY_OSM_URL
+    return f"{GEOFABRIK_ITALY}/{region}-latest.osm.pbf"
 
 
 def osm_file(region: str) -> Path:

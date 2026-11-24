@@ -9,7 +9,7 @@ from stonemark_tiles.common import gdal
 def extract(osm_file: Path, iso: str | list[str], output: Path) -> Path:
     """Il confine della regione, o l'unione delle regioni, con questi codici ISO 3166-2."""
     codes = [iso] if isinstance(iso, str) else iso
-    matches = " OR ".join(f'other_tags LIKE \'%"ISO3166-2"=>"{code}"%\'' for code in codes)
+    matches = " OR ".join(iso_condition(code) for code in codes)
     output.unlink(missing_ok=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     gdal.run(
@@ -29,6 +29,12 @@ def extract(osm_file: Path, iso: str | list[str], output: Path) -> Path:
     if geopandas.read_file(output).empty:
         raise SystemExit(f"Nessun confine con codice {iso} nell'estratto {osm_file.name}")
     return output
+
+
+def iso_condition(code: str) -> str:
+    """Il filtro GDAL per un codice ISO: regioni ("IT-23", ISO 3166-2) o stati ("SM", ISO 3166-1)."""
+    key = "ISO3166-2" if "-" in code else "ISO3166-1"
+    return f'other_tags LIKE \'%"{key}"=>"{code}"%\''
 
 
 def write_poly(boundary: Path, output: Path, name: str) -> Path:
