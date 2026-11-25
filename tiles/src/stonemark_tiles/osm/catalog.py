@@ -19,26 +19,32 @@ ATTRIBUTION = [
 ]
 ZONE_SIMPLIFY_DEGREES = 0.002
 ZONE_DECIMALS = 4
+VERSION_HASH_LENGTH = 8
 
 
 def publish(area_name: str) -> Path:
     work_dir = config.BUILD_DIR / area_name
-    version = date.today().isoformat()
     publish_dir = work_dir / "publish"
+
+    digests = {}
+    for layer in LAYERS:
+        progress.phase(f"catalogo: impronta di {layer}.pmtiles")
+        digests[layer] = sha256(work_dir / f"{layer}.pmtiles")
+    combined = hashlib.sha256("".join(digests[layer] for layer in LAYERS).encode()).hexdigest()
+    version = f"{date.today().isoformat()}-{combined[:VERSION_HASH_LENGTH]}"
+
     version_dir = publish_dir / version
     version_dir.mkdir(parents=True, exist_ok=True)
-
     files = {}
     for layer in LAYERS:
         source = work_dir / f"{layer}.pmtiles"
         link = version_dir / source.name
         link.unlink(missing_ok=True)
         link.symlink_to(Path("..", "..", source.name))
-        progress.phase(f"catalogo: impronta di {source.name}")
         files[layer] = {
             "url": f"{version}/{source.name}",
             "size": source.stat().st_size,
-            "sha256": sha256(source),
+            "sha256": digests[layer],
         }
 
     progress.phase("catalogo: zone")
