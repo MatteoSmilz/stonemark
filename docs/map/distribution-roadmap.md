@@ -78,9 +78,17 @@ di venti regioni da tenere allineate.
 ### Nell'app
 - [x] 7. **Mappa online**: l'app legge i tre file da internet; dimensione e comportamento della
   cache; cosa mostrare senza rete fuori dalle zone scaricate.
-- [ ] 8. **Download di una zona** (core Rust): calcolo dei tasselli per una zona e tutti gli zoom,
-  download dai file online raggruppando le richieste, salvataggio sul telefono, ripresa dopo
-  un'interruzione, verifica. Zona disegnata a mano o zona già pronta.
+- [ ] 8. **Download di una zona**. Provate e scartate le regioni offline di MapLibre: con le sorgenti
+  PMTiles si fermano dopo lo stile, senza errori (MapLibre 13.6.1). Scelta: una **copia parziale**
+  dei file online sul telefono, con gli stessi byte nella stessa posizione (file a buchi), e un
+  intercettore OkHttp che risponde a MapLibre dalla copia quando i byte ci sono.
+  - [ ] 8.1 Leggere un PMTiles online e calcolare i pezzi di byte di una zona (core Rust).
+  - [ ] 8.2 Copia parziale: scrittura, elenco dei pezzi presenti, ripresa, avanzamento (core Rust).
+  - [ ] 8.3 Collegamento con l'app (UniFFI), download avviato da un parametro all'avvio.
+  - [ ] 8.4 Intercettore OkHttp, catalogo salvato, stile in file: la zona funziona senza rete.
+  - [ ] 8.5 Misure: tempo, peso, richieste, spazio sul telefono.
+  Dopo, con l'interfaccia: cancellare una zona, aggiornarla a una nuova versione, panoramica
+  dell'Italia agli zoom bassi.
 - [ ] 9. **Ricerca offline**: indice per nome costruito sul telefono dai tasselli delle zone scaricate.
 - [ ] 10. **Aggiornamenti**: l'app confronta la versione delle zone scaricate con il catalogo e
   propone di aggiornarle; rigenerazione periodica dell'Italia.
