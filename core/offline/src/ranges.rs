@@ -70,22 +70,35 @@ impl RangeSet {
         if range.is_empty() {
             return true;
         }
-        let after = self.ranges.partition_point(|present| present.start <= range.start);
+        let after = self
+            .ranges
+            .partition_point(|present| present.start <= range.start);
         after > 0 && self.ranges[after - 1].end >= range.end
     }
 
     pub fn missing(&self, range: ByteRange) -> Vec<ByteRange> {
         let mut missing = Vec::new();
         let mut cursor = range.start;
-        let first = self.ranges.partition_point(|present| present.end <= range.start);
-        for present in self.ranges[first..].iter().take_while(|present| present.start < range.end) {
+        let first = self
+            .ranges
+            .partition_point(|present| present.end <= range.start);
+        for present in self.ranges[first..]
+            .iter()
+            .take_while(|present| present.start < range.end)
+        {
             if present.start > cursor {
-                missing.push(ByteRange { start: cursor, end: present.start });
+                missing.push(ByteRange {
+                    start: cursor,
+                    end: present.start,
+                });
             }
             cursor = cursor.max(present.end);
         }
         if cursor < range.end {
-            missing.push(ByteRange { start: cursor, end: range.end });
+            missing.push(ByteRange {
+                start: cursor,
+                end: range.end,
+            });
         }
         missing
     }
@@ -99,14 +112,20 @@ impl RangeSet {
     }
 
     pub fn to_text(&self) -> String {
-        self.ranges.iter().map(|range| format!("{} {}\n", range.start, range.end)).collect()
+        self.ranges
+            .iter()
+            .map(|range| format!("{} {}\n", range.start, range.end))
+            .collect()
     }
 
     pub fn from_text(text: &str) -> Option<RangeSet> {
         let mut set = RangeSet::default();
         for line in text.lines().filter(|line| !line.trim().is_empty()) {
             let (start, end) = line.split_once(' ')?;
-            let range = ByteRange { start: start.parse().ok()?, end: end.parse().ok()? };
+            let range = ByteRange {
+                start: start.parse().ok()?,
+                end: end.parse().ok()?,
+            };
             if range.end < range.start {
                 return None;
             }
@@ -131,7 +150,10 @@ mod tests {
     #[test]
     fn touching_and_overlapping_ranges_are_joined() {
         let set = set(&[(0, 10), (20, 30), (10, 20), (25, 40)]);
-        assert_eq!(set.iter().copied().collect::<Vec<_>>(), vec![ByteRange { start: 0, end: 40 }]);
+        assert_eq!(
+            set.iter().copied().collect::<Vec<_>>(),
+            vec![ByteRange { start: 0, end: 40 }]
+        );
     }
 
     #[test]
@@ -141,7 +163,10 @@ mod tests {
         assert!(!set.contains(ByteRange { start: 5, end: 25 }));
         assert_eq!(
             set.missing(ByteRange { start: 5, end: 35 }),
-            vec![ByteRange { start: 10, end: 20 }, ByteRange { start: 30, end: 35 }],
+            vec![
+                ByteRange { start: 10, end: 20 },
+                ByteRange { start: 30, end: 35 }
+            ],
         );
     }
 

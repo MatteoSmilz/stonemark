@@ -10,30 +10,47 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
+import io.github.matteosmilz.stonemark.catalog.CatalogStore
+import io.github.matteosmilz.stonemark.offline.ZoneDownloader
 import kotlin.coroutines.cancellation.CancellationException
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.Style
 
 @Composable
-fun OnlineMap(catalogUrl: String, modifier: Modifier = Modifier) {
-    val state by produceState<OnlineState>(OnlineState.Loading, catalogUrl) {
+fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val state by produceState<OnlineState>(OnlineState.Loading, source) {
         value = try {
-            val client = CatalogClient(catalogUrl)
-            val catalog = client.fetch()
-            OnlineState.Ready(catalog, MapSources.online(client, catalog))
+            val client = CatalogClient(source.catalogUrl)
+            val store = CatalogStore(context)
+            val (catalog, saved) = try {
+                val text = client.fetchText()
+                store.save(text)
+                CatalogClient.parse(text) to false
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                val text = store.load() ?: throw error
+                Log.w(TAG, "Catalogo non raggiungibile, uso quello salvato", error)
+                CatalogClient.parse(text) to true
+            }
+            val (styleUrl, style) = MapStyle.inFile(context, MapSources.online(client, catalog))
+            OnlineState.Ready(catalog, client, styleUrl, style, saved)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            Log.w(TAG, "Catalogo non disponibile da $catalogUrl", error)
+            Log.w(TAG, "Catalogo non disponibile da ${source.catalogUrl}", error)
             OnlineState.Failed(error.message ?: error.javaClass.simpleName)
         }
     }
@@ -42,28 +59,48 @@ fun OnlineMap(catalogUrl: String, modifier: Modifier = Modifier) {
         OnlineState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Carico il catalogo…")
         }
-        is OnlineState.Ready -> ReadyMap(current, modifier)
+        is OnlineState.Ready -> Box(modifier.fillMaxSize()) {
+            ReadyMap(current, source.downloadZone)
+            if (current.saved) {
+                Banner("Senza rete: catalogo salvato del ${current.catalog.version}", MaterialTheme.colorScheme.secondaryContainer)
+            }
+        }
         is OnlineState.Failed -> Box(modifier.fillMaxSize()) {
             LocalMap(TestAreas.CURRENT)
-            Text(
+            Banner(
                 "Mappa online non disponibile (${current.reason}): area di prova locale",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(8.dp),
+                MaterialTheme.colorScheme.errorContainer,
             )
         }
     }
 }
 
 @Composable
-private fun ReadyMap(state: OnlineState.Ready, modifier: Modifier) {
+private fun ReadyMap(state: OnlineState.Ready, downloadZone: String?) {
     val context = LocalContext.current
-    val style = remember(state) { MapStyle.base(context, state.sources) }
-    val camera = remember(state) { startCamera(state.catalog) }
-    MapLibreMap(style = style, initialCamera = camera, modifier = modifier.fillMaxSize())
+    LaunchedEffect(state, downloadZone) {
+        if (downloadZone == null || state.saved) return@LaunchedEffect
+        val zone = state.catalog.zones.find { it.id == downloadZone }
+        if (zone == null) {
+            Log.e(ZoneDownloader.TAG, "Zona $downloadZone non presente nel catalogo")
+        } else {
+            ZoneDownloader.download(context, state.client, state.catalog, zone)
+        }
+    }
+    MapLibreMap(style = state.style, initialCamera = startCamera(state.catalog), modifier = Modifier.fillMaxSize())
+}
+
+@Composable
+private fun Banner(text: String, color: Color) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier
+            .statusBarsPadding()
+            .fillMaxWidth()
+            .background(color)
+            .padding(8.dp),
+    )
 }
 
 private fun startCamera(catalog: Catalog): CameraPosition {
@@ -79,7 +116,13 @@ private fun startCamera(catalog: Catalog): CameraPosition {
 
 private sealed interface OnlineState {
     data object Loading : OnlineState
-    data class Ready(val catalog: Catalog, val sources: MapSources) : OnlineState
+    data class Ready(
+        val catalog: Catalog,
+        val client: CatalogClient,
+        val styleUrl: String,
+        val style: Style.Builder,
+        val saved: Boolean,
+    ) : OnlineState
     data class Failed(val reason: String) : OnlineState
 }
 

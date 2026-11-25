@@ -32,7 +32,9 @@ fn run() -> Result<(), Box<dyn Error>> {
     let verify = options.iter().any(|option| option == "--verify");
 
     let catalog: serde_json::Value = serde_json::from_slice(&HttpSource::get(catalog_url)?)?;
-    let version = catalog["version"].as_str().ok_or("catalogo senza versione")?;
+    let version = catalog["version"]
+        .as_str()
+        .ok_or("catalogo senza versione")?;
     let entry = catalog["zones"]
         .as_array()
         .and_then(|zones| zones.iter().find(|zone| zone["id"] == zone_id.as_str()))
@@ -43,17 +45,29 @@ fn run() -> Result<(), Box<dyn Error>> {
 
     for layer in LAYERS {
         let file = &catalog["files"][layer];
-        let path = file["url"].as_str().ok_or_else(|| format!("{layer} non nel catalogo"))?;
-        let size = file["size"].as_u64().ok_or_else(|| format!("{layer} senza dimensione"))?;
-        let name = Path::new(path).file_name().ok_or("indirizzo senza nome di file")?;
+        let path = file["url"]
+            .as_str()
+            .ok_or_else(|| format!("{layer} non nel catalogo"))?;
+        let size = file["size"]
+            .as_u64()
+            .ok_or_else(|| format!("{layer} senza dimensione"))?;
+        let name = Path::new(path)
+            .file_name()
+            .ok_or("indirizzo senza nome di file")?;
         let source = HttpSource::new(base.join(path)?.as_str());
 
         let started = Instant::now();
         let planned = plan::plan(&source, &area, 0, 14)?;
         let mut mirror = Mirror::open(&Path::new(output).join(version).join(name), size)?;
-        download::download(&source, &mut mirror, &planned.ranges, &never, &mut |progress| {
-            show(layer, progress);
-        })?;
+        download::download(
+            &source,
+            &mut mirror,
+            &planned.ranges,
+            &never,
+            &mut |progress| {
+                show(layer, progress);
+            },
+        )?;
         println!(" in {:.1} s", started.elapsed().as_secs_f64());
 
         if verify {
@@ -77,9 +91,14 @@ fn check(layer: &str, source: &impl RangeSource, mirror: &Mirror) -> Result<(), 
     for &range in mirror.present().iter() {
         let local = mirror.read(range)?.ok_or("pezzo presente ma illeggibile")?;
         if local != source.read(range)? {
-            return Err(format!("{layer}: i byte di {range:?} non coincidono con l'originale").into());
+            return Err(
+                format!("{layer}: i byte di {range:?} non coincidono con l'originale").into(),
+            );
         }
     }
-    println!("{layer:<10} verificato: {:.1} MB identici all'originale", mirror.present().total() as f64 / MB);
+    println!(
+        "{layer:<10} verificato: {:.1} MB identici all'originale",
+        mirror.present().total() as f64 / MB
+    );
     Ok(())
 }

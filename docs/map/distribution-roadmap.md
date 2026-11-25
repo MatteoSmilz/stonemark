@@ -84,7 +84,7 @@ di venti regioni da tenere allineate.
   intercettore OkHttp che risponde a MapLibre dalla copia quando i byte ci sono.
   - [x] 8.1 Leggere un PMTiles online e calcolare i pezzi di byte di una zona (core Rust).
   - [ ] 8.2 Copia parziale: scrittura, elenco dei pezzi presenti, ripresa, avanzamento (core Rust).
-  - [ ] 8.3 Collegamento con l'app (UniFFI), download avviato da un parametro all'avvio.
+  - [x] 8.3 Collegamento con l'app (UniFFI), download avviato da un parametro all'avvio.
   - [ ] 8.4 Intercettore OkHttp, catalogo salvato, stile in file: la zona funziona senza rete.
   - [ ] 8.5 Misure: tempo, peso, richieste, spazio sul telefono.
   Dopo, con l'interfaccia: cancellare una zona, aggiornarla a una nuova versione, panoramica

@@ -16,11 +16,10 @@ fun MapScreen(
 ) {
     when (source) {
         is MapSource.Local -> LocalMap(source.area, modifier, runBenchmark)
-        is MapSource.Online -> OnlineMap(source.catalogUrl, modifier)
+        is MapSource.Online -> OnlineMap(source, modifier)
     }
 }
 
-/** La mappa di un'area di prova, dai file copiati sul telefono. */
 @Composable
 fun LocalMap(
     area: TestAreas.Area,

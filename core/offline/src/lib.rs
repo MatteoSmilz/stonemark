@@ -9,5 +9,6 @@ pub mod ranges;
 pub mod source;
 pub mod tile;
 pub mod zone;
+pub mod zone_download;
 
 pub use error::{Error, Result};

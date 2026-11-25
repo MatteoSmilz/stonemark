@@ -9,11 +9,22 @@ import org.maplibre.android.maps.Style
 object MapStyle {
     private const val STYLE_DIR = "styles/stonemark"
     private const val LAYERS_DIR = "$STYLE_DIR/layers"
+    private const val ONLINE_STYLE_FILE = "style-online.json"
 
-    fun base(context: Context, sources: MapSources): Style.Builder {
+    fun base(context: Context, sources: MapSources): Style.Builder =
+        MapImages.addTo(Style.Builder().fromJson(json(context, sources)), context)
+
+    fun inFile(context: Context, sources: MapSources): Pair<String, Style.Builder> {
+        val file = File(context.filesDir, ONLINE_STYLE_FILE)
+        file.writeText(json(context, sources))
+        val uri = "file://${file.absolutePath}"
+        return uri to MapImages.addTo(Style.Builder().fromUri(uri), context)
+    }
+
+    private fun json(context: Context, sources: MapSources): String {
         val style = JSONObject(withSources(readAsset(context, "$STYLE_DIR/style.json"), sources))
         style.put("layers", collectLayers(context))
-        return MapImages.addTo(Style.Builder().fromJson(style.toString()), context)
+        return style.toString()
     }
 
     private fun withSources(json: String, sources: MapSources): String = json

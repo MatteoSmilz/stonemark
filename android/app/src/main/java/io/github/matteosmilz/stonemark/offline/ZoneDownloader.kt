@@ -1,0 +1,64 @@
+package io.github.matteosmilz.stonemark.offline
+
+import android.content.Context
+import android.os.SystemClock
+import android.util.Log
+import io.github.matteosmilz.stonemark.catalog.Catalog
+import io.github.matteosmilz.stonemark.catalog.CatalogClient
+import io.github.matteosmilz.stonemark.catalog.Zone
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.job
+import kotlinx.coroutines.withContext
+import uniffi.stonemark_ffi.OfflineException
+import uniffi.stonemark_ffi.ZoneDownload
+import uniffi.stonemark_ffi.ZoneDownloadListener
+import uniffi.stonemark_ffi.ZoneFile
+import uniffi.stonemark_ffi.ZoneRequest
+
+object ZoneDownloader {
+    const val TAG = "StonemarkOffline"
+
+    fun directory(context: Context, version: String) = File(context.filesDir, "offline/$version")
+
+    suspend fun download(context: Context, client: CatalogClient, catalog: Catalog, zone: Zone) =
+        withContext(Dispatchers.IO) {
+            val files = catalog.files.map { (layer, file) ->
+                ZoneFile(layer = layer, url = client.fileUrl(file).toString(), size = file.size.toULong())
+            }
+            val request = ZoneRequest(
+                files = files,
+                boundaryGeojson = zone.boundary.toString(),
+                directory = directory(context, catalog.version).absolutePath,
+            )
+            val download = ZoneDownload()
+            coroutineContext.job.invokeOnCompletion { download.cancel() }
+            val started = SystemClock.elapsedRealtime()
+            Log.i(TAG, "${zone.id}: inizio")
+            try {
+                download.run(request, Listener(zone.id))
+                val seconds = (SystemClock.elapsedRealtime() - started) / 1000.0
+                Log.i(TAG, "${zone.id}: completata in $seconds s")
+            } catch (error: OfflineException) {
+                Log.e(TAG, "${zone.id}: ${error.message}", error)
+            } finally {
+                download.destroy()
+            }
+        }
+
+    private class Listener(private val zoneId: String) : ZoneDownloadListener {
+        private var lastLayer = ""
+        private var lastPercent = -1L
+
+        override fun onProgress(layer: String, done: ULong, total: ULong) {
+            val percent = (done * 100uL / total.coerceAtLeast(1uL)).toLong()
+            if (layer != lastLayer || percent != lastPercent) {
+                lastLayer = layer
+                lastPercent = percent
+                Log.d(TAG, "$zoneId $layer: $percent% (${done / MB} / ${total / MB} MB)")
+            }
+        }
+    }
+
+    private val MB = 1_048_576uL
+}

@@ -18,7 +18,10 @@ pub fn download(
     cancel: &AtomicBool,
     on_progress: &mut dyn FnMut(Progress),
 ) -> Result<()> {
-    let missing: Vec<ByteRange> = planned.iter().flat_map(|&range| mirror.present().missing(range)).collect();
+    let missing: Vec<ByteRange> = planned
+        .iter()
+        .flat_map(|&range| mirror.present().missing(range))
+        .collect();
     let total: u64 = planned.iter().map(|range| range.len()).sum();
     let mut done = total - missing.iter().map(|range| range.len()).sum::<u64>();
     on_progress(Progress { done, total });
@@ -55,11 +58,18 @@ mod tests {
     }
 
     fn setup(name: &str) -> (Memory, Mirror) {
-        let dir = std::env::temp_dir().join(format!("stonemark-download-{name}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("stonemark-download-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let bytes: Vec<u8> = (0..=255).cycle().take(1000).collect();
         let mirror = Mirror::open(&dir.join("osm.pmtiles"), bytes.len() as u64).unwrap();
-        (Memory { bytes, requests: Cell::new(0) }, mirror)
+        (
+            Memory {
+                bytes,
+                requests: Cell::new(0),
+            },
+            mirror,
+        )
     }
 
     #[test]
@@ -70,10 +80,19 @@ mod tests {
 
         download(&online, &mut mirror, &planned[..1], &never, &mut |_| {}).unwrap();
         let mut last = Progress { done: 0, total: 0 };
-        download(&online, &mut mirror, &planned, &never, &mut |progress| last = progress).unwrap();
+        download(&online, &mut mirror, &planned, &never, &mut |progress| {
+            last = progress
+        })
+        .unwrap();
 
         assert_eq!(online.requests.get(), 2);
-        assert_eq!(last, Progress { done: 300, total: 300 });
+        assert_eq!(
+            last,
+            Progress {
+                done: 300,
+                total: 300
+            }
+        );
         for range in planned {
             let expected = &online.bytes[range.start as usize..range.end as usize];
             assert_eq!(mirror.read(range).unwrap().as_deref(), Some(expected));
@@ -84,7 +103,13 @@ mod tests {
     fn a_cancelled_download_stops_before_the_next_range() {
         let (online, mut mirror) = setup("cancel");
         let cancelled = AtomicBool::new(true);
-        let result = download(&online, &mut mirror, &[ByteRange::new(0, 100)], &cancelled, &mut |_| {});
+        let result = download(
+            &online,
+            &mut mirror,
+            &[ByteRange::new(0, 100)],
+            &cancelled,
+            &mut |_| {},
+        );
         assert!(matches!(result, Err(Error::Cancelled)));
         assert_eq!(online.requests.get(), 0);
     }

@@ -161,3 +161,7 @@ open name=test_area: emu
 serve name=test_area:
     adb reverse tcp:8080 tcp:8080
     caddy file-server --root tiles/build/{{name}}/publish --listen :8080 --browse --access-log
+
+# Prova del passo 8: apre l'app e scarica una zona del catalogo per l'uso offline (serve just serve)
+download-zone zone:
+    adb shell am start -S -n io.github.matteosmilz.stonemark/.MainActivity --es download_zone {{zone}}

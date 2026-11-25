@@ -1,5 +1,6 @@
 uniffi::setup_scaffolding!();
 
+mod offline;
 mod track;
 mod types;
 

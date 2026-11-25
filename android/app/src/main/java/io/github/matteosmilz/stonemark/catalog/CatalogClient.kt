@@ -13,11 +13,11 @@ class CatalogClient(
     private val catalogUrl: String,
     private val http: OkHttpClient = OkHttpClient(),
 ) {
-    suspend fun fetch(): Catalog = withContext(Dispatchers.IO) {
+    suspend fun fetchText(): String = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(catalogUrl).build()
         http.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Catalogo non disponibile: HTTP ${response.code}")
-            parse(response.body?.string() ?: throw IOException("Catalogo vuoto"))
+            response.body?.string() ?: throw IOException("Catalogo vuoto")
         }
     }
 

@@ -34,7 +34,8 @@ class MainActivity : ComponentActivity() {
         val requestedArea = intent.getStringExtra("area")
         return when {
             requestedArea != null -> MapSource.Local(TestAreas.byName(requestedArea))
-            BuildConfig.CATALOG_URL.isNotEmpty() -> MapSource.Online(BuildConfig.CATALOG_URL)
+            BuildConfig.CATALOG_URL.isNotEmpty() ->
+                MapSource.Online(BuildConfig.CATALOG_URL, intent.getStringExtra("download_zone"))
             else -> MapSource.Local(TestAreas.CURRENT)
         }
     }

@@ -3,5 +3,5 @@ package io.github.matteosmilz.stonemark.map
 sealed interface MapSource {
     data class Local(val area: TestAreas.Area) : MapSource
 
-    data class Online(val catalogUrl: String) : MapSource
+    data class Online(val catalogUrl: String, val downloadZone: String? = null) : MapSource
 }

@@ -17,7 +17,12 @@ impl Mirror {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        let data = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path)?;
+        let data = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path)?;
         match data.metadata()?.len() {
             0 => data.set_len(size)?,
             current if current != size => {
@@ -33,12 +38,19 @@ impl Mirror {
             .ok()
             .and_then(|text| RangeSet::from_text(&text))
             .unwrap_or_default();
-        Ok(Mirror { data, size, index_path, present })
+        Ok(Mirror {
+            data,
+            size,
+            index_path,
+            present,
+        })
     }
 
     pub fn write(&mut self, range: ByteRange, bytes: &[u8]) -> Result<()> {
         if range.end > self.size || bytes.len() as u64 != range.len() {
-            return Err(Error::Format(format!("pezzo {range:?} non valido per questo file")));
+            return Err(Error::Format(format!(
+                "pezzo {range:?} non valido per questo file"
+            )));
         }
         self.data.write_all_at(bytes, range.start)?;
         self.data.sync_data()?;
@@ -72,7 +84,8 @@ mod tests {
     use super::*;
 
     fn temporary_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("stonemark-mirror-{name}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("stonemark-mirror-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir
     }
@@ -85,7 +98,10 @@ mod tests {
         drop(mirror);
 
         let mirror = Mirror::open(&path, 1000).unwrap();
-        assert_eq!(mirror.read(ByteRange::new(100, 3)).unwrap(), Some(b"abc".to_vec()));
+        assert_eq!(
+            mirror.read(ByteRange::new(100, 3)).unwrap(),
+            Some(b"abc".to_vec())
+        );
         assert_eq!(mirror.read(ByteRange::new(100, 4)).unwrap(), None);
         assert_eq!(fs::metadata(&path).unwrap().len(), 1000);
     }
