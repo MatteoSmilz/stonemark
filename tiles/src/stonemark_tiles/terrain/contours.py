@@ -17,6 +17,7 @@ TILE_SIMPLIFICATION = 4
 MIN_RING_LENGTH_M = {"contour": 200, "contour_index": 500}
 CHUNK_FEATURES = 100_000
 PHASES = 4
+MIN_ELEVATION_M = 0
 
 LAYER_ZOOMS = {
     "contour_index": (11, 12),
@@ -120,6 +121,8 @@ def to_pmtiles(source: Path, output: Path) -> Path:
             f"SIMPLIFICATION={TILE_SIMPLIFICATION}",
             "-dsco",
             f"CONF={layer_config()}",
+            "-where",
+            f"ele > {MIN_ELEVATION_M}",
             str(output),
             str(source),
         ],

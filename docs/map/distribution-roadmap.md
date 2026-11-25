@@ -61,17 +61,22 @@ di venti regioni da tenere allineate.
   ombreggiatura e curve vanno generate a pezzi e poi unite.
 - [x] 3. **Ombreggiatura** (passo 11 della roadmap della velocità): il file più pesante in pianura e
   collina. Qualità WebP, dimensione delle piastrelle, zoom massimo.
-- [ ] 4. **Tutta l'Italia**: estratto OSM nazionale, terreno a pezzi e unito, riquadri TINITALY a est
-  dei 1000 km (Puglia, Calabria, Sicilia), isole. Misure: tempo totale, pesi dei tre file.
+- [x] 4. **Tutta l'Italia**: confine dalle venti regioni più San Marino e Vaticano, riquadri TINITALY
+  a est dei 1000 km, BigTIFF per il terreno. 2,5 GB (OSM 1,1 GB, curve 846 MB, ombreggiatura
+  593 MB). Problemi incontrati: aree costruite di 3,6 GB che esaurivano la memoria di Planetiler
+  (ora alleggerite), terreno oltre i 4 GB del GeoTIFF classico, curve a 0 m nelle lagune con
+  tasselli troncati da GDAL (filtro aggiunto, da applicare alla prossima generazione). Da fare:
+  aree costruite in parallelo (35 minuti su un core), tasselli delle curve con Planetiler invece
+  di GDAL (2 ore).
 
 ### Pubblicare
 - [ ] 5. **Hosting**: caricamento dei tre file con un comando, in un percorso con la versione;
   verifica delle range request.
-- [ ] 6. **Catalogo**: versione della mappa, indirizzi dei tre file, zone già pronte con il loro
+- [x] 6. **Catalogo**: versione della mappa, indirizzi dei tre file, zone già pronte con il loro
   confine semplificato e il peso stimato, attribuzioni delle sorgenti.
 
 ### Nell'app
-- [ ] 7. **Mappa online**: l'app legge i tre file da internet; dimensione e comportamento della
+- [x] 7. **Mappa online**: l'app legge i tre file da internet; dimensione e comportamento della
   cache; cosa mostrare senza rete fuori dalle zone scaricate.
 - [ ] 8. **Download di una zona** (core Rust): calcolo dei tasselli per una zona e tutti gli zoom,
   download dai file online raggruppando le richieste, salvataggio sul telefono, ripresa dopo
