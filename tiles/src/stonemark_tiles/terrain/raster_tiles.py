@@ -12,6 +12,7 @@ WEBP_QUALITY = 80
 WEBP_ALPHA_QUALITY = 100
 WEBP_METHOD = 4
 PROGRESS_EVERY = 100
+OVERVIEW_FACTORS = ["2", "4", "8", "16", "32", "64"]
 
 
 def to_mbtiles(source: Path, output: Path, name: str) -> Path:
@@ -36,7 +37,7 @@ def to_mbtiles(source: Path, output: Path, name: str) -> Path:
         ],
     )
     gdal.run(
-        ["gdaladdo", "-r", "average", str(output)],
+        ["gdaladdo", "-r", "average", str(output), *OVERVIEW_FACTORS],
     )
     return output
 
