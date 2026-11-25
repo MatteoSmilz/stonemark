@@ -19,8 +19,13 @@ const TIMEOUT: Duration = Duration::from_secs(60);
 
 impl HttpSource {
     pub fn new(url: &str) -> Self {
-        let config = Agent::config_builder().timeout_global(Some(TIMEOUT)).build();
-        Self { url: url.to_owned(), agent: config.into() }
+        let config = Agent::config_builder()
+            .timeout_global(Some(TIMEOUT))
+            .build();
+        Self {
+            url: url.to_owned(),
+            agent: config.into(),
+        }
     }
 
     /// Un file intero, per esempio il catalogo.
@@ -45,14 +50,23 @@ impl RangeSource for HttpSource {
         }
         let bytes = body(response)?;
         if bytes.len() as u64 != range.len() {
-            return Err(Error::Network(format!("ricevuti {} byte invece di {}", bytes.len(), range.len())));
+            return Err(Error::Network(format!(
+                "ricevuti {} byte invece di {}",
+                bytes.len(),
+                range.len()
+            )));
         }
         Ok(bytes)
     }
 }
 
 fn body(mut response: Response<Body>) -> Result<Vec<u8>> {
-    response.body_mut().with_config().limit(MAX_BODY).read_to_vec().map_err(network)
+    response
+        .body_mut()
+        .with_config()
+        .limit(MAX_BODY)
+        .read_to_vec()
+        .map_err(network)
 }
 
 fn network(error: ureq::Error) -> Error {

@@ -18,7 +18,9 @@ pub fn from_geojson(value: &Value) -> Result<MultiPolygon<f64>> {
 
 fn polygon(value: &Value) -> Result<Polygon<f64>> {
     let mut rings = array(value, "poligono")?.iter().map(ring);
-    let exterior = rings.next().ok_or_else(|| Error::Zone("poligono senza contorno".into()))??;
+    let exterior = rings
+        .next()
+        .ok_or_else(|| Error::Zone("poligono senza contorno".into()))??;
     let interiors = rings.collect::<Result<Vec<_>>>()?;
     Ok(Polygon::new(exterior, interiors))
 }
@@ -35,7 +37,9 @@ fn ring(value: &Value) -> Result<LineString<f64>> {
 }
 
 fn array<'a>(value: &'a Value, what: &str) -> Result<&'a Vec<Value>> {
-    value.as_array().ok_or_else(|| Error::Zone(format!("{what}: atteso un elenco")))
+    value
+        .as_array()
+        .ok_or_else(|| Error::Zone(format!("{what}: atteso un elenco")))
 }
 
 #[cfg(test)]

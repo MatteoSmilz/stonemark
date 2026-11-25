@@ -4,7 +4,14 @@ use crate::tile::Tile;
 
 pub fn tiles(zone: &MultiPolygon<f64>, min_zoom: u8, max_zoom: u8) -> Vec<Tile> {
     let mut found = Vec::new();
-    visit(zone, Tile::new(0, 0, 0), false, min_zoom, max_zoom, &mut found);
+    visit(
+        zone,
+        Tile::new(0, 0, 0),
+        false,
+        min_zoom,
+        max_zoom,
+        &mut found,
+    );
     found
 }
 

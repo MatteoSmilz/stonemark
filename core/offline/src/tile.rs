@@ -19,7 +19,12 @@ impl Tile {
 
     pub fn children(self) -> [Tile; 4] {
         let (z, x, y) = (self.z + 1, self.x * 2, self.y * 2);
-        [Tile::new(z, x, y), Tile::new(z, x + 1, y), Tile::new(z, x, y + 1), Tile::new(z, x + 1, y + 1)]
+        [
+            Tile::new(z, x, y),
+            Tile::new(z, x + 1, y),
+            Tile::new(z, x, y + 1),
+            Tile::new(z, x + 1, y + 1),
+        ]
     }
 
     pub fn bounds(self) -> (f64, f64, f64, f64) {
@@ -27,7 +32,12 @@ impl Tile {
         let longitude = |x: f64| x / n * 360.0 - 180.0;
         let latitude = |y: f64| (PI * (1.0 - 2.0 * y / n)).sinh().atan().to_degrees();
         let (x, y) = (f64::from(self.x), f64::from(self.y));
-        (longitude(x), latitude(y + 1.0), longitude(x + 1.0), latitude(y))
+        (
+            longitude(x),
+            latitude(y + 1.0),
+            longitude(x + 1.0),
+            latitude(y),
+        )
     }
 }
 

@@ -26,12 +26,19 @@ impl Header {
             return Err(Error::Format("intestazione mancante".into()));
         }
         if bytes[7] != 3 {
-            return Err(Error::Format(format!("versione {} non supportata", bytes[7])));
+            return Err(Error::Format(format!(
+                "versione {} non supportata",
+                bytes[7]
+            )));
         }
         let internal_compression = match bytes[97] {
             1 => Compression::None,
             2 => Compression::Gzip,
-            other => return Err(Error::Format(format!("compressione degli indici {other} non supportata"))),
+            other => {
+                return Err(Error::Format(format!(
+                    "compressione degli indici {other} non supportata"
+                )));
+            }
         };
         Ok(Header {
             root_directory: ByteRange::new(u64_at(bytes, 8), u64_at(bytes, 16)),

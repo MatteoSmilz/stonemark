@@ -26,17 +26,36 @@ impl FilePlan {
     }
 }
 
-pub fn plan(source: &impl RangeSource, zone: &MultiPolygon<f64>, min_zoom: u8, max_zoom: u8) -> Result<FilePlan> {
+pub fn plan(
+    source: &impl RangeSource,
+    zone: &MultiPolygon<f64>,
+    min_zoom: u8,
+    max_zoom: u8,
+) -> Result<FilePlan> {
     let header_range = ByteRange::new(0, HEADER_LENGTH);
     let header = Header::parse(&source.read(header_range)?)?;
-    let root = directory::parse(&source.read(header.root_directory)?, header.internal_compression)?;
+    let root = directory::parse(
+        &source.read(header.root_directory)?,
+        header.internal_compression,
+    )?;
 
-    let mut search = Search { source, header: &header, root: &root, leaves: HashMap::new(), needed: Vec::new() };
-    search.needed.extend([header_range, header.root_directory, header.metadata]);
+    let mut search = Search {
+        source,
+        header: &header,
+        root: &root,
+        leaves: HashMap::new(),
+        needed: Vec::new(),
+    };
+    search
+        .needed
+        .extend([header_range, header.root_directory, header.metadata]);
 
     let (min_zoom, max_zoom) = (min_zoom.max(header.min_zoom), max_zoom.min(header.max_zoom));
     let mut ids: Vec<u64> = if min_zoom <= max_zoom {
-        coverage::tiles(zone, min_zoom, max_zoom).into_iter().map(|tile| tile.id()).collect()
+        coverage::tiles(zone, min_zoom, max_zoom)
+            .into_iter()
+            .map(|tile| tile.id())
+            .collect()
     } else {
         Vec::new()
     };
@@ -52,7 +71,11 @@ pub fn plan(source: &impl RangeSource, zone: &MultiPolygon<f64>, min_zoom: u8, m
             }
         }
     }
-    Ok(FilePlan { ranges: ranges::merge(search.needed, MAX_GAP, MAX_REQUEST), tiles, tile_bytes })
+    Ok(FilePlan {
+        ranges: ranges::merge(search.needed, MAX_GAP, MAX_REQUEST),
+        tiles,
+        tile_bytes,
+    })
 }
 
 struct Search<'a, S: RangeSource> {
@@ -73,11 +96,16 @@ impl<S: RangeSource> Search<'_, S> {
             };
             match lookup {
                 Lookup::Missing => return Ok(None),
-                Lookup::Tile(range) => return Ok(Some(range.shifted(self.header.tile_data_offset))),
+                Lookup::Tile(range) => {
+                    return Ok(Some(range.shifted(self.header.tile_data_offset)));
+                }
                 Lookup::Leaf(range) => {
                     let range = range.shifted(self.header.leaf_directories_offset);
                     if !self.leaves.contains_key(&range.start) {
-                        let entries = directory::parse(&self.source.read(range)?, self.header.internal_compression)?;
+                        let entries = directory::parse(
+                            &self.source.read(range)?,
+                            self.header.internal_compression,
+                        )?;
                         self.leaves.insert(range.start, entries);
                         self.needed.push(range);
                     }

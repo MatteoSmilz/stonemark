@@ -23,9 +23,21 @@ pub enum Lookup {
 
 pub fn parse(bytes: &[u8], compression: Compression) -> Result<Vec<Entry>> {
     let data = decompress(bytes, compression)?;
-    let mut reader = Varints { data: &data, position: 0 };
-    let count = usize::try_from(reader.next()?).map_err(|_| Error::Format("indice troppo grande".into()))?;
-    let mut entries = vec![Entry { tile_id: 0, offset: 0, length: 0, run_length: 0 }; count];
+    let mut reader = Varints {
+        data: &data,
+        position: 0,
+    };
+    let count = usize::try_from(reader.next()?)
+        .map_err(|_| Error::Format("indice troppo grande".into()))?;
+    let mut entries = vec![
+        Entry {
+            tile_id: 0,
+            offset: 0,
+            length: 0,
+            run_length: 0
+        };
+        count
+    ];
 
     let mut tile_id = 0;
     for entry in &mut entries {
@@ -33,7 +45,8 @@ pub fn parse(bytes: &[u8], compression: Compression) -> Result<Vec<Entry>> {
         entry.tile_id = tile_id;
     }
     for entry in &mut entries {
-        entry.run_length = u32::try_from(reader.next()?).map_err(|_| Error::Format("ripetizione troppo grande".into()))?;
+        entry.run_length = u32::try_from(reader.next()?)
+            .map_err(|_| Error::Format("ripetizione troppo grande".into()))?;
     }
     for entry in &mut entries {
         entry.length = reader.next()?;
@@ -124,10 +137,15 @@ mod tests {
             varint(entry.tile_id - previous, &mut raw);
             previous = entry.tile_id;
         }
-        entries.iter().for_each(|entry| varint(u64::from(entry.run_length), &mut raw));
-        entries.iter().for_each(|entry| varint(entry.length, &mut raw));
+        entries
+            .iter()
+            .for_each(|entry| varint(u64::from(entry.run_length), &mut raw));
+        entries
+            .iter()
+            .for_each(|entry| varint(entry.length, &mut raw));
         for (index, entry) in entries.iter().enumerate() {
-            let contiguous = index > 0 && entry.offset == entries[index - 1].offset + entries[index - 1].length;
+            let contiguous =
+                index > 0 && entry.offset == entries[index - 1].offset + entries[index - 1].length;
             varint(if contiguous { 0 } else { entry.offset + 1 }, &mut raw);
         }
         let mut encoder = GzEncoder::new(Vec::new(), Level::default());
@@ -137,15 +155,33 @@ mod tests {
 
     fn entries() -> Vec<Entry> {
         vec![
-            Entry { tile_id: 5, offset: 0, length: 100, run_length: 1 },
-            Entry { tile_id: 6, offset: 100, length: 50, run_length: 3 },
-            Entry { tile_id: 20, offset: 9000, length: 300, run_length: 0 },
+            Entry {
+                tile_id: 5,
+                offset: 0,
+                length: 100,
+                run_length: 1,
+            },
+            Entry {
+                tile_id: 6,
+                offset: 100,
+                length: 50,
+                run_length: 3,
+            },
+            Entry {
+                tile_id: 20,
+                offset: 9000,
+                length: 300,
+                run_length: 0,
+            },
         ]
     }
 
     #[test]
     fn an_encoded_directory_is_read_back() {
-        assert_eq!(parse(&encode(&entries()), Compression::Gzip).unwrap(), entries());
+        assert_eq!(
+            parse(&encode(&entries()), Compression::Gzip).unwrap(),
+            entries()
+        );
     }
 
     #[test]

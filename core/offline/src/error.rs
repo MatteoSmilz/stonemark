@@ -8,6 +8,10 @@ pub enum Error {
     Format(String),
     #[error("zona non valida: {0}")]
     Zone(String),
+    #[error("disco: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("download annullato")]
+    Cancelled,
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

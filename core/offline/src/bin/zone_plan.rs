@@ -35,12 +35,22 @@ fn run() -> Result<(), Box<dyn Error>> {
     let base = Url::parse(catalog_url)?;
 
     println!("zona {zone_id}, zoom {min_zoom}–{max_zoom}");
-    println!("{:<10} {:>9} {:>7} {:>12} {:>13} {:>7}", "file", "tasselli", "pezzi", "MB tasselli", "MB scaricati", "secondi");
+    println!(
+        "{:<10} {:>9} {:>7} {:>12} {:>13} {:>7}",
+        "file", "tasselli", "pezzi", "MB tasselli", "MB scaricati", "secondi"
+    );
     let mut total = 0;
     for layer in LAYERS {
-        let path = catalog["files"][layer]["url"].as_str().ok_or_else(|| format!("{layer} non nel catalogo"))?;
+        let path = catalog["files"][layer]["url"]
+            .as_str()
+            .ok_or_else(|| format!("{layer} non nel catalogo"))?;
         let started = Instant::now();
-        let file = plan::plan(&HttpSource::new(base.join(path)?.as_str()), &area, min_zoom, max_zoom)?;
+        let file = plan::plan(
+            &HttpSource::new(base.join(path)?.as_str()),
+            &area,
+            min_zoom,
+            max_zoom,
+        )?;
         total += file.download_bytes();
         println!(
             "{layer:<10} {:>9} {:>7} {:>12.1} {:>13.1} {:>7.1}",

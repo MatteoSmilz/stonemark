@@ -12,6 +12,11 @@ name = "zone-plan"
 path = "src/bin/zone_plan.rs"
 required-features = ["cli"]
 
+[[bin]]
+name = "zone-download"
+path = "src/bin/zone_download.rs"
+required-features = ["cli"]
+
 [dependencies]
 flate2 = "1.1.11"
 geo = "0.33.1"

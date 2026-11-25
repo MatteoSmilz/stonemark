@@ -1,7 +1,9 @@
 pub mod coverage;
 pub mod directory;
+pub mod download;
 pub mod error;
 pub mod header;
+pub mod mirror;
 pub mod plan;
 pub mod ranges;
 pub mod source;
