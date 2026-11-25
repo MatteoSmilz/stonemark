@@ -82,7 +82,7 @@ di venti regioni da tenere allineate.
   PMTiles si fermano dopo lo stile, senza errori (MapLibre 13.6.1). Scelta: una **copia parziale**
   dei file online sul telefono, con gli stessi byte nella stessa posizione (file a buchi), e un
   intercettore OkHttp che risponde a MapLibre dalla copia quando i byte ci sono.
-  - [ ] 8.1 Leggere un PMTiles online e calcolare i pezzi di byte di una zona (core Rust).
+  - [x] 8.1 Leggere un PMTiles online e calcolare i pezzi di byte di una zona (core Rust).
   - [ ] 8.2 Copia parziale: scrittura, elenco dei pezzi presenti, ripresa, avanzamento (core Rust).
   - [ ] 8.3 Collegamento con l'app (UniFFI), download avviato da un parametro all'avvio.
   - [ ] 8.4 Intercettore OkHttp, catalogo salvato, stile in file: la zona funziona senza rete.
