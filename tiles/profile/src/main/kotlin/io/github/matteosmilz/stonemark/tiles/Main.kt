@@ -2,6 +2,7 @@ package io.github.matteosmilz.stonemark.tiles
 
 import com.onthegomap.planetiler.Planetiler
 import com.onthegomap.planetiler.config.Arguments
+import io.github.matteosmilz.stonemark.tiles.contours.ContoursProfile
 import io.github.matteosmilz.stonemark.tiles.layers.places.Settlements
 import io.github.matteosmilz.stonemark.tiles.layers.trails.HardTerrain
 import io.github.matteosmilz.stonemark.tiles.utils.NameSink
@@ -11,6 +12,14 @@ import java.nio.file.Path
 
 fun main(args: Array<String>) {
     val arguments = Arguments.fromArgsOrConfigFile(*args)
+    when (val profile = arguments.getString("profile", "quale mappa generare: osm oppure contours", "osm")) {
+        "osm" -> runOsm(arguments)
+        "contours" -> runContours(arguments)
+        else -> error("Profilo sconosciuto: $profile (osm oppure contours)")
+    }
+}
+
+private fun runOsm(arguments: Arguments) {
     val builtAreas = arguments.getString(
         "built_areas",
         "aree costruite in WKT (una per riga), per riconoscere i ristoranti in paese",
@@ -42,4 +51,12 @@ fun main(args: Array<String>) {
     } finally {
         names?.close()
     }
+}
+
+private fun runContours(arguments: Arguments) {
+    Planetiler.create(arguments)
+        .setProfile(ContoursProfile())
+        .addGeoPackageSource("contours", Path.of("build", "contours.gpkg"), null)
+        .overwriteOutput(Path.of("build", "contours.pmtiles"))
+        .run()
 }

@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import geopandas
@@ -6,6 +8,7 @@ import pyogrio
 
 from stonemark_tiles.common import cache, config, gdal, progress
 from stonemark_tiles.common.bounds import Bounds
+from stonemark_tiles.osm import profile
 from stonemark_tiles.terrain import dem, glaciers, smoothing
 
 INTERVAL_M = 20
@@ -13,11 +16,9 @@ INDEX_INTERVAL_M = 100
 SMOOTHING_RESOLUTION_M = 20
 SMOOTHING_ITERATIONS = 2
 SIMPLIFY_M = 1
-TILE_SIMPLIFICATION = 4
 MIN_RING_LENGTH_M = {"contour": 200, "contour_index": 500}
 CHUNK_FEATURES = 100_000
 PHASES = 4
-MIN_ELEVATION_M = 0
 CODE = (Path(__file__), Path(glaciers.__file__), Path(smoothing.__file__))
 
 LAYER_ZOOMS = {
@@ -91,9 +92,9 @@ def contour_lines(dem_file: Path, output: Path, interval: int, layer: str) -> Pa
 def merge(sources: list[Path], output: Path) -> Path:
     output.unlink(missing_ok=True)
     first, *rest = sources
-    gdal.run(["ogr2ogr", "-f", "GPKG", str(output), str(first)])
+    gdal.run(["ogr2ogr", "-f", "GPKG", "-t_srs", "EPSG:4326", str(output), str(first)])
     for source in rest:
-        gdal.run(["ogr2ogr", "-update", str(output), str(source)])
+        gdal.run(["ogr2ogr", "-update", "-t_srs", "EPSG:4326", str(output), str(source)])
     return output
 
 
@@ -106,27 +107,24 @@ def layer_config() -> str:
 
 
 def to_pmtiles(source: Path, output: Path) -> Path:
-    output.unlink(missing_ok=True)
+    """I tasselli delle curve, scritti da Planetiler con il profilo delle curve."""
     minzoom = min(zooms[0] for zooms in LAYER_ZOOMS.values())
     maxzoom = max(zooms[1] for zooms in LAYER_ZOOMS.values())
-    gdal.run(
+    subprocess.run(
         [
-            "ogr2ogr",
-            "-f",
-            "PMTiles",
-            "-dsco",
-            f"MINZOOM={minzoom}",
-            "-dsco",
-            f"MAXZOOM={maxzoom}",
-            "-dsco",
-            f"SIMPLIFICATION={TILE_SIMPLIFICATION}",
-            "-dsco",
-            f"CONF={layer_config()}",
-            "-where",
-            f"ele > {MIN_ELEVATION_M}",
-            str(output),
-            str(source),
+            str(profile.install_profile()),
+            "--profile=contours",
+            f"--contours-path={source}",
+            f"--output={output}",
+            f"--minzoom={minzoom}",
+            f"--maxzoom={maxzoom}",
+            "--force",
         ],
+        cwd=config.TILES_DIR,
+        env={**os.environ, "JAVA_OPTS": profile.JAVA_MEMORY},
+        check=True,
+        stdout=progress.output(),
+        stderr=subprocess.STDOUT,
     )
     return output
 
@@ -173,5 +171,7 @@ def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
         work_dir / "contours.gpkg", [*refined_files, *CODE], lambda out: merge(refined_files, out)
     )
     return cache.produce(
-        work_dir / "contours.pmtiles", [merged, *CODE], lambda out: to_pmtiles(merged, out)
+        work_dir / "contours.pmtiles",
+        [merged, config.PROFILE_BIN, *CODE],
+        lambda out: to_pmtiles(merged, out),
     )
