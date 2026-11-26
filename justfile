@@ -101,11 +101,9 @@ fmt:
     cd core && cargo fmt
     cd tiles && uv run ruff format
 
-# Controlli del core Rust, come in CI
+# Controlli del core Rust, come nella CI
 check-core:
-    cd core && cargo fmt --check
-    cd core && cargo clippy --all-targets --all-features -- -D warnings
-    cd core && cargo test --all-features
+    cd core && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --workspace
 
 # Controlli della pipeline cartografica
 check-tiles:
@@ -119,6 +117,21 @@ check-profile:
 
 # Tutti i controlli
 check: check-core check-tiles check-profile
+
+# Corregge da solo quello che può nel core Rust (formattazione e suggerimenti di clippy), poi controlla tutto
+fix-core:
+    cd core && cargo fmt
+    cd core && cargo clippy --all-targets --all-features --fix --allow-dirty --allow-staged -- -D warnings
+    cd core && cargo test --workspace
+
+# Corregge da solo quello che può nella pipeline (formattazione e suggerimenti di ruff), poi controlla tutto
+fix-tiles:
+    cd tiles && uv run ruff format
+    cd tiles && uv run ruff check --fix
+    cd tiles && uv run pytest
+
+# Corregge e controlla tutto: core, pipeline e profilo
+fix: fix-core fix-tiles check-profile
 
 # Installa la versione per le prove di velocità (non di debug) e la riavvia
 run-profile: emu

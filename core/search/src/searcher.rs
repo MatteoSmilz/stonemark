@@ -74,7 +74,20 @@ mod tests {
 
     use super::*;
 
-    fn index(path: &Path, rows: &[(&str, &str, &str, &str, &str, f64, f64, i64, i64)]) {
+    #[derive(Clone, Copy)]
+    struct Row<'a> {
+        osm: &'a str,
+        layer: &'a str,
+        class: &'a str,
+        name: &'a str,
+        other_names: &'a str,
+        lon: f64,
+        lat: f64,
+        weight: i64,
+        importance: i64,
+    }
+
+    fn index(path: &Path, rows: &[Row]) {
         let db = Connection::open(path).unwrap();
         db.execute_batch(
             "CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -85,11 +98,13 @@ mod tests {
                  content_rowid = 'id', tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3 4');",
         )
         .unwrap();
-        for &(osm, layer, class, name, other_names, lon, lat, weight, importance) in rows {
+        for row in rows {
             db.execute(
                 "INSERT INTO feature (osm, layer, class, name, other_names, lon, lat, weight, importance)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-                rusqlite::params![osm, layer, class, name, other_names, lon, lat, weight, importance],
+                rusqlite::params![
+                    row.osm, row.layer, row.class, row.name, row.other_names, row.lon, row.lat, row.weight, row.importance
+                ],
             )
             .unwrap();
         }
@@ -104,39 +119,37 @@ mod tests {
     fn the_summit_comes_before_the_hut_and_duplicates_across_indexes_are_merged() {
         let dir = std::env::temp_dir().join(format!("stonemark-search-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let summit = (
-            "n1",
-            "peak",
-            "peak",
-            "Mont Blanc / Monte Bianco",
-            "Monte Bianco|Mont Blanc",
-            6.865,
-            45.832,
-            75,
-            1_800_480,
-        );
-        let hut = (
-            "n2",
-            "poi",
-            "alpine_hut",
-            "Rifugio Monte Bianco",
-            "",
-            6.93,
-            45.79,
-            78,
-            20,
-        );
-        let other_peak = (
-            "n3",
-            "peak",
-            "peak",
-            "Monte Bianco di Courmayeur",
-            "",
-            6.86,
-            45.83,
-            75,
-            1_000_000,
-        );
+        let summit = Row {
+            osm: "n1",
+            layer: "peak",
+            class: "peak",
+            name: "Mont Blanc / Monte Bianco",
+            other_names: "Monte Bianco|Mont Blanc",
+            lon: 6.865,
+            lat: 45.832,
+            weight: 75,
+            importance: 1_800_480,
+        };
+        let hut = Row {
+            osm: "n2",
+            layer: "poi",
+            class: "alpine_hut",
+            name: "Rifugio Monte Bianco",
+            other_names: "",
+            lon: 6.93,
+            lat: 45.79,
+            weight: 78,
+            importance: 20,
+        };
+        let other_peak = Row {
+            osm: "n3",
+            name: "Monte Bianco di Courmayeur",
+            other_names: "",
+            lon: 6.86,
+            lat: 45.83,
+            importance: 1_000_000,
+            ..summit
+        };
         index(&dir.join("a.sqlite"), &[summit, hut, other_peak]);
         index(&dir.join("b.sqlite"), &[summit]);
 
