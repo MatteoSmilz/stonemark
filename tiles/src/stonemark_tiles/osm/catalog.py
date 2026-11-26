@@ -9,6 +9,7 @@ import shapely
 from pmtiles.reader import MmapSource, Reader, all_tiles
 
 from stonemark_tiles.common import config, progress, zones
+from stonemark_tiles.terrain import contours, raster_tiles
 
 SCHEMA = 1
 LAYERS = ("osm", "hillshade", "contours")
@@ -19,12 +20,24 @@ ATTRIBUTION = [
 VERSION_HASH_LENGTH = 8
 ZONE_SIMPLIFY_DEGREES = 0.002
 ZONE_DECIMALS = 4
+HILLSHADE_MAX_ZOOM = 14
+EXPECTED_ZOOMS = {
+    "osm": (0, 14),
+    "hillshade": (HILLSHADE_MAX_ZOOM - len(raster_tiles.OVERVIEW_FACTORS), HILLSHADE_MAX_ZOOM),
+    "contours": (
+        min(zooms[0] for zooms in contours.LAYER_ZOOMS.values()),
+        max(zooms[1] for zooms in contours.LAYER_ZOOMS.values()),
+    ),
+}
 
 
 def publish(area_name: str) -> Path:
     work_dir = config.BUILD_DIR / area_name
     publish_dir = work_dir / "publish"
     search_paths = sorted((work_dir / "search").glob("*.sqlite"))
+
+    progress.phase("catalogo: controllo dei file")
+    check_zooms(work_dir)
 
     digests = {}
     for layer in LAYERS:
@@ -76,6 +89,25 @@ def publish(area_name: str) -> Path:
 def link(path: Path, target: Path) -> None:
     path.unlink(missing_ok=True)
     path.symlink_to(target)
+
+
+def check_zooms(work_dir: Path) -> None:
+    found = {}
+    for layer in LAYERS:
+        with (work_dir / f"{layer}.pmtiles").open("rb") as file:
+            header = Reader(MmapSource(file)).header()
+        found[layer] = (header["min_zoom"], header["max_zoom"])
+    problems = zoom_problems(found)
+    if problems:
+        raise SystemExit("Pubblicazione fermata, file non completi:\n" + "\n".join(problems))
+
+
+def zoom_problems(found: dict[str, tuple[int, int]]) -> list[str]:
+    return [
+        f"  {layer}.pmtiles: zoom {found[layer][0]}–{found[layer][1]}, attesi {expected[0]}–{expected[1]}"
+        for layer, expected in EXPECTED_ZOOMS.items()
+        if found[layer] != expected
+    ]
 
 
 def sha256(path: Path) -> str:
