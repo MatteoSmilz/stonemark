@@ -16,7 +16,6 @@ class WaterLayer : Layer {
             return
         }
         if (!source.canBePolygon() || !isWater(source)) return
-        if (!source.canBePolygon() || !isWater(source)) return
         features.polygon(NAME)
             .setMinZoom(MIN_ZOOM)
             .setMinPixelSize(MIN_PIXEL_SIZE)

@@ -47,6 +47,7 @@ def build(name: str, bounds: Bounds, osm_file: Path, water_polygons: Path) -> Pa
             *polygon_argument(name),
             f"--built-areas={built_areas_file}",
             f"--hard-terrain={hard_terrain_file}",
+            f"--search-names={config.BUILD_DIR / name / 'search-names.tsv'}",
             f"--output={output}",
             "--output_layerstats=true",
             "--force",

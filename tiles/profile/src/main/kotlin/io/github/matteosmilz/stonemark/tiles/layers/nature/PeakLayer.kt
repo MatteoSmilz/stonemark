@@ -4,10 +4,12 @@ import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.NameSink
 import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
+import io.github.matteosmilz.stonemark.tiles.utils.SearchName
 import kotlin.math.roundToInt
 
-class PeakLayer : Layer {
+class PeakLayer(private val names: NameSink = NameSink.NONE) : Layer {
 
     override val name = NAME
 
@@ -19,9 +21,10 @@ class PeakLayer : Layer {
         val ele = parseMeters(source.getString("ele"))
         val prominence = parseMeters(source.getString("prominence"))
         val famous = source.hasTag("wikidata") || source.hasTag("wikipedia")
+        val importance = importance(peakClass, famous, prominence, ele)
         features.point(NAME)
             .setMinZoom(minZoom)
-            .setSortKey(-importance(peakClass, famous, prominence, ele))
+            .setSortKey(-importance)
             .setPointLabelGridSizeAndLimit(GRID_MAX_ZOOM, GRID_SIZE, GRID_LIMIT)
             .setBufferPixels(GRID_SIZE)
             .setAttr("class", peakClass)
@@ -29,6 +32,10 @@ class PeakLayer : Layer {
             .setAttr("ele", ele)
             .setAttr("famous", famous)
             .setAttr("summit_cross", if (source.hasTag("summit:cross", "yes")) true else null)
+        if (peakName != null) {
+            SearchName.of(source, NAME, peakClass, peakName, ele = ele, importance = importance)
+                ?.let(names::record)
+        }
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =

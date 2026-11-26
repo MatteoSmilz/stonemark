@@ -78,7 +78,7 @@ di venti regioni da tenere allineate.
 ### Nell'app
 - [x] 7. **Mappa online**: l'app legge i tre file da internet; dimensione e comportamento della
   cache; cosa mostrare senza rete fuori dalle zone scaricate.
-- [ ] 8. **Download di una zona**. Provate e scartate le regioni offline di MapLibre: con le sorgenti
+- [x] 8. **Download di una zona**. Provate e scartate le regioni offline di MapLibre: con le sorgenti
   PMTiles si fermano dopo lo stile, senza errori (MapLibre 13.6.1). Scelta: una **copia parziale**
   dei file online sul telefono, con gli stessi byte nella stessa posizione (file a buchi), e un
   intercettore OkHttp che risponde a MapLibre dalla copia quando i byte ci sono.
@@ -89,7 +89,21 @@ di venti regioni da tenere allineate.
   - [x] 8.5 Misure: tempo, peso, richieste, spazio sul telefono.
   Dopo, con l'interfaccia: cancellare una zona, aggiornarla a una nuova versione, panoramica
   dell'Italia agli zoom bassi.
-- [ ] 9. **Ricerca offline**: indice per nome costruito sul telefono dai tasselli delle zone scaricate.
+- [ ] 9. **Ricerca per nome**. Indice preparato dalla pipeline (non costruito sul telefono dai
+  tasselli): dati OSM originali con i nomi in più lingue, oggetti interi, doppioni tolti alla fonte;
+  funziona per le zone disegnate a mano (si scaricano gli indici delle regioni toccate) e online
+  (indici pubblicati accanto ai PMTiles).
+  - [x] 9.1 Il profilo Planetiler scrive, oltre ai tasselli, l'elenco degli elementi con un nome,
+    con le stesse classi dei tasselli: località, cime e colli, punti di interesse, nomi della
+    natura, parchi.
+  - [ ] 9.2 La pipeline prepara un indice SQLite FTS5 per regione (ricerca per parole parziali,
+    senza accenti, in più lingue), lo pubblica e lo indica nel catalogo.
+  - [ ] 9.3 Il core Rust cerca in uno o più indici e ordina i risultati (corrispondenza, importanza,
+    distanza).
+  - [ ] 9.4 L'app scarica gli indici con le zone, e online quelli delle regioni guardate; ricerca
+    provvisoria, l'interfaccia vera nella fase 4.
+  Dopo: ricerca online su tutta l'Italia con un indice nazionale letto a pezzi (range request),
+  sentieri per numero e per nome.
 - [ ] 10. **Aggiornamenti**: l'app confronta la versione delle zone scaricate con il catalogo e
   propone di aggiornarle; rigenerazione periodica dell'Italia.
 

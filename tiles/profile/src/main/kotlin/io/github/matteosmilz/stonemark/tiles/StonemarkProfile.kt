@@ -26,27 +26,29 @@ import io.github.matteosmilz.stonemark.tiles.layers.places.BuildingLayer
 import io.github.matteosmilz.stonemark.tiles.layers.places.Settlements
 import io.github.matteosmilz.stonemark.tiles.layers.trails.HardTerrain
 import io.github.matteosmilz.stonemark.tiles.layers.transport.RailwayLayer
+import io.github.matteosmilz.stonemark.tiles.utils.NameSink
 
 class StonemarkProfile(
     private val settlements: Settlements = Settlements(),
     private val hardTerrain: HardTerrain = HardTerrain(),
+    private val names: NameSink = NameSink.NONE,
 ) : Profile {
 
     private val layers: List<Layer> = listOf(
         LandcoverLayer(),
-        ParkLayer(),
+        ParkLayer(names),
         BoundaryLayer(),
         WaterLayer(),
-        WaterwayLayer(),
-        ReliefLayer(),
+        WaterwayLayer(names),
+        ReliefLayer(names),
         BuildingLayer(settlements),
         RoadLayer(),
         RailwayLayer(),
         AerialwayLayer(),
-        PlaceLayer(),
-        PeakLayer(),
-        NaturalLabelLayer(),
-        PoiLayer(settlements),
+        PlaceLayer(names),
+        PeakLayer(names),
+        NaturalLabelLayer(names),
+        PoiLayer(settlements, names),
         TrailLayer(hardTerrain),
     )
 

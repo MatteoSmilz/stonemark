@@ -5,10 +5,15 @@ import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
 import com.onthegomap.planetiler.util.ZoomFunction
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.NameSink
 import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
+import io.github.matteosmilz.stonemark.tiles.utils.SearchName
 import io.github.matteosmilz.stonemark.tiles.utils.Tags
 
-class PoiLayer(private val settlements: Settlements) : Layer {
+class PoiLayer(
+    private val settlements: Settlements,
+    private val names: NameSink = NameSink.NONE,
+) : Layer {
 
     override val name = NAME
 
@@ -20,14 +25,16 @@ class PoiLayer(private val settlements: Settlements) : Layer {
             poi == FORD && source.canBeLine() -> features.pointOnSurface(NAME)
             else -> return
         }
+        val poiName = source.getString("name")
+        val ele = Tags.meters(source.getString("ele"))
         feature
             .setMinZoom(poi.minZoom)
             .setSortKey(poi.rank)
             .setPointLabelGridSizeAndLimit(GRID_MAX_ZOOM, GRID_SIZE, GRID_LIMIT)
             .setBufferPixelOverrides(ZoomFunction.maxZoom(GRID_MAX_ZOOM, GRID_SIZE))
             .setAttr("class", poi.poiClass)
-            .setAttr("name", source.getString("name"))
-            .setAttr("ele", Tags.meters(source.getString("ele")))
+            .setAttr("name", poiName)
+            .setAttr("ele", ele)
             .setAttr("operator", source.getString("operator"))
             .setAttr("phone", Tags.firstOf(source, "phone", "contact:phone", "contact:mobile"))
             .setAttr("website", Tags.firstOf(source, "website", "contact:website", "url"))
@@ -35,6 +42,10 @@ class PoiLayer(private val settlements: Settlements) : Layer {
             .setAttr("opening_hours", source.getString("opening_hours"))
             .setAttr("drinkable", drinkable(source, poi))
             .setAttr("notable", if (poi == CAVE && isNotable(source)) true else null)
+        if (poiName != null) {
+            SearchName.of(source, NAME, poi.poiClass, poiName, ele = ele, importance = MAX_RANK - poi.rank)
+                ?.let(names::record)
+        }
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
@@ -137,6 +148,8 @@ class PoiLayer(private val settlements: Settlements) : Layer {
         private val PARKING = Poi("parking", 14, 15)
         private val BUS_STOP = Poi("bus_stop", 14, 16)
         private val GUIDEPOST = Poi("guidepost", 14, 17)
+
+        private const val MAX_RANK = 20
 
         private val OUTSIDE_VILLAGES_ONLY = setOf(CHAPEL, RUINS)
         private val EATERY_AMENITIES = setOf("restaurant", "cafe", "bar")

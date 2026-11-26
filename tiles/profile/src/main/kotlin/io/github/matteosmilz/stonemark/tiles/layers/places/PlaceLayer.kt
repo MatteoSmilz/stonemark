@@ -5,9 +5,11 @@ import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
 import com.onthegomap.planetiler.util.ZoomFunction
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.NameSink
 import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
+import io.github.matteosmilz.stonemark.tiles.utils.SearchName
 
-class PlaceLayer : Layer {
+class PlaceLayer(private val names: NameSink = NameSink.NONE) : Layer {
 
     override val name = NAME
 
@@ -20,14 +22,20 @@ class PlaceLayer : Layer {
             else -> return
         }
         val population = parsePopulation(source.getString("population"))
+        val sortKey = sortKey(place, population)
         feature
             .setMinZoom(place.minZoom)
-            .setSortKey(sortKey(place, population))
+            .setSortKey(sortKey)
             .setPointLabelGridSizeAndLimit(GRID_MAX_ZOOM, GRID_SIZE, GRID_LIMIT)
             .setBufferPixelOverrides(ZoomFunction.maxZoom(GRID_MAX_ZOOM, GRID_SIZE))
             .setAttr("class", place.placeClass)
             .setAttr("name", placeName)
             .setAttr("population", population)
+        SearchName.of(
+            source, NAME, place.placeClass, placeName,
+            population = population?.toLong(),
+            importance = -sortKey,
+        )?.let(names::record)
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =

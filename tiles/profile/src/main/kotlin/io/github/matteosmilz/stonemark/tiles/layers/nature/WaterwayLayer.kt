@@ -5,8 +5,10 @@ import com.onthegomap.planetiler.VectorTile
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
 import io.github.matteosmilz.stonemark.tiles.utils.LineMerging
+import io.github.matteosmilz.stonemark.tiles.utils.NameSink
+import io.github.matteosmilz.stonemark.tiles.utils.SearchName
 
-class WaterwayLayer : Layer {
+class WaterwayLayer(private val names: NameSink = NameSink.NONE) : Layer {
 
     override val name = NAME
 
@@ -14,11 +16,16 @@ class WaterwayLayer : Layer {
         if (!source.canBeLine()) return
         val waterway = source.getString("waterway") ?: return
         val minZoom = MIN_ZOOMS[waterway] ?: return
+        val waterwayName = source.getString("name")
         features.line(NAME)
             .setMinZoom(minZoom)
             .setAttr("class", waterway)
-            .setAttr("name", source.getString("name"))
+            .setAttr("name", waterwayName)
             .setAttr("intermittent", source.hasTag("intermittent", "yes"))
+        if (waterwayName != null) {
+            SearchName.of(source, NAME, waterway, waterwayName, importance = IMPORTANCE.getValue(waterway))
+                ?.let(names::record)
+        }
     }
 
     override fun postProcess(zoom: Int, items: List<VectorTile.Feature>): List<VectorTile.Feature> =
@@ -33,6 +40,14 @@ class WaterwayLayer : Layer {
             "stream" to 12,
             "ditch" to 14,
             "drain" to 14,
+        )
+
+        private val IMPORTANCE = mapOf(
+            "river" to 4,
+            "canal" to 3,
+            "stream" to 2,
+            "ditch" to 1,
+            "drain" to 1,
         )
     }
 }

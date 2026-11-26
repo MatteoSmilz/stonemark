@@ -3,8 +3,10 @@ package io.github.matteosmilz.stonemark.tiles.layers.boundaries
 import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.NameSink
+import io.github.matteosmilz.stonemark.tiles.utils.SearchName
 
-class ParkLayer : Layer {
+class ParkLayer(private val names: NameSink = NameSink.NONE) : Layer {
 
     override val name = NAME
 
@@ -20,6 +22,8 @@ class ParkLayer : Layer {
             .setMinZoom(LABEL_MIN_ZOOM)
             .setAttr("class", parkClass)
             .setAttr("name", name)
+        val importance = if (parkClass == NATIONAL) 2 else 1
+        SearchName.of(source, NAME, parkClass, name, importance = importance)?.let(names::record)
     }
 
     private fun classify(source: SourceFeature): String? = when {

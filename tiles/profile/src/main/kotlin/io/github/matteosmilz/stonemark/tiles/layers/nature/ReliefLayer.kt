@@ -3,18 +3,24 @@ package io.github.matteosmilz.stonemark.tiles.layers.nature
 import com.onthegomap.planetiler.FeatureCollector
 import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
+import io.github.matteosmilz.stonemark.tiles.utils.NameSink
+import io.github.matteosmilz.stonemark.tiles.utils.SearchName
 
-class ReliefLayer : Layer {
+class ReliefLayer(private val names: NameSink = NameSink.NONE) : Layer {
 
     override val name = NAME
 
     override fun process(source: SourceFeature, features: FeatureCollector) {
         if (!source.canBeLine()) return
         val relief = classify(source) ?: return
+        val reliefName = source.getString("name")
         features.line(NAME)
             .setMinZoom(relief.minZoom)
             .setAttr("class", relief.reliefClass)
-            .setAttr("name", source.getString("name"))
+            .setAttr("name", reliefName)
+        if (reliefName != null) {
+            SearchName.of(source, NAME, relief.reliefClass, reliefName)?.let(names::record)
+        }
     }
 
     private fun classify(source: SourceFeature): Relief? = when {
