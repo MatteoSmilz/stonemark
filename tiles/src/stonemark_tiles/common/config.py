@@ -6,6 +6,7 @@ BUILD_DIR = TILES_DIR / "build"
 
 GEOFABRIK_ITALY = "https://download.geofabrik.de/europe/italy"
 ITALY_OSM_URL = "https://download.geofabrik.de/europe/italy-latest.osm.pbf"
+GEOFABRIK_URL = "https://download.geofabrik.de"
 
 
 def osm_url(region: str) -> str:

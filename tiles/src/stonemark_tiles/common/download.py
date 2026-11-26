@@ -39,6 +39,10 @@ def fetch_pmtiles() -> Path:
 
 
 def fetch_osm(region: str) -> Path:
+    from stonemark_tiles.osm import extracts
+
+    if region in extracts.load():
+        return extracts.build(region)
     path = config.osm_file(region)
     download(config.osm_url(region), path)
     return path
@@ -47,3 +51,9 @@ def fetch_osm(region: str) -> Path:
 def fetch_water_polygons() -> Path:
     download(config.WATER_POLYGONS_URL, config.WATER_POLYGONS_FILE)
     return config.WATER_POLYGONS_FILE
+
+
+def fetch_geofabrik(path: str) -> Path:
+    output = config.DATA_DIR / "geofabrik" / f"{path.replace('/', '-')}.osm.pbf"
+    download(f"{config.GEOFABRIK_URL}/{path}-latest.osm.pbf", output)
+    return output
