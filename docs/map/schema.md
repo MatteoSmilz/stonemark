@@ -268,6 +268,9 @@ Correzioni dal nome (`HutNames.kt`):
   malga, alm, baita, casera, cason, kaser, stavolo, o parola in "-hütte" → `farm_hut`;
   altrimenti `farm_hut` solo se fuori dai paesi.
 - `wilderness_hut` e `shelter`: "bivacco"/"biv"/"biwak"/"bivouac" → `wilderness_hut`; parole delle malghe → `farm_hut`.
+- `amenity=restaurant|cafe|bar` il cui nome inizia con una parola da locale (bar, ristorante,
+  trattoria, pizzeria, osteria, caffè, self-service, snack, restaurant, gasthaus) e poi nomina un
+  rifugio ("Bar del Rifugio Vittorio Sella"): è il locale di un rifugio mappato a parte, non incluso.
 
 Ristoranti, bar e caffè senza nome non sono inclusi.
 

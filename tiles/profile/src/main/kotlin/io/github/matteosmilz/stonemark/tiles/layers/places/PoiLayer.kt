@@ -91,6 +91,7 @@ class PoiLayer(
 
     private fun eatery(source: SourceFeature, words: List<String>): Poi? = when {
         words.isEmpty() -> null
+        HutNames.isHutEatery(words) -> null
         HutNames.isNamedMountainHut(words) -> ALPINE_HUT
         HutNames.isFarmHut(words) || HutNames.isGenericHutte(words) -> FARM_HUT
         isInSettlement(source) -> null

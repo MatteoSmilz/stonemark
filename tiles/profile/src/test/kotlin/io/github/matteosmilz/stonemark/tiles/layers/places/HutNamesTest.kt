@@ -43,4 +43,13 @@ class HutNamesTest {
         assertTrue(HutNames.isGenericHutte(words))
         assertFalse(HutNames.isFarmHut(words))
     }
+
+    @Test
+    fun `a bar named after a hut is the hut's eatery, a hut mapped as restaurant is the hut`() {
+        assertTrue(HutNames.isHutEatery(HutNames.words("Bar del Rifugio Vittorio Sella")))
+        assertTrue(HutNames.isHutEatery(HutNames.words("Self-service Rifugio Torino")))
+        assertTrue(HutNames.isHutEatery(HutNames.words("Restaurant Zsigmondyhütte")))
+        assertFalse(HutNames.isHutEatery(HutNames.words("Rifugio Monte Bianco")))
+        assertFalse(HutNames.isHutEatery(HutNames.words("Bar Centrale")))
+    }
 }
