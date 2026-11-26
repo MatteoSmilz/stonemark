@@ -7,6 +7,7 @@ pub mod mirror;
 pub mod plan;
 pub mod ranges;
 pub mod source;
+pub mod store;
 pub mod tile;
 pub mod zone;
 pub mod zone_download;

@@ -37,6 +37,7 @@ object ZoneDownloader {
             Log.i(TAG, "${zone.id}: inizio")
             try {
                 download.run(request, Listener(zone.id))
+                OfflineFiles.reload()
                 val seconds = (SystemClock.elapsedRealtime() - started) / 1000.0
                 Log.i(TAG, "${zone.id}: completata in $seconds s")
             } catch (error: OfflineException) {

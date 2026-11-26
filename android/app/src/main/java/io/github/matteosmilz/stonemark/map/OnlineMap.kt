@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.CatalogStore
+import io.github.matteosmilz.stonemark.offline.OfflineFiles
 import io.github.matteosmilz.stonemark.offline.ZoneDownloader
 import kotlin.coroutines.cancellation.CancellationException
 import org.maplibre.android.camera.CameraPosition
@@ -45,6 +46,7 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier) {
                 Log.w(TAG, "Catalogo non raggiungibile, uso quello salvato", error)
                 CatalogClient.parse(text) to true
             }
+            OfflineFiles.install(context, client, catalog)
             val (styleUrl, style) = MapStyle.inFile(context, MapSources.online(client, catalog))
             OnlineState.Ready(catalog, client, styleUrl, style, saved)
         } catch (error: CancellationException) {

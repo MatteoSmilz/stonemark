@@ -33,17 +33,34 @@ impl Mirror {
             }
             _ => {}
         }
-        let index_path = PathBuf::from(format!("{}.ranges", path.display()));
-        let present = fs::read_to_string(&index_path)
-            .ok()
-            .and_then(|text| RangeSet::from_text(&text))
-            .unwrap_or_default();
+        let index_path = index_path(path);
+        let present = load_index(&index_path);
         Ok(Mirror {
             data,
             size,
             index_path,
             present,
         })
+    }
+
+    pub fn open_existing(path: &Path) -> Result<Option<Mirror>> {
+        if !path.exists() {
+            return Ok(None);
+        }
+        let data = File::open(path)?;
+        let size = data.metadata()?.len();
+        let index_path = index_path(path);
+        let present = load_index(&index_path);
+        Ok(Some(Mirror {
+            data,
+            size,
+            index_path,
+            present,
+        }))
+    }
+
+    pub fn size(&self) -> u64 {
+        self.size
     }
 
     pub fn write(&mut self, range: ByteRange, bytes: &[u8]) -> Result<()> {
@@ -77,6 +94,17 @@ impl Mirror {
         fs::rename(&temporary, &self.index_path)?;
         Ok(())
     }
+}
+
+fn index_path(path: &Path) -> PathBuf {
+    PathBuf::from(format!("{}.ranges", path.display()))
+}
+
+fn load_index(index_path: &Path) -> RangeSet {
+    fs::read_to_string(index_path)
+        .ok()
+        .and_then(|text| RangeSet::from_text(&text))
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
