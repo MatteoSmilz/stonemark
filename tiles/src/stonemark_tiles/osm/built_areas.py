@@ -1,12 +1,15 @@
 import math
+import os
 from collections.abc import Iterator
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import geopandas
 import numpy
 import shapely
 
-from stonemark_tiles.common import cache, config, gdal
+from stonemark_tiles.common import cache, config, gdal, progress
 from stonemark_tiles.common.bounds import Bounds
 
 RESIDENTIAL_BUFFER_METERS = 50
@@ -19,6 +22,8 @@ CELL_MARGIN_DEGREES = 0.01
 QUAD_SEGMENTS = 2
 SIMPLIFY_METERS = 10
 WKT_DECIMALS = 6
+WORKERS = os.process_cpu_count() or 4
+CELLS_PER_TASK = 8
 
 
 def extract(osm_file: Path, bounds: Bounds, where: str, output: Path) -> Path:
@@ -94,25 +99,33 @@ def cells(bounds: Bounds) -> list[Bounds]:
     ]
 
 
-def building_clusters_by_cell(
-    buildings_file: Path, bounds: Bounds
-) -> Iterator[geopandas.GeoSeries]:
-    for cell in cells(bounds):
-        area = cell.expanded(CELL_MARGIN_DEGREES)
-        buildings = geopandas.read_file(
-            buildings_file, bbox=(area.west, area.south, area.east, area.north)
-        )
-        clusters = building_clusters(buildings)
-        if clusters.empty:
-            continue
-        centers = clusters.centroid.to_crs("EPSG:4326")
-        inside = (
-            (centers.x >= cell.west)
-            & (centers.x < cell.east)
-            & (centers.y >= cell.south)
-            & (centers.y < cell.north)
-        )
-        yield clusters[inside.to_numpy()]
+def building_cluster_lines(buildings_file: Path, bounds: Bounds) -> Iterator[list[str]]:
+    grid = cells(bounds)
+    step = max(1, len(grid) // 10)
+    with ProcessPoolExecutor(max_workers=WORKERS) as executor:
+        results = executor.map(partial(cell_lines, buildings_file), grid, chunksize=CELLS_PER_TASK)
+        for done, lines in enumerate(results, start=1):
+            if done % step == 0:
+                progress.note(f"aree costruite: {done} celle su {len(grid)}")
+            yield lines
+
+
+def cell_lines(buildings_file: Path, cell: Bounds) -> list[str]:
+    area = cell.expanded(CELL_MARGIN_DEGREES)
+    buildings = geopandas.read_file(
+        buildings_file, bbox=(area.west, area.south, area.east, area.north)
+    )
+    clusters = building_clusters(buildings)
+    if clusters.empty:
+        return []
+    centers = clusters.centroid.to_crs("EPSG:4326")
+    inside = (
+        (centers.x >= cell.west)
+        & (centers.x < cell.east)
+        & (centers.y >= cell.south)
+        & (centers.y < cell.north)
+    )
+    return list(wkt_lines(lighten(clusters[inside.to_numpy()])))
 
 
 def wkt_lines(areas: geopandas.GeoSeries) -> Iterator[str]:
@@ -139,6 +152,6 @@ def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
     )
     with cache.completed(output) as temporary, temporary.open("w") as file:
         file.writelines(wkt_lines(lighten(residential_areas(geopandas.read_file(residential)))))
-        for clusters in building_clusters_by_cell(buildings, bounds.expanded(MARGIN_DEGREES)):
-            file.writelines(wkt_lines(lighten(clusters)))
+        for lines in building_cluster_lines(buildings, bounds.expanded(MARGIN_DEGREES)):
+            file.writelines(lines)
     return output
