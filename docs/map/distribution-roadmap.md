@@ -89,7 +89,7 @@ di venti regioni da tenere allineate.
   - [x] 8.5 Misure: tempo, peso, richieste, spazio sul telefono.
   Dopo, con l'interfaccia: cancellare una zona, aggiornarla a una nuova versione, panoramica
   dell'Italia agli zoom bassi.
-- [ ] 9. **Ricerca per nome**. Indice preparato dalla pipeline (non costruito sul telefono dai
+- [x] 9. **Ricerca per nome**. Indice preparato dalla pipeline (non costruito sul telefono dai
   tasselli): dati OSM originali con i nomi in più lingue, oggetti interi, doppioni tolti alla fonte;
   funziona per le zone disegnate a mano (si scaricano gli indici delle regioni toccate) e online
   (indici pubblicati accanto ai PMTiles).
@@ -98,9 +98,9 @@ di venti regioni da tenere allineate.
     natura, parchi.
   - [x] 9.2 La pipeline prepara un indice SQLite FTS5 per regione (ricerca per parole parziali,
     senza accenti, in più lingue), lo pubblica e lo indica nel catalogo.
-  - [ ] 9.3 Il core Rust cerca in uno o più indici e ordina i risultati (corrispondenza, importanza,
+  - [x] 9.3 Il core Rust cerca in uno o più indici e ordina i risultati (corrispondenza, importanza,
     distanza).
-  - [ ] 9.4 L'app scarica gli indici con le zone, e online quelli delle regioni guardate; ricerca
+  - [x] 9.4 L'app scarica gli indici con le zone, e online quelli delle regioni guardate; ricerca
     provvisoria, l'interfaccia vera nella fase 4.
   Dopo: ricerca online su tutta l'Italia con un indice nazionale letto a pezzi (range request),
   sentieri per numero e per nome.

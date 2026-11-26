@@ -1130,6 +1130,7 @@ dependencies = [
  "serde_json",
  "stonemark-geo",
  "stonemark-offline",
+ "stonemark-search",
  "thiserror",
  "uniffi",
 ]

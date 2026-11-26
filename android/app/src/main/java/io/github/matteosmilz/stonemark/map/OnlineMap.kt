@@ -3,6 +3,7 @@ package io.github.matteosmilz.stonemark.map
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,21 +13,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.matteosmilz.stonemark.BuildConfig
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.CatalogStore
 import io.github.matteosmilz.stonemark.offline.OfflineFiles
 import io.github.matteosmilz.stonemark.offline.ZoneDownloader
+import io.github.matteosmilz.stonemark.search.SearchBox
+import io.github.matteosmilz.stonemark.search.SearchService
 import kotlin.coroutines.cancellation.CancellationException
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
+import org.maplibre.android.maps.MapLibreMap as MapController
+import androidx.compose.runtime.setValue
 
 @Composable
 fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier) {
@@ -62,9 +70,24 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier) {
             Text("Carico il catalogo…")
         }
         is OnlineState.Ready -> Box(modifier.fillMaxSize()) {
-            ReadyMap(current, source.downloadZone)
-            if (current.saved) {
-                Banner("Senza rete: catalogo salvato del ${current.catalog.version}", MaterialTheme.colorScheme.secondaryContainer)
+            var map by remember { mutableStateOf<MapController?>(null) }
+            ReadyMap(current, source.downloadZone, onMapReady = { map = it })
+            Column(Modifier.statusBarsPadding()) {
+                if (current.saved) {
+                    Banner("Senza rete: catalogo salvato del ${current.catalog.version}", MaterialTheme.colorScheme.secondaryContainer)
+                }
+                if (BuildConfig.DEBUG) {
+                    val context = LocalContext.current
+                    val service = remember(current) {
+                        SearchService(
+                            context,
+                            current.client,
+                            current.catalog,
+                            offline = current.saved
+                        )
+                    }
+                    SearchBox(service, map)
+                }
             }
         }
         is OnlineState.Failed -> Box(modifier.fillMaxSize()) {
@@ -78,7 +101,7 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ReadyMap(state: OnlineState.Ready, downloadZone: String?) {
+private fun ReadyMap(state: OnlineState.Ready, downloadZone: String?, onMapReady: (MapController) -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(state, downloadZone) {
         if (downloadZone == null || state.saved) return@LaunchedEffect
@@ -89,7 +112,12 @@ private fun ReadyMap(state: OnlineState.Ready, downloadZone: String?) {
             ZoneDownloader.download(context, state.client, state.catalog, zone)
         }
     }
-    MapLibreMap(style = state.style, initialCamera = startCamera(state.catalog), modifier = Modifier.fillMaxSize())
+    MapLibreMap(
+        style = state.style,
+        initialCamera = startCamera(state.catalog),
+        modifier = Modifier.fillMaxSize(),
+        onMapReady = onMapReady,
+    )
 }
 
 @Composable

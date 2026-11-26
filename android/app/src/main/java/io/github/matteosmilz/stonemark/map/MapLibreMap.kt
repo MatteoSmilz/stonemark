@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.maps.Style
+import org.maplibre.android.maps.MapLibreMap as MapController
 
 @Composable
 fun MapLibreMap(
@@ -15,6 +16,7 @@ fun MapLibreMap(
     initialCamera: CameraPosition,
     modifier: Modifier = Modifier,
     runBenchmark: Boolean = false,
+    onMapReady: (MapController) -> Unit = {},
 ) {
     val mapView = rememberMapViewWithLifecycle()
 
@@ -26,12 +28,13 @@ fun MapLibreMap(
                 }
             }
             map.cameraPosition = initialCamera
-
             map.prefetchZoomDelta = PREFETCH_ZOOM_DELTA
+            onMapReady(map)
         }
     }
 
     AndroidView(factory = { mapView }, modifier = modifier)
 }
+
 private const val BENCHMARK_DELAY_MS = 5_000L
 private const val PREFETCH_ZOOM_DELTA = 2

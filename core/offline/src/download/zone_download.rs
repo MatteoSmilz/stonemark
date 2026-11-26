@@ -1,10 +1,11 @@
 use std::path::Path;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use geo::MultiPolygon;
 
 use super::plan;
 use super::source::HttpSource;
+use super::whole_file::download_whole;
 use super::{Progress, download};
 use crate::error::{Error, Result};
 use crate::local::mirror::Mirror;
@@ -20,21 +21,16 @@ pub struct RemoteFile {
 
 pub fn download_zone(
     files: &[RemoteFile],
+    search: Option<&RemoteFile>,
     zone: &MultiPolygon<f64>,
     directory: &Path,
     cancel: &AtomicBool,
     on_progress: &mut dyn FnMut(&str, Progress),
 ) -> Result<()> {
     for file in files {
-        let name = file
-            .url
-            .rsplit('/')
-            .next()
-            .filter(|name| !name.is_empty())
-            .ok_or_else(|| Error::Format(format!("indirizzo senza nome di file: {}", file.url)))?;
         let source = HttpSource::new(&file.url);
         let planned = plan::plan(&source, zone, MIN_ZOOM, MAX_ZOOM)?;
-        let mut mirror = Mirror::open(&directory.join(name), file.size)?;
+        let mut mirror = Mirror::open(&directory.join(file_name(&file.url)?), file.size)?;
         download(
             &source,
             &mut mirror,
@@ -45,5 +41,32 @@ pub fn download_zone(
             },
         )?;
     }
+    if let Some(file) = search {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(Error::Cancelled);
+        }
+        on_progress(
+            &file.layer,
+            Progress {
+                done: 0,
+                total: file.size,
+            },
+        );
+        download_whole(file, &directory.join("search").join(file_name(&file.url)?))?;
+        on_progress(
+            &file.layer,
+            Progress {
+                done: file.size,
+                total: file.size,
+            },
+        );
+    }
     Ok(())
+}
+
+fn file_name(url: &str) -> Result<&str> {
+    url.rsplit('/')
+        .next()
+        .filter(|name| !name.is_empty())
+        .ok_or_else(|| Error::Format(format!("indirizzo senza nome di file: {url}")))
 }

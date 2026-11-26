@@ -1,5 +1,6 @@
 pub mod plan;
 pub mod source;
+pub mod whole_file;
 pub mod zone_download;
 
 use std::sync::atomic::{AtomicBool, Ordering};

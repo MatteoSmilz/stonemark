@@ -27,4 +27,5 @@ data class Zone(
     val bounds: List<Double>,
     val boundary: JsonObject,
     @SerialName("download_size") val downloadSize: Long,
+    val search: CatalogFile? = null,
 )

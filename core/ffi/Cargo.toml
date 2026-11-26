@@ -20,5 +20,6 @@ required-features = ["cli"]
 serde_json = "1.0.154"
 stonemark-geo = { path = "../geo" }
 stonemark-offline = { version = "0.1.0", path = "../offline" }
+stonemark-search = { version = "0.1.0", path = "../search" }
 thiserror = "2.0.21"
 uniffi = "0.32"

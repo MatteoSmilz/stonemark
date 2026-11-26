@@ -18,8 +18,14 @@ import uniffi.stonemark_ffi.ZoneRequest
 
 object ZoneDownloader {
     const val TAG = "StonemarkOffline"
+    const val SEARCH_LAYER = "search"
 
     fun directory(context: Context, version: String) = File(context.filesDir, "offline/$version")
+
+    fun searchIndex(context: Context, version: String, zone: Zone): File? {
+        val name = zone.search?.url?.substringAfterLast('/') ?: return null
+        return File(directory(context, version), "search/$name").takeIf { it.exists() }
+    }
 
     suspend fun download(context: Context, client: CatalogClient, catalog: Catalog, zone: Zone) =
         withContext(Dispatchers.IO) {
@@ -28,6 +34,9 @@ object ZoneDownloader {
             }
             val request = ZoneRequest(
                 files = files,
+                search = zone.search?.let { file ->
+                    ZoneFile(layer = SEARCH_LAYER, url = client.fileUrl(file).toString(), size = file.size.toULong())
+                },
                 boundaryGeojson = zone.boundary.toString(),
                 directory = directory(context, catalog.version).absolutePath,
             )

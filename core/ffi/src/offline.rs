@@ -14,9 +14,11 @@ pub struct ZoneFile {
     pub size: u64,
 }
 
+/// Cosa scaricare e dove.
 #[derive(uniffi::Record)]
 pub struct ZoneRequest {
     pub files: Vec<ZoneFile>,
+    pub search: Option<ZoneFile>,
     pub boundary_geojson: String,
     pub directory: String,
 }
@@ -79,22 +81,21 @@ impl ZoneDownload {
                 }
             })?;
         let area = zone::from_geojson(&boundary)?;
-        let files: Vec<RemoteFile> = request
-            .files
-            .into_iter()
-            .map(|file| RemoteFile {
-                layer: file.layer,
-                url: file.url,
-                size: file.size,
-            })
-            .collect();
+        let remote = |file: ZoneFile| RemoteFile {
+            layer: file.layer,
+            url: file.url,
+            size: file.size,
+        };
+        let files: Vec<RemoteFile> = request.files.into_iter().map(remote).collect();
+        let search = request.search.map(remote);
         zone_download::download_zone(
             &files,
+            search.as_ref(),
             &area,
             Path::new(&request.directory),
             &self.cancelled,
             &mut |layer, progress| {
-                listener.on_progress(layer.to_owned(), progress.done, progress.total);
+                listener.on_progress(layer.to_owned(), progress.done, progress.total)
             },
         )?;
         Ok(())
