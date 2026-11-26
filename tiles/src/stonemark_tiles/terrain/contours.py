@@ -4,7 +4,7 @@ from pathlib import Path
 import geopandas
 import pyogrio
 
-from stonemark_tiles.common import config, gdal, progress
+from stonemark_tiles.common import cache, config, gdal, progress
 from stonemark_tiles.common.bounds import Bounds
 from stonemark_tiles.terrain import dem, glaciers, smoothing
 
@@ -18,6 +18,7 @@ MIN_RING_LENGTH_M = {"contour": 200, "contour_index": 500}
 CHUNK_FEATURES = 100_000
 PHASES = 4
 MIN_ELEVATION_M = 0
+CODE = (Path(__file__), Path(glaciers.__file__), Path(smoothing.__file__))
 
 LAYER_ZOOMS = {
     "contour_index": (11, 12),
@@ -134,29 +135,43 @@ def build(name: str, bounds: Bounds, osm_file: Path) -> Path:
     work_dir = config.BUILD_DIR / name
     progress.phase("curve: modello del terreno")
     dem_file = dem.prepare(name, bounds)
-    glaciers_file = glaciers.extract(osm_file, bounds, work_dir / "glaciers.gpkg")
-    smoothed_dem = smooth(dem_file, work_dir / "dem-smoothed.vrt")
-    progress.phase("curve: estrazione con GDAL")
-    index = contour_lines(
-        smoothed_dem, work_dir / "contours-index.gpkg", INDEX_INTERVAL_M, "contour_index"
+    glaciers_file = cache.produce(
+        work_dir / "glaciers.gpkg",
+        [osm_file, *CODE],
+        lambda out: glaciers.extract(osm_file, bounds, out),
     )
-    every = contour_lines(smoothed_dem, work_dir / "contours-all.gpkg", INTERVAL_M, "contour")
+    smoothed_dem = smooth(dem_file, work_dir / "dem-smoothed.vrt")
+
+    progress.phase("curve: estrazione con GDAL")
+    index = cache.produce(
+        work_dir / "contours-index.gpkg",
+        [dem_file, *CODE],
+        lambda out: contour_lines(smoothed_dem, out, INDEX_INTERVAL_M, "contour_index"),
+    )
+    every = cache.produce(
+        work_dir / "contours-all.gpkg",
+        [dem_file, *CODE],
+        lambda out: contour_lines(smoothed_dem, out, INTERVAL_M, "contour"),
+    )
+
     progress.phase("curve: ammorbidimento e ghiacciai")
-    glacier_areas = glaciers.load(glaciers_file, pyogrio.read_info(every)["crs"])
-    refined = [
-        refine(
-            index,
-            work_dir / "contours-index-refined.gpkg",
-            MIN_RING_LENGTH_M["contour_index"],
-            glacier_areas,
-        ),
-        refine(
-            every,
-            work_dir / "contours-all-refined.gpkg",
-            MIN_RING_LENGTH_M["contour"],
-            glacier_areas,
-        ),
+
+    def refined(source: Path, output: Path, kind: str) -> Path:
+        def make(out: Path) -> None:
+            areas = glaciers.load(glaciers_file, pyogrio.read_info(source)["crs"])
+            refine(source, out, MIN_RING_LENGTH_M[kind], areas)
+
+        return cache.produce(output, [source, glaciers_file, *CODE], make)
+
+    refined_files = [
+        refined(index, work_dir / "contours-index-refined.gpkg", "contour_index"),
+        refined(every, work_dir / "contours-all-refined.gpkg", "contour"),
     ]
+
     progress.phase("curve: tasselli")
-    merged = merge(refined, work_dir / "contours.gpkg")
-    return to_pmtiles(merged, work_dir / "contours.pmtiles")
+    merged = cache.produce(
+        work_dir / "contours.gpkg", [*refined_files, *CODE], lambda out: merge(refined_files, out)
+    )
+    return cache.produce(
+        work_dir / "contours.pmtiles", [merged, *CODE], lambda out: to_pmtiles(merged, out)
+    )

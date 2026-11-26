@@ -1,10 +1,10 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
 from stonemark_tiles.common import config, progress
 
-AREA_DEFINITIONS = (config.TILES_DIR / "areas.toml", config.TILES_DIR / "regions.toml")
+AREA_DEFINITIONS = (config.TILES_DIR / "areas.toml",)
 
 
 def is_fresh(output: Path, *inputs: Path) -> bool:
@@ -20,7 +20,15 @@ def is_fresh(output: Path, *inputs: Path) -> bool:
 
 @contextmanager
 def completed(output: Path) -> Iterator[Path]:
-    temporary = output.with_name(output.name + ".tmp")
+    temporary = output.with_name(f"{output.stem}.tmp{output.suffix}")
     temporary.unlink(missing_ok=True)
     yield temporary
     temporary.replace(output)
+
+
+def produce(output: Path, inputs: Sequence[Path], make: Callable[[Path], object]) -> Path:
+    if is_fresh(output, *inputs):
+        return output
+    with completed(output) as temporary:
+        make(temporary)
+    return output
