@@ -1,5 +1,5 @@
 [workspace]
-members = ["geo", "ffi", "offline"]
+members = ["geo", "ffi", "offline", "search"]
 resolver = "3"
 
 [workspace.package]

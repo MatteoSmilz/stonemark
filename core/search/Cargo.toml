@@ -1,0 +1,18 @@
+[package]
+name = "stonemark-search"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[features]
+cli = []
+
+[[bin]]
+name = "search"
+path = "src/bin/search.rs"
+required-features = ["cli"]
+
+[dependencies]
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+thiserror = "2.0.21"
+unicode-normalization = "0.1.26"
