@@ -2,9 +2,10 @@ import argparse
 
 from stonemark_tiles.common import areas, config, download, progress, regions
 from stonemark_tiles.osm import catalog, profile, stats
+from stonemark_tiles.search import build as search_build
 from stonemark_tiles.terrain import contours, dem, hillshade
 
-AREA_PHASES = 2 + profile.PHASES + contours.PHASES
+AREA_PHASES = 3 + profile.PHASES + contours.PHASES
 
 
 def run_areas(args: argparse.Namespace) -> None:
@@ -54,6 +55,8 @@ def run_area(args: argparse.Namespace) -> None:
         osm_file = download.fetch_osm(area.osm)
         water_polygons = download.fetch_water_polygons()
         profile.build(area.name, area.bounds, osm_file, water_polygons)
+        progress.phase("ricerca")
+        search_build.build(area.name)
         progress.phase("ombreggiatura")
         hillshade.build(area.name, area.bounds, pmtiles_bin)
         contours.build(area.name, area.bounds, osm_file)
@@ -80,6 +83,11 @@ def run_publish(args: argparse.Namespace) -> None:
     print(f"Creato {output}")
 
 
+def run_search(args: argparse.Namespace) -> None:
+    for output in search_build.build(args.area.name):
+        print(f"Creato {output}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="stonemark-tiles",
@@ -99,6 +107,7 @@ def main() -> None:
         ("area", "genera tutti i file di un'area", run_area),
         ("stats", "statistiche dei tasselli di osm.pmtiles di un'area", run_stats),
         ("publish", "prepara la cartella da pubblicare (catalogo e file) di un'area", run_publish),
+        ("search", "indici di ricerca per nome dell'area, uno per zona", run_search),
     ]
     for name, help_text, handler in area_commands:
         command = commands.add_parser(name, help=help_text)

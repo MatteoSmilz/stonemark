@@ -96,7 +96,7 @@ di venti regioni da tenere allineate.
   - [x] 9.1 Il profilo Planetiler scrive, oltre ai tasselli, l'elenco degli elementi con un nome,
     con le stesse classi dei tasselli: località, cime e colli, punti di interesse, nomi della
     natura, parchi.
-  - [ ] 9.2 La pipeline prepara un indice SQLite FTS5 per regione (ricerca per parole parziali,
+  - [x] 9.2 La pipeline prepara un indice SQLite FTS5 per regione (ricerca per parole parziali,
     senza accenti, in più lingue), lo pubblica e lo indica nel catalogo.
   - [ ] 9.3 Il core Rust cerca in uno o più indici e ordina i risultati (corrispondenza, importanza,
     distanza).

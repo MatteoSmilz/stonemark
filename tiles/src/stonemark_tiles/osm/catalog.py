@@ -4,12 +4,11 @@ import math
 from datetime import date
 from pathlib import Path
 
-import geopandas
 import numpy
 import shapely
 from pmtiles.reader import MmapSource, Reader, all_tiles
 
-from stonemark_tiles.common import boundaries, config, progress, regions
+from stonemark_tiles.common import config, progress, zones
 
 SCHEMA = 1
 LAYERS = ("osm", "hillshade", "contours")
@@ -17,20 +16,25 @@ ATTRIBUTION = [
     "© OpenStreetMap contributors (ODbL)",
     "TINITALY/1.1, INGV (CC BY 4.0)",
 ]
+VERSION_HASH_LENGTH = 8
 ZONE_SIMPLIFY_DEGREES = 0.002
 ZONE_DECIMALS = 4
-VERSION_HASH_LENGTH = 8
 
 
 def publish(area_name: str) -> Path:
     work_dir = config.BUILD_DIR / area_name
     publish_dir = work_dir / "publish"
+    search_paths = sorted((work_dir / "search").glob("*.sqlite"))
 
     digests = {}
     for layer in LAYERS:
         progress.phase(f"catalogo: impronta di {layer}.pmtiles")
-        digests[layer] = sha256(work_dir / f"{layer}.pmtiles")
-    combined = hashlib.sha256("".join(digests[layer] for layer in LAYERS).encode()).hexdigest()
+        digests[f"{layer}.pmtiles"] = sha256(work_dir / f"{layer}.pmtiles")
+    if search_paths:
+        progress.phase("catalogo: impronta degli indici di ricerca")
+    for path in search_paths:
+        digests[f"search/{path.name}"] = sha256(path)
+    combined = hashlib.sha256("".join(digests[key] for key in sorted(digests)).encode()).hexdigest()
     version = f"{date.today().isoformat()}-{combined[:VERSION_HASH_LENGTH]}"
 
     version_dir = publish_dir / version
@@ -38,13 +42,22 @@ def publish(area_name: str) -> Path:
     files = {}
     for layer in LAYERS:
         source = work_dir / f"{layer}.pmtiles"
-        link = version_dir / source.name
-        link.unlink(missing_ok=True)
-        link.symlink_to(Path("..", "..", source.name))
+        link(version_dir / source.name, Path("..", "..", source.name))
         files[layer] = {
             "url": f"{version}/{source.name}",
             "size": source.stat().st_size,
-            "sha256": digests[layer],
+            "sha256": digests[source.name],
+        }
+
+    search_files = {}
+    if search_paths:
+        (version_dir / "search").mkdir(exist_ok=True)
+    for path in search_paths:
+        link(version_dir / "search" / path.name, Path("..", "..", "..", "search", path.name))
+        search_files[path.stem] = {
+            "url": f"{version}/search/{path.name}",
+            "size": path.stat().st_size,
+            "sha256": digests[f"search/{path.name}"],
         }
 
     progress.phase("catalogo: zone")
@@ -52,12 +65,17 @@ def publish(area_name: str) -> Path:
         "schema": SCHEMA,
         "version": version,
         "files": files,
-        "zones": zones(work_dir),
+        "zones": zone_entries(work_dir, search_files),
         "attribution": ATTRIBUTION,
     }
     output = publish_dir / "catalog.json"
     output.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
     return output
+
+
+def link(path: Path, target: Path) -> None:
+    path.unlink(missing_ok=True)
+    path.symlink_to(target)
 
 
 def sha256(path: Path) -> str:
@@ -68,43 +86,36 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def zones(work_dir: Path) -> list[dict]:
-    shapes = geopandas.read_file(work_dir / "boundary.gpkg").to_crs("EPSG:4326")
-    codes = boundaries.iso_codes(shapes)
-    candidates = []
-    for zone_id, values in regions.load().items():
-        if not values.get("zone"):
-            continue
-        zone_codes = [values["iso"]] if isinstance(values["iso"], str) else values["iso"]
-        parts = shapes[codes.isin(zone_codes)]
-        if parts.empty:
-            continue
-        candidates.append((zone_id, values["name"], parts.geometry.union_all()))
-
+def zone_entries(work_dir: Path, search_files: dict[str, dict]) -> list[dict]:
+    candidates = zones.load(work_dir)
     sizes = numpy.zeros(len(candidates), dtype=numpy.int64)
     for layer in LAYERS:
-        sizes += zone_sizes(work_dir / f"{layer}.pmtiles", [shape for _, _, shape in candidates])
-
-    return [
-        {
-            "id": zone_id,
-            "name": name,
-            "bounds": [round(value, ZONE_DECIMALS) for value in shape.bounds],
-            "boundary": rounded_geojson(shape.simplify(ZONE_SIMPLIFY_DEGREES)),
+        sizes += zone_sizes(work_dir / f"{layer}.pmtiles", [zone.shape for zone in candidates])
+    entries = []
+    for zone, size in zip(candidates, sizes, strict=True):
+        entry = {
+            "id": zone.id,
+            "name": zone.name,
+            "bounds": [round(value, ZONE_DECIMALS) for value in zone.shape.bounds],
+            "boundary": rounded_geojson(zone.shape.simplify(ZONE_SIMPLIFY_DEGREES)),
             "download_size": int(size),
         }
-        for (zone_id, name, shape), size in zip(candidates, sizes)
-    ]
+        if zone.id in search_files:
+            entry["search"] = search_files[zone.id]
+        entries.append(entry)
+    return entries
 
 
 def zone_sizes(pmtiles_file: Path, shapes: list) -> numpy.ndarray:
+    totals = numpy.zeros(len(shapes), dtype=numpy.int64)
+    if not shapes:
+        return totals
     with pmtiles_file.open("rb") as file:
         reader = Reader(MmapSource(file))
         tiles = [(z, x, y, len(data)) for (z, x, y), data in all_tiles(reader.get_bytes)]
-    z, x, y, size = (numpy.array(column) for column in zip(*tiles))
+    z, x, y, size = (numpy.array(column) for column in zip(*tiles, strict=True))
     west, south, east, north = tile_bounds(z, x, y)
     tree = shapely.STRtree(shapely.box(west, south, east, north))
-    totals = numpy.zeros(len(shapes), dtype=numpy.int64)
     for index, shape in enumerate(shapes):
         totals[index] = size[tree.query(shape, predicate="intersects")].sum()
     return totals
