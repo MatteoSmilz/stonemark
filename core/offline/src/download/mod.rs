@@ -1,9 +1,13 @@
+pub mod plan;
+pub mod source;
+pub mod zone_download;
+
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::error::{Error, Result};
-use crate::mirror::Mirror;
+use crate::local::mirror::Mirror;
 use crate::ranges::ByteRange;
-use crate::source::RangeSource;
+use source::RangeSource;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Progress {

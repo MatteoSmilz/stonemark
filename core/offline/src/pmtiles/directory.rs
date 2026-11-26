@@ -3,7 +3,7 @@ use std::io::Read;
 use flate2::read::GzDecoder;
 
 use crate::error::{Error, Result};
-use crate::header::Compression;
+use crate::pmtiles::header::Compression;
 use crate::ranges::ByteRange;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

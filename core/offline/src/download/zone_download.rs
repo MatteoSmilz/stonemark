@@ -3,11 +3,11 @@ use std::sync::atomic::AtomicBool;
 
 use geo::MultiPolygon;
 
-use crate::download::{self, Progress};
+use super::plan;
+use super::source::HttpSource;
+use super::{Progress, download};
 use crate::error::{Error, Result};
-use crate::mirror::Mirror;
-use crate::plan;
-use crate::source::HttpSource;
+use crate::local::mirror::Mirror;
 
 pub const MIN_ZOOM: u8 = 0;
 pub const MAX_ZOOM: u8 = 14;
@@ -35,7 +35,7 @@ pub fn download_zone(
         let source = HttpSource::new(&file.url);
         let planned = plan::plan(&source, zone, MIN_ZOOM, MAX_ZOOM)?;
         let mut mirror = Mirror::open(&directory.join(name), file.size)?;
-        download::download(
+        download(
             &source,
             &mut mirror,
             &planned.ranges,

@@ -1,6 +1,6 @@
 use geo::{Contains, Intersects, MultiPolygon, Rect, coord};
 
-use crate::tile::Tile;
+use crate::pmtiles::tile::Tile;
 
 pub fn tiles(zone: &MultiPolygon<f64>, min_zoom: u8, max_zoom: u8) -> Vec<Tile> {
     let mut found = Vec::new();

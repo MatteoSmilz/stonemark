@@ -1,11 +1,11 @@
 use std::path::Path;
-use std::sync::{Arc, Mutex, PoisonError};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
-use stonemark_offline::zone_download::{self, RemoteFile};
-use stonemark_offline::{Error, zone};
+use stonemark_offline::download::zone_download::{self, RemoteFile};
+use stonemark_offline::local::store::Store;
 use stonemark_offline::ranges::ByteRange;
-use stonemark_offline::store::Store;
+use stonemark_offline::{Error, zone};
 
 #[derive(uniffi::Record)]
 pub struct ZoneFile {

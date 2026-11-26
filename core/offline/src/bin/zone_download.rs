@@ -5,10 +5,11 @@ use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
+use stonemark_offline::download::plan;
+use stonemark_offline::download::source::{HttpSource, RangeSource};
 use stonemark_offline::download::{self, Progress};
-use stonemark_offline::mirror::Mirror;
-use stonemark_offline::source::{HttpSource, RangeSource};
-use stonemark_offline::{plan, zone};
+use stonemark_offline::local::mirror::Mirror;
+use stonemark_offline::zone;
 use url::Url;
 
 const LAYERS: [&str; 3] = ["osm", "hillshade", "contours"];

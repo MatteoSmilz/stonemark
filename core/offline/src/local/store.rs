@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+use super::mirror::Mirror;
 use crate::error::{Error, Result};
-use crate::mirror::Mirror;
 use crate::ranges::ByteRange;
 
 pub struct Store {

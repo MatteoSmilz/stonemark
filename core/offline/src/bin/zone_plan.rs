@@ -2,7 +2,8 @@ use std::error::Error;
 use std::process::ExitCode;
 use std::time::Instant;
 
-use stonemark_offline::{plan, source::HttpSource, zone};
+use stonemark_offline::download::{plan, source::HttpSource};
+use stonemark_offline::zone;
 use url::Url;
 
 const LAYERS: [&str; 3] = ["osm", "hillshade", "contours"];

@@ -2,12 +2,12 @@ use std::collections::{HashMap, HashSet};
 
 use geo::MultiPolygon;
 
-use crate::coverage;
-use crate::directory::{self, Entry, Lookup};
+use super::source::RangeSource;
 use crate::error::{Error, Result};
-use crate::header::{HEADER_LENGTH, Header};
+use crate::pmtiles::directory::{self, Entry, Lookup};
+use crate::pmtiles::header::{HEADER_LENGTH, Header};
 use crate::ranges::{self, ByteRange};
-use crate::source::RangeSource;
+use crate::zone::coverage;
 
 pub const MAX_GAP: u64 = 32 * 1024;
 pub const MAX_REQUEST: u64 = 4 * 1024 * 1024;
