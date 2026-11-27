@@ -103,5 +103,23 @@ Vedi [`decisions/map-distribution-online.md`](../decisions/map-distribution-onli
 | Valle d'Aosta, prima | 3.263 km² | ~5 min | 17 MB | 26 MB | 27 MB | 68 MB |
 | Valle d'Aosta, ora | 3.263 km² | | 17 MB | 20 MB | 11 MB | 47 MB |
 | Nord-Ovest, prima | ~58.000 km² | 41 min | 295 MB | 248 MB | 187 MB | 729 MB |
-| Italia, prima generazione | ~302.000 km² | ~6 ore, a pezzi | 1,1 GB | 593 MB | 846 MB | 2,5 GB |
-| Italia, seconda generazione | ~302.000 km² più 10 km oltre il confine | | | | | |
+| Italia, prima generazione | ~302.000 km² | ~6 ore, con interruzioni | 1,1 GB | ~1 GB (1) | 846 MB | ~2,9 GB |
+| Italia, seconda generazione | ~302.000 km² più 10 km oltre il confine | 2 ore 56 | 1,2 GB | 948 MB | 226 MB | 2,3 GB |
+
+(1) L'ombreggiatura pubblicata la prima volta pesava 593 MB perché aveva il solo zoom 14; il valore
+completo è stimato dalle proporzioni degli zoom della Valle d'Aosta.
+
+Zone dall'Italia, seconda generazione (peso del download e dell'indice di ricerca):
+
+| Zona | Download | Indice | | Zona | Download | Indice |
+|---|---|---|---|---|---|---|
+| Valle d'Aosta | 43 MB | 1,0 MB | | Marche | 83 MB | 1,0 MB |
+| Piemonte | 247 MB | 5,4 MB | | Lazio | 127 MB | 1,4 MB |
+| Lombardia | 216 MB | 5,4 MB | | Abruzzo | 118 MB | 0,9 MB |
+| Trentino-Alto Adige | 168 MB | 3,6 MB | | Molise | 34 MB | 0,3 MB |
+| Veneto | 169 MB | 3,4 MB | | Campania | 101 MB | 1,0 MB |
+| Friuli-Venezia Giulia | 87 MB | 2,3 MB | | Puglia | 76 MB | 0,7 MB |
+| Liguria | 74 MB | 1,7 MB | | Basilicata | 73 MB | 0,6 MB |
+| Emilia-Romagna | 161 MB | 4,6 MB | | Calabria | 107 MB | 0,7 MB |
+| Toscana | 205 MB | 5,3 MB | | Sicilia | 137 MB | 1,8 MB |
+| Umbria | 70 MB | 0,8 MB | | Sardegna | 137 MB | 2,2 MB |

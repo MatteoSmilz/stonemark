@@ -281,4 +281,5 @@ i `Cargo.toml` delle crate per il core.
 | Come appare la mappa, e perché | [`design/map/`](design/map/) |
 | Velocità e peso della mappa | [`map/performance-roadmap.md`](map/performance-roadmap.md) |
 | Come le mappe arrivano sul telefono | [`map/distribution-roadmap.md`](map/distribution-roadmap.md) |
+| La mappa spiegata passo per passo | [`map/pipeline.md`](map/pipeline.md) |
 | Come usare ogni parte | il README della sua cartella |

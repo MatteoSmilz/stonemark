@@ -4,6 +4,8 @@
 |---|---|
 | [roadmap.md](roadmap.md) | fasi e stato del progetto |
 | [architecture.md](architecture.md) | come è fatto il progetto: parti, dati, pipeline, app, core |
+| [map/pipeline.md](map/pipeline.md) | come nasce la mappa, passo per passo, con gli schemi |
+| [map/optimization.md](map/optimization.md) | come abbiamo ottimizzato velocità, peso e generazione, con i grafici |
 | [development.md](development.md) | come si lavora sul progetto: ricette, server locale, zone di prova |
 | [decisions/](decisions/) | decisioni importanti, con contesto e alternative scartate |
 | [design/](design/) | principi, struttura delle schermate, ricerca, bozze, icona dell'app; `map/` per colori, sentieri, simboli ed etichette della mappa |
