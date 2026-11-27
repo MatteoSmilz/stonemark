@@ -1,13 +1,13 @@
 # Roadmap di Stonemark
 
 Obiettivo: una prima versione pubblica (0.1) per Android, gratuita e open source,
-con mappe offline belle, tracciamento e pianificazione.
+con mappe belle online e offline, tracciamento e pianificazione.
 
 Regole di lavoro:
 - un passo, un commit;
 - ogni fase finisce con una verifica concreta;
 - le decisioni importanti si scrivono in `docs/decisions/`;
-- le idee per il futuro vanno nelle Issues di GitHub.
+- le idee per il futuro vanno nelle roadmap in `docs/`, nella sezione "Dopo" di ogni passo.
 
 ## Fase 0 — Fondamenta
 - [x] Prerequisiti: Rust, cargo-ndk, Java 21, Android Studio, SDK, NDK, emulatore
@@ -51,8 +51,8 @@ Aspetto (`docs/design/map/`):
 - [x] Simboli di punti di interesse, cime, impianti
 - [x] Etichette con font della mappa e alone
 - [x] Aree abitate ed edifici
-- [ ] Mappa completa (`docs/map/completion-roadmap.md`)
-- [ ] Velocità della mappa (`docs/map/performance-roadmap.md`)
+- [x] Mappa completa (`docs/map/completion-roadmap.md`)
+- [x] Velocità della mappa (`docs/map/performance-roadmap.md`)
 - [ ] Stile scuro
 
 Aree di test (`tiles/areas.toml`):
@@ -62,20 +62,23 @@ Aree di test (`tiles/areas.toml`):
 - [x] Apuane: marmo, cave, mare vicino
 - [x] Gran Sasso: Appennino, altopiani
 
-Distribuzione:
-- [ ] Estratti per regione e manifest
-- [ ] Indice di ricerca per regione
+Distribuzione (`docs/map/distribution-roadmap.md`):
+- [x] Mappa di tutta l'Italia, con 10 km oltre il confine
+- [x] Catalogo e pubblicazione
+- [x] Mappa online e zone offline (copia parziale nel core Rust, intercettore nell'app)
+- [x] Ricerca per nome, online e offline (motore nel core Rust)
+- [ ] Aggiornamenti delle zone scaricate
 - [ ] Hosting dei file (richiede un genitore per l'account)
 
 Verifica: chi va in montagna guarda la mappa e la preferisce a quella che usa.
 
-## Fase 4 — App: mappa offline completa
+## Fase 4 — App: mappa completa
 - [ ] Schermata mappa secondo le bozze
 - [ ] Permesso di posizione chiesto al momento giusto, con spiegazione
-- [ ] Catalogo delle regioni scaricabili
-- [ ] Download in background, ripresa e verifica di integrità
+- [ ] Zone offline: scelta (regioni e zona disegnata a mano), stato, cancellazione (il download c'è)
+- [ ] Download in background con avanzamento (ripresa e verifica ci sono già nel core)
 - [ ] Selettore dei livelli
-- [ ] Ricerca offline
+- [ ] Ricerca: l'interfaccia vera (il motore c'è)
 - [ ] Pannello di dettaglio dei luoghi
 - [ ] Coordinate in più formati
 
@@ -90,7 +93,7 @@ Verifica: si scarica una regione e la si usa tutta in modalità aereo.
 - [ ] Storico e riepilogo delle attività
 - [ ] Esportazione GPX
 - [ ] Prove sull'emulatore con percorsi simulati
-- [ ] Prove sul telefono vero (serve lo sblocco del debug)
+- [ ] Prove sul telefono vero
 
 Verifica: un'escursione intera registrata senza buchi e con consumo di batteria accettabile.
 
@@ -121,6 +124,7 @@ Verifica: qualcuno che non conosce l'app la usa senza chiedere niente.
 
 ## Fase 8 — Pubblicazione 0.1
 - [ ] Chiave di firma, conservata in più copie
+- [ ] Build di rilascio funzionante (oggi R8 la rompe)
 - [ ] F-Droid
 - [ ] Google Play (account aperto da un genitore, test chiuso, privacy policy)
 - [ ] Sito
@@ -135,5 +139,5 @@ Verifica: l'app si installa da uno store.
 - Community: segnalazioni sullo stato dei sentieri, foto
 - Integrazioni: Strava, Health Connect, Garmin
 - Vista 3D del terreno (rivalutando l'ombreggiatura calcolata sul telefono)
-- Altri paesi delle Alpi
+- Tutte le Alpi (gli estratti composti sono pronti per questo)
 - iOS

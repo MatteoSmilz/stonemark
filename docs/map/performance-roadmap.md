@@ -61,8 +61,14 @@ ma inattivi, niente musica né video, PC non usato durante la misura.
   sotto i 60 ms): l'ibrido serve solo se il telefono vero sarà lento, o per ragioni estetiche.
 - [x] 10. **Prova sul telefono vero**, con Vulkan e OpenGL (`just measure` con le due varianti di
   MapLibre; valutare `android-sdk-vulkan-opengl`, che li contiene entrambi), e scelta del motore.
-  - [ ] 11. **Ombreggiatura**: il file più grande di ogni area (2,5–7,7 MB). Provare qualità WebP più bassa,
-  piastrelle più grandi, zoom massimo 13 ingrandito al 14. Da fare con gli estratti per regione.
+- [x] 11. **Ombreggiatura**: gli zoom sotto il 14, calcolati da `gdaladdo` con la media, perdevano
+  l'arrotondamento a 32 livelli; ora vengono riarrotondati. Valle d'Aosta da 26 a 20 MB, aspetto
+  identico. Provati e scartati: 16 livelli (fasce visibili), zoom massimo 13 (ombre più sfocate da
+  vicino).
+- [x] 12. **Tasselli delle curve con Planetiler** invece di GDAL: quota intera, pezzi sotto il pixel
+  tolti sotto lo zoom 13, niente curve a 0 m. Valle d'Aosta da 27 a 11 MB, Nord-Ovest da 187 a 68 MB.
+  Confronto della lunghezza delle curve dentro i tasselli: −0,1% allo zoom 13, −0,6% al 12, −3,6%
+  all'11, solo pezzi più corti di un pixel.
 
 ## Ibrido (decisione aperta)
 Tre strade valutate:

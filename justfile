@@ -1,5 +1,5 @@
 # Comandi di sviluppo di Stonemark.
-# Elenco delle ricette: just --list
+# Elenco delle ricette, per gruppi: just --list
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -7,8 +7,12 @@ app_id := "io.github.matteosmilz.stonemark"
 avd := "Medium_Phone_API_37.0"
 device_maps := "/sdcard/Android/data/" + app_id + "/files/maps"
 test_area := "gran-paradiso"
+# Le generazioni girano in una scatola con un limite di memoria: se lo superano viene chiusa solo
+# lei, e il resto del PC non se ne accorge.
+memory_limit := "systemd-run --user --scope --quiet -p MemoryMax=24G"
 
 # Accende l'emulatore se è spento e aspetta che Android sia pronto
+[group('app')]
 emu:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -19,13 +23,22 @@ emu:
     adb wait-for-device
     adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 1; done'
 
-# Installa l'app sull'emulatore e la riavvia
+# Installa la build di debug e la riavvia
+[group('app')]
 run: emu
     cd android && ./gradlew installDebug
     adb shell am force-stop {{app_id}}
     adb shell am start -n {{app_id}}/.MainActivity
 
-# Messaggi dell'app sull'emulatore (compresi quelli di MapLibre). L'app deve essere aperta.
+# Installa la build per le prove di velocità (non di debug) e la riavvia
+[group('app')]
+run-profile: emu
+    cd android && ./gradlew installProfile
+    adb shell am force-stop {{app_id}}
+    adb shell am start -n {{app_id}}/.MainActivity
+
+# Messaggi dell'app (compresi quelli di MapLibre). L'app deve essere aperta.
+[group('app')]
 logs:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -37,45 +50,38 @@ logs:
     fi
     adb logcat --pid="$pid"
 
-# Elenca le aree di test (tiles/areas.toml)
+# Elenca le aree di prova e le regioni
+[group('mappe')]
 areas:
     cd tiles && uv run stonemark-tiles areas
 
-# Genera tutti i file di un'area o di una regione (con un limite di memoria, per non bloccare il PC)
+# Genera tutto per un'area o una regione: dati OSM, ricerca, ombreggiatura, curve
+[group('mappe')]
 area name=test_area:
-    cd tiles && systemd-run --user --scope --quiet -p MemoryMax=24G uv run stonemark-tiles area {{name}}
+    cd tiles && {{memory_limit}} uv run stonemark-tiles area {{name}}
 
-# Genera contours.pmtiles di un'area (curve di livello)
-contours name=test_area:
-    cd tiles && uv run stonemark-tiles contours {{name}}
+# Genera osm.pmtiles (e l'elenco degli elementi con un nome) di un'area
+[group('mappe')]
+osm name=test_area:
+    cd tiles && {{memory_limit}} uv run stonemark-tiles osm {{name}}
+
+# Genera gli indici di ricerca di un'area, uno per zona (dopo osm)
+[group('mappe')]
+search name=test_area:
+    cd tiles && {{memory_limit}} uv run stonemark-tiles search {{name}}
 
 # Genera hillshade.pmtiles di un'area (ombreggiatura)
+[group('mappe')]
 hillshade name=test_area:
-    cd tiles && uv run stonemark-tiles hillshade {{name}}
+    cd tiles && {{memory_limit}} uv run stonemark-tiles hillshade {{name}}
 
-# Genera osm.pmtiles di un'area con il profilo di Stonemark
-osm name=test_area:
-    cd tiles && uv run stonemark-tiles osm {{name}}
+# Genera contours.pmtiles di un'area (curve di livello)
+[group('mappe')]
+contours name=test_area:
+    cd tiles && {{memory_limit}} uv run stonemark-tiles contours {{name}}
 
-# Copia sull'emulatore i file .pmtiles di un'area, e verifica che siano arrivati interi
-push-area name=test_area: emu
-    #!/usr/bin/env bash
-    set -euo pipefail
-    target="{{device_maps}}/{{name}}"
-    adb shell mkdir -p "$target"
-    for file in osm hillshade contours; do
-        source="tiles/build/{{name}}/$file.pmtiles"
-        adb push "$source" "$target/" > /dev/null
-        local_size=$(stat -c %s "$source")
-        device_size=$(adb shell stat -c %s "$target/$file.pmtiles")
-        if [ "$local_size" != "$device_size" ]; then
-            echo "Copia incompleta di $file.pmtiles: $device_size byte invece di $local_size" >&2
-            exit 1
-        fi
-    done
-    echo "Copiati osm, hillshade e contours di {{name}}"
-    
 # Pesi dei file .pmtiles di un'area, o di tutte le aree generate se non indichi un nome
+[group('mappe')]
 sizes name="":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -96,50 +102,98 @@ sizes name="":
         printf "    %-20s %8s\n" "totale" "$(numfmt --to=iec --suffix=B "$total")"
     done
 
-# Formatta il codice di core e tiles
+# Statistiche dei tasselli di osm.pmtiles di un'area, per layer e zoom
+[group('mappe')]
+stats name=test_area:
+    cd tiles && uv run stonemark-tiles stats {{name}}
+
+# Copia sul telefono i file .pmtiles di un'area di prova, e verifica che siano arrivati interi
+[group('aree di prova')]
+push-area name=test_area: emu
+    #!/usr/bin/env bash
+    set -euo pipefail
+    target="{{device_maps}}/{{name}}"
+    adb shell mkdir -p "$target"
+    for file in osm hillshade contours; do
+        source="tiles/build/{{name}}/$file.pmtiles"
+        adb push "$source" "$target/" > /dev/null
+        local_size=$(stat -c %s "$source")
+        device_size=$(adb shell stat -c %s "$target/$file.pmtiles")
+        if [ "$local_size" != "$device_size" ]; then
+            echo "Copia incompleta di $file.pmtiles: $device_size byte invece di $local_size" >&2
+            exit 1
+        fi
+    done
+    echo "Copiati osm, hillshade e contours di {{name}}"
+
+# Apre l'app su un'area di prova, senza catalogo (deve essere già installata e con i dati copiati)
+[group('aree di prova')]
+open name=test_area: emu
+    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --es area {{name}} > /dev/null
+
+# Prepara la cartella da pubblicare di un'area: controlli, catalogo, versione (build/<area>/publish)
+[group('online')]
+publish name=test_area:
+    cd tiles && uv run stonemark-tiles publish {{name}}
+
+# Offre sul PC, a localhost:8080, la cartella pubblicata di un'area, raggiungibile dal telefono
+[group('online')]
+serve name=test_area: emu
+    adb reverse tcp:8080 tcp:8080
+    caddy file-server --root tiles/build/{{name}}/publish --listen :8080 --browse --access-log
+
+# Apre l'app e scarica una zona del catalogo per l'uso offline, con il suo indice (serve just serve)
+[group('online')]
+download-zone zone: emu
+    adb shell am start -S -n {{app_id}}/.MainActivity --es download_zone {{zone}}
+
+# Formatta il codice di core e tiles, senza controlli
+[group('controlli')]
 fmt:
     cd core && cargo fmt
     cd tiles && uv run ruff format
 
 # Controlli del core Rust, come nella CI
+[group('controlli')]
 check-core:
     cd core && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --workspace
 
 # Controlli della pipeline cartografica
+[group('controlli')]
 check-tiles:
     cd tiles && uv run ruff format --check
     cd tiles && uv run ruff check
     cd tiles && uv run pytest
 
 # Test del profilo Planetiler
+[group('controlli')]
 check-profile:
     cd tiles/profile && ./gradlew test
 
-# Tutti i controlli
+# Tutti i controlli, senza correggere niente
+[group('controlli')]
 check: check-core check-tiles check-profile
 
-# Corregge da solo quello che può nel core Rust (formattazione e suggerimenti di clippy), poi controlla tutto
+# Corregge da solo quello che può nel core Rust (formattazione e suggerimenti di clippy), poi controlla
+[group('controlli')]
 fix-core:
     cd core && cargo fmt
     cd core && cargo clippy --all-targets --all-features --fix --allow-dirty --allow-staged -- -D warnings
     cd core && cargo test --workspace
 
-# Corregge da solo quello che può nella pipeline (formattazione e suggerimenti di ruff), poi controlla tutto
+# Corregge da solo quello che può nella pipeline (formattazione e suggerimenti di ruff), poi controlla
+[group('controlli')]
 fix-tiles:
     cd tiles && uv run ruff format
     cd tiles && uv run ruff check --fix
     cd tiles && uv run pytest
 
-# Corregge e controlla tutto: core, pipeline e profilo
+# Corregge e controlla tutto: core, pipeline e profilo. Da lanciare prima di ogni commit.
+[group('controlli')]
 fix: fix-core fix-tiles check-profile
 
-# Installa la versione per le prove di velocità (non di debug) e la riavvia
-run-profile: emu
-    cd android && ./gradlew installProfile
-    adb shell am force-stop {{app_id}}
-    adb shell am start -n {{app_id}}/.MainActivity
-
 # Misura la velocità della mappa su un'area (build profile già installata)
+[group('misure')]
 measure area=test_area:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -147,34 +201,21 @@ measure area=test_area:
     echo "$fps fps, fotogramma più lento $worst ms, scatti $janky"
 
 # Misura tutte le aree di prova, 3 volte ciascuna, e aggiunge i risultati a docs/map/performance.csv
+[group('misure')]
 benchmark label:
     scripts/benchmark.sh "{{label}}"
 
 # Come benchmark, ma con i dati già generati: per confrontare build diverse dell'app sugli stessi dati
+[group('misure')]
 benchmark-nogen label:
     BENCHMARK_SKIP_GENERATE=1 scripts/benchmark.sh "{{label}}"
 
 # Misura rapida su un'area sola (di solito le Apuane, la più lenta); il risultato va nel CSV come "rapido"
+[group('misure')]
 benchmark-quick label area="apuane":
     BENCHMARK_AREAS="{{area}}" scripts/benchmark.sh "{{label}} (rapido)"
 
 # Risultati delle misure di velocità, in tabella
+[group('misure')]
 performance:
     column -s, -t < docs/map/performance.csv
-
-# Statistiche dei tasselli di osm.pmtiles di un'area, per layer e zoom
-stats name=test_area:
-    cd tiles && uv run stonemark-tiles stats {{name}}
-
-# Apre l'app sull'area indicata (deve essere già installata e con i dati copiati)
-open name=test_area: emu
-    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --es area {{name}} > /dev/null
-
-# Offre sul PC, a localhost:8080, la cartella da pubblicare di un'area (prima: stonemark-tiles publish)
-serve name=test_area:
-    adb reverse tcp:8080 tcp:8080
-    caddy file-server --root tiles/build/{{name}}/publish --listen :8080 --browse --access-log
-
-# Prova del passo 8: apre l'app e scarica una zona del catalogo per l'uso offline (serve just serve)
-download-zone zone:
-    adb shell am start -S -n io.github.matteosmilz.stonemark/.MainActivity --es download_zone {{zone}}

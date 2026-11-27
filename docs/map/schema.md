@@ -8,8 +8,11 @@ Tre file per area, prodotti da `tiles/`:
 | File | Prodotto da | Contenuto |
 |---|---|---|
 | `osm.pmtiles` | profilo Planetiler (`tiles/profile/`) | dati OpenStreetMap: tutti i layer qui sotto |
-| `hillshade.pmtiles` | pipeline Python (`terrain/hillshade.py`) | ombreggiatura: sole ombre, WebP con trasparenza, zoom 9–14 |
-| `contours.pmtiles` | pipeline Python (`terrain/contours.py`) | curve di livello |
+| `hillshade.pmtiles` | pipeline Python (`terrain/hillshade.py`) | ombreggiatura: sole ombre, WebP con trasparenza, zoom 8–14 |
+| `contours.pmtiles` | pipeline Python (`terrain/contours.py`) per le curve, profilo Planetiler (`--profile=contours`) per i tasselli | curve di livello |
+
+Il profilo scrive anche, accanto ai tasselli, l'elenco degli elementi con un nome per l'indice di
+ricerca (`search-names.tsv`): vedi [`search.md`](search.md).
 
 ## landcover
 
@@ -35,7 +38,7 @@ Poligoni; a ogni zoom solo le aree grandi almeno 2 pixel. Unico attributo: `clas
 ## water
 
 Laghi, bacini e fiumi larghi da OSM, e il mare dai poligoni dell'acqua di osmdata.openstreetmap.de
-(ricavati dalle linee di costa OSM).
+(ricavati dalle linee di costa OSM). Solo forme: i nomi di laghi e mari sono in `natural_label`.
 
 | Attributo | Valori | Significato |
 |---|---|---|
@@ -232,7 +235,8 @@ Ordine per importanza (i più importanti prima): cime prima dei colli; poi colle
 Wikipedia/Wikidata; poi prominenza (`prominence`); poi quota.
 
 Attributi: `class`, `name` (può mancare per le cime), `ele` (metri, può mancare),
-`famous` (`true` se ha un collegamento a Wikipedia o Wikidata).
+`famous` (`true` se ha un collegamento a Wikipedia o Wikidata), `summit_cross` (`true` con
+`summit:cross=yes`, altrimenti assente).
 
 ## poi
 
@@ -241,18 +245,19 @@ Ordine: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
 
 | `class` | Da OSM | Zoom minimo |
 |---|---|---|
-| `alpine_hut` | `tourism=alpine_hut`; ristoranti con "rifugio" nel nome | 11 |
+| `alpine_hut` | `tourism=alpine_hut`; ristoranti con "rifugio" nel nome (non i locali dei rifugi, vedi sotto) | 11 |
 | `wilderness_hut` | `tourism=wilderness_hut`; ricoveri con "bivacco" nel nome | 12 |
 | `farm_hut` | malghe, baite, casere; ristoranti, bar e caffè fuori dai paesi | 12 |
 | `shelter` | `amenity=shelter`, esclusi i ripari non escursionistici | 13 |
 | `spring` | `natural=spring` | 13 |
 | `drinking_water` | `amenity=drinking_water` | 14 |
 | `train_station` | `railway=station|halt` (escluso `station=subway`) | 11 |
-| `viewpoint` | `tourism=viewpoint` | 13 |
+| `viewpoint` | `tourism=viewpoint` (nei dati, ma lo stile non lo disegna) | 13 |
 | `lift_station` | `aerialway=station` | 13 |
 | `camp_site` | `tourism=camp_site` | 13 |
-| `parking` | `amenity=parking`, esclusi `access=private|customers|no` (vedi sotto) | 13 o 14 || `bus_stop` | `highway=bus_stop` (non `public_transport=stop_position`, per non contare due volte la stessa fermata) | 14 |
-| `guidepost` | `tourism=information` + `information=guidepost` | 14 |
+| `parking` | `amenity=parking`, esclusi `access=private|customers|no` (vedi sotto) | 13 o 14 |
+| `bus_stop` | `highway=bus_stop` (non `public_transport=stop_position`, per non contare due volte la stessa fermata) | 14 |
+| `guidepost` | `tourism=information` + `information=guidepost` (nei dati, ma lo stile non lo disegna) | 14 |
 | `chapel` | `amenity=place_of_worship`, fuori dai paesi | 13 |
 | `waterfall` | `waterway=waterfall` | 13 |
 | `cave` | `natural=cave_entrance` | 14 |
@@ -264,13 +269,13 @@ Ordine: nell'ordine della tabella (rifugi prima, cartelli per ultimi).
 `tourism=chalet` (case vacanze) non è incluso.
 
 Correzioni dal nome (`HutNames.kt`):
-- `amenity=restaurant|cafe|bar` (se non è anche `tourism=alpine_hut`): "rifugio"/"schutzhütte" → `alpine_hut`;
-  malga, alm, baita, casera, cason, kaser, stavolo, o parola in "-hütte" → `farm_hut`;
-  altrimenti `farm_hut` solo se fuori dai paesi.
-- `wilderness_hut` e `shelter`: "bivacco"/"biv"/"biwak"/"bivouac" → `wilderness_hut`; parole delle malghe → `farm_hut`.
 - `amenity=restaurant|cafe|bar` il cui nome inizia con una parola da locale (bar, ristorante,
   trattoria, pizzeria, osteria, caffè, self-service, snack, restaurant, gasthaus) e poi nomina un
   rifugio ("Bar del Rifugio Vittorio Sella"): è il locale di un rifugio mappato a parte, non incluso.
+- altrimenti, `amenity=restaurant|cafe|bar` (se non è anche `tourism=alpine_hut`): "rifugio"/"schutzhütte"
+  → `alpine_hut`; malga, alm, baita, casera, cason, kaser, stavolo, o parola in "-hütte" → `farm_hut`;
+  altrimenti `farm_hut` solo se fuori dai paesi.
+- `wilderness_hut` e `shelter`: "bivacco"/"biv"/"biwak"/"bivouac" → `wilderness_hut`; parole delle malghe → `farm_hut`.
 
 Ristoranti, bar e caffè senza nome non sono inclusi.
 
@@ -279,8 +284,8 @@ dal 14. "Paesi" come per i ristoranti (aree costruite e cerchi attorno ai centri
 
 "Fuori dai paesi": fuori dalle aree costruite preparate dalla pipeline (`osm/built_areas.py`): aree
 `landuse=residential` allargate di 50 m, e gruppi di edifici (ogni edificio allargato di 40 m, i vicini
-fusi, almeno 15 edifici); e oltre 1,5 km da `place=city|town`, 600 m da `place=village`, 250 m da
-`place=hamlet` (luoghi mappati come punto).
+fusi, almeno 15 edifici), senza buchi e semplificate a 10 m; e oltre 1,5 km da `place=city|town`, 600 m
+da `place=village`, 250 m da `place=hamlet` (luoghi mappati come punto).
 
 Fino allo zoom 13 compreso, in ogni cella di 64 × 64 pixel restano al massimo 4 punti, i più importanti
 secondo l'ordine della tabella. Dallo zoom 14 ci sono tutti.
@@ -345,23 +350,36 @@ oggetto mappato due volte in OSM (es. un rifugio come punto e come edificio). Se
 
 | Layer | Stesso oggetto se | Distanza |
 |---|---|---|
-| `peak` | stesso nome | 200 m |
+| `peak` | stesso nome | 500 m |
 | `poi` | stessa classe e stesso nome | 150 m |
 | `natural_label` | stessa classe e stesso nome | 500 m |
 | `place` | stesso nome | 500 m |
 
 ## contours.pmtiles
 
-Curve di livello dal modello del terreno TINITALY, tagliate sui bordi dei ghiacciai OSM.
-Le curve chiuse più corte di 200 m (500 m per le direttrici), cioè piccole gobbe e conche, sono tolte.
-Nei tasselli le curve sono semplificate a 1/4 di pixel a ogni zoom.
+Curve di livello dal modello del terreno TINITALY, preparate dalla pipeline Python (`terrain/contours.py`):
+estratte ogni 20 m da una versione del terreno mediata a 20 m, ammorbidite, tagliate sui bordi dei
+ghiacciai OSM. Le curve chiuse più corte di 200 m (500 m per le direttrici), cioè piccole gobbe e conche,
+sono tolte. I tasselli li scrive il profilo Planetiler (`ContoursProfile`, `--profile=contours`).
+
+Nei tasselli:
+- le curve a 0 m e sotto sono tolte (nelle lagune la curva dei 0 m è un groviglio di migliaia di linee);
+- le curve sono semplificate a 1/4 di pixel a ogni zoom;
+- sotto lo zoom 13 sono tolti i pezzi più corti di un pixel (soprattutto ai bordi dei ghiacciai).
 
 | Layer | Zoom | Contenuto |
 |---|---|---|
 | `contour_index` | 11–12 | solo le direttrici (ogni 100 m) |
-| `contour` | dal 13 | tutte le curve (ogni 20 m) |
+| `contour` | 13 | tutte le curve (ogni 20 m) |
 
 | Attributo | Valori | Significato |
 |---|---|---|
-| `ele` | numero | quota in metri |
+| `ele` | numero intero | quota in metri |
 | `glacier` | `true`, `false` | `true` per i tratti su un ghiacciaio OSM (`natural=glacier`) |
+
+## hillshade.pmtiles
+
+Ombreggiatura multidirezionale (`gdaldem`) dal modello del terreno, trasformata in sole ombre: colore
+fisso, trasparenza che cresce con l'ombra, arrotondata a 32 livelli (anche agli zoom bassi, dopo la
+media di `gdaladdo`). Tasselli WebP da 256 pixel, trasparenza senza perdita. Lo zoom 14 viene dalla
+risoluzione del terreno (10 m), gli zoom dal 13 all'8 dalla media dello zoom superiore.
