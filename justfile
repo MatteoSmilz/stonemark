@@ -132,7 +132,7 @@ stats name=test_area:
 # Immagini dei documenti fatte dai file della pipeline, in docs/map/img/ (senza nomi: tutte)
 [group('mappe')]
 doc-images *names:
-    cd tiles && uv run --with matplotlib --with contextily python ../scripts/doc_images.py {{names}}
+    cd tiles && uv run --group docs python ../scripts/doc_images.py {{names}}
 
 # Copia sul telefono i file .pmtiles di un'area di prova, e verifica che siano arrivati interi
 [group('aree di prova')]

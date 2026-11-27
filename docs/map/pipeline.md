@@ -97,7 +97,7 @@ flowchart LR
 
 Le macchie degli edifici si calcolano per celle di 0,1 gradi, in parallelo su tutti i core.
 
-![Le aree costruite sopra la mappa: paesi e macchie di edifici](img/built-areas.webp)
+![Gli edifici e le aree costruite che li raccolgono, in Versilia](img/built-areas.webp)
 
 ### Planetiler e il profilo di Stonemark
 
