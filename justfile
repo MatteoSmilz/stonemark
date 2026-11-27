@@ -50,6 +50,28 @@ logs:
     fi
     adb logcat --pid="$pid"
 
+# Apre l'app in un punto preciso e salva una schermata in docs/map/img/<nome>.webp.
+# Con un'area di prova legge i suoi file, altrimenti la mappa online (serve just serve).
+[group('app')]
+screenshot name lat lon zoom area="": emu
+    #!/usr/bin/env bash
+    set -euo pipefail
+    extras="--ef lat {{lat}} --ef lon {{lon}} --ef zoom {{zoom}}"
+    if [ -n "{{area}}" ]; then extras="$extras --es area {{area}}"; fi
+    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task $extras > /dev/null
+    sleep 10
+    mkdir -p docs/map/img
+    adb exec-out screencap -p > /tmp/stonemark-screenshot.png
+    cwebp -quiet -q 85 /tmp/stonemark-screenshot.png -o docs/map/img/{{name}}.webp
+    echo "Salvata docs/map/img/{{name}}.webp"
+
+# Chiude l'app senza far cadere l'emulatore: prima in secondo piano, così smette di disegnare
+[group('app')]
+stop-app:
+    adb shell input keyevent KEYCODE_HOME
+    sleep 2
+    adb shell am force-stop {{app_id}}
+
 # Elenca le aree di prova e le regioni
 [group('mappe')]
 areas:
@@ -107,9 +129,14 @@ sizes name="":
 stats name=test_area:
     cd tiles && uv run stonemark-tiles stats {{name}}
 
+# Immagini dei documenti fatte dai file della pipeline, in docs/map/img/ (senza nomi: tutte)
+[group('mappe')]
+doc-images *names:
+    cd tiles && uv run --with matplotlib --with contextily python ../scripts/doc_images.py {{names}}
+
 # Copia sul telefono i file .pmtiles di un'area di prova, e verifica che siano arrivati interi
 [group('aree di prova')]
-push-area name=test_area: emu
+push-area name=test_area: emu stop-app
     #!/usr/bin/env bash
     set -euo pipefail
     target="{{device_maps}}/{{name}}"
@@ -145,7 +172,7 @@ serve name=test_area: emu
 # Apre l'app e scarica una zona del catalogo per l'uso offline, con il suo indice (serve just serve)
 [group('online')]
 download-zone zone: emu
-    adb shell am start -S -n {{app_id}}/.MainActivity --es download_zone {{zone}}
+    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --es download_zone {{zone}}
 
 # Formatta il codice di core e tiles, senza controlli
 [group('controlli')]
