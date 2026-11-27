@@ -12,11 +12,12 @@ import org.maplibre.android.camera.CameraPosition
 fun MapScreen(
     source: MapSource,
     modifier: Modifier = Modifier,
+    camera: CameraPosition? = null,
     runBenchmark: Boolean = false,
 ) {
     when (source) {
-        is MapSource.Local -> LocalMap(source.area, modifier, runBenchmark)
-        is MapSource.Online -> OnlineMap(source, modifier)
+        is MapSource.Local -> LocalMap(source.area, modifier, camera, runBenchmark)
+        is MapSource.Online -> OnlineMap(source, modifier, camera)
     }
 }
 
@@ -24,21 +25,22 @@ fun MapScreen(
 fun LocalMap(
     area: TestAreas.Area,
     modifier: Modifier = Modifier,
+    camera: CameraPosition? = null,
     runBenchmark: Boolean = false,
 ) {
     val context = LocalContext.current
     val style = remember(area) {
         MapStyle.base(context, MapSources.local(OfflineMaps.areaFiles(context, area.name)))
     }
-    val camera = remember(area) {
-        CameraPosition.Builder()
+    val initialCamera = remember(area, camera) {
+        camera ?: CameraPosition.Builder()
             .target(area.center)
             .zoom(if (BuildConfig.PERFORMANCE_TEST) PERFORMANCE_ZOOM else area.zoom)
             .build()
     }
     MapLibreMap(
         style = style,
-        initialCamera = camera,
+        initialCamera = initialCamera,
         modifier = modifier.fillMaxSize(),
         runBenchmark = runBenchmark,
     )

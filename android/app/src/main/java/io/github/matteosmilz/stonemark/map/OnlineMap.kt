@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,10 +35,9 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
 import org.maplibre.android.maps.MapLibreMap as MapController
-import androidx.compose.runtime.setValue
 
 @Composable
-fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier) {
+fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier, camera: CameraPosition? = null) {
     val context = LocalContext.current
     val state by produceState<OnlineState>(OnlineState.Loading, source) {
         value = try {
@@ -71,37 +71,41 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier) {
         }
         is OnlineState.Ready -> Box(modifier.fillMaxSize()) {
             var map by remember { mutableStateOf<MapController?>(null) }
-            ReadyMap(current, source.downloadZone, onMapReady = { map = it })
+            ReadyMap(current, source.downloadZone, camera, onMapReady = { map = it })
             Column(Modifier.statusBarsPadding()) {
                 if (current.saved) {
-                    Banner("Senza rete: catalogo salvato del ${current.catalog.version}", MaterialTheme.colorScheme.secondaryContainer)
+                    Banner(
+                        "Senza rete: catalogo salvato del ${current.catalog.version}",
+                        MaterialTheme.colorScheme.secondaryContainer,
+                    )
                 }
                 if (BuildConfig.DEBUG) {
-                    val context = LocalContext.current
                     val service = remember(current) {
-                        SearchService(
-                            context,
-                            current.client,
-                            current.catalog,
-                            offline = current.saved
-                        )
+                        SearchService(context, current.client, current.catalog, offline = current.saved)
                     }
                     SearchBox(service, map)
                 }
             }
         }
         is OnlineState.Failed -> Box(modifier.fillMaxSize()) {
-            LocalMap(TestAreas.CURRENT)
-            Banner(
-                "Mappa online non disponibile (${current.reason}): area di prova locale",
-                MaterialTheme.colorScheme.errorContainer,
-            )
+            LocalMap(TestAreas.CURRENT, camera = camera)
+            Column(Modifier.statusBarsPadding()) {
+                Banner(
+                    "Mappa online non disponibile (${current.reason}): area di prova locale",
+                    MaterialTheme.colorScheme.errorContainer,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ReadyMap(state: OnlineState.Ready, downloadZone: String?, onMapReady: (MapController) -> Unit) {
+private fun ReadyMap(
+    state: OnlineState.Ready,
+    downloadZone: String?,
+    camera: CameraPosition?,
+    onMapReady: (MapController) -> Unit,
+) {
     val context = LocalContext.current
     LaunchedEffect(state, downloadZone) {
         if (downloadZone == null || state.saved) return@LaunchedEffect
@@ -112,9 +116,10 @@ private fun ReadyMap(state: OnlineState.Ready, downloadZone: String?, onMapReady
             ZoneDownloader.download(context, state.client, state.catalog, zone)
         }
     }
+    val initialCamera = remember(state, camera) { camera ?: startCamera(state.catalog) }
     MapLibreMap(
         style = state.style,
-        initialCamera = startCamera(state.catalog),
+        initialCamera = initialCamera,
         modifier = Modifier.fillMaxSize(),
         onMapReady = onMapReady,
     )
@@ -126,7 +131,6 @@ private fun Banner(text: String, color: Color) {
         text,
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier
-            .statusBarsPadding()
             .fillMaxWidth()
             .background(color)
             .padding(8.dp),

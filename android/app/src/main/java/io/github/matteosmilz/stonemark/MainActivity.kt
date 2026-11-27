@@ -11,6 +11,8 @@ import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import io.github.matteosmilz.stonemark.map.MapScreen
 import io.github.matteosmilz.stonemark.map.MapSource
 import io.github.matteosmilz.stonemark.map.TestAreas
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.geometry.LatLng
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,6 +26,7 @@ class MainActivity : ComponentActivity() {
             StonemarkTheme {
                 MapScreen(
                     source = source,
+                    camera = requestedCamera(),
                     runBenchmark = BuildConfig.PERFORMANCE_TEST && intent.getBooleanExtra("benchmark", false),
                 )
             }
@@ -39,4 +42,14 @@ class MainActivity : ComponentActivity() {
             else -> MapSource.Local(TestAreas.CURRENT)
         }
     }
+
+    private fun requestedCamera(): CameraPosition? {
+        val lat = intent.getFloatExtra("lat", Float.NaN)
+        val lon = intent.getFloatExtra("lon", Float.NaN)
+        if (lat.isNaN() || lon.isNaN()) return null
+        val zoom = intent.getFloatExtra("zoom", Float.NaN).takeUnless { it.isNaN() } ?: DEFAULT_ZOOM
+        return CameraPosition.Builder().target(LatLng(lat.toDouble(), lon.toDouble())).zoom(zoom.toDouble()).build()
+    }
 }
+
+private const val DEFAULT_ZOOM = 13f
