@@ -72,6 +72,11 @@ stop-app:
     sleep 2
     adb shell am force-stop {{app_id}}
 
+# Mette l'emulatore in un punto, come se il GPS lo trovasse lì (latitudine, longitudine)
+[group('app')]
+geo lat lon:
+    adb emu geo fix {{lon}} {{lat}}
+
 # Elenca le aree di prova e le regioni
 [group('mappe')]
 areas:

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Il cono della direzione del telefono: un ventaglio che parte dal centro, verso l'alto, e sfuma.
+  MapLibre lo centra sulla posizione e lo ruota con la bussola. Il blu è quello di @color/location:
+  i gradienti non leggono le risorse, va cambiato anche qui.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path android:pathData="M36,36 L18,6 Q36,-2 54,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="36"
+                android:centerY="36"
+                android:gradientRadius="34"
+                android:startColor="#992F5FB3"
+                android:endColor="#002F5FB3" />
+        </aapt:attr>
+    </path>
+</vector>

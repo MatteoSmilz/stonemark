@@ -14,12 +14,12 @@ import androidx.compose.ui.Modifier
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import org.maplibre.android.camera.CameraPosition
 
-
 @Composable
 fun MapOverlay(
     camera: CameraPosition?,
     attribution: List<String>,
     modifier: Modifier = Modifier,
+    buttons: @Composable ColumnScope.() -> Unit = {},
     top: @Composable ColumnScope.() -> Unit,
 ) {
     Box(modifier.fillMaxSize()) {
@@ -27,6 +27,11 @@ fun MapOverlay(
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = Spacing.m, vertical = Spacing.s),
             content = top,
+        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(Spacing.m),
+            content = buttons,
         )
         Column(Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(Spacing.m)) {
             val target = camera?.target
