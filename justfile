@@ -174,6 +174,11 @@ serve name=test_area: emu
 download-zone zone: emu
     adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --es download_zone {{zone}}
 
+# Apre l'app e aggiorna le zone scaricate alla versione nuova del catalogo (serve just serve)
+[group('online')]
+update-zones: emu
+    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --ez update_zones true
+
 # Formatta il codice di core e tiles, senza controlli
 [group('controlli')]
 fmt:

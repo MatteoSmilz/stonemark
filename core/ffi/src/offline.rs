@@ -3,9 +3,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use stonemark_offline::download::zone_download::{self, RemoteFile};
-use stonemark_offline::local::registry::{self, Registry, ZoneEntry};
-use stonemark_offline::local::store::Store;
-use stonemark_offline::local::version;
+use stonemark_offline::local::{
+    cleanup,
+    registry::{self, Registry, ZoneEntry},
+    store::Store,
+    version,
+};
 use stonemark_offline::ranges::ByteRange;
 use stonemark_offline::{Error, zone};
 
@@ -208,4 +211,17 @@ pub fn choose_map_version(
         needs_update: choice.needs_update,
         available_online: choice.available_online,
     })
+}
+
+#[uniffi::export]
+pub fn cleanup_offline(
+    offline_root: String,
+    in_use: String,
+    latest: String,
+) -> Result<Vec<String>, OfflineError> {
+    Ok(cleanup::cleanup(
+        Path::new(&offline_root),
+        &in_use,
+        &latest,
+    )?)
 }

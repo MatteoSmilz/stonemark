@@ -92,6 +92,17 @@ impl Registry {
             .map(|zone| zone.version.as_str())
             .collect()
     }
+
+    pub fn remove_superseded(&mut self, in_use: &str) {
+        let current: BTreeSet<String> = self
+            .zones
+            .iter()
+            .filter(|zone| zone.version == in_use)
+            .map(|zone| zone.id.clone())
+            .collect();
+        self.zones
+            .retain(|zone| zone.version == in_use || !current.contains(&zone.id));
+    }
 }
 
 pub fn now() -> u64 {
@@ -141,5 +152,20 @@ mod tests {
         registry.record(entry("piemonte", "a"));
         registry.save(&dir).unwrap();
         assert_eq!(Registry::load(&dir).unwrap(), registry);
+    }
+
+    #[test]
+    fn after_the_switch_the_old_entries_of_updated_zones_go_away() {
+        let mut registry = Registry::default();
+        registry.record(entry("aosta", "a"));
+        registry.record(entry("aosta", "b"));
+        registry.record(entry("piemonte", "a"));
+        registry.remove_superseded("b");
+        let left: Vec<(&str, &str)> = registry
+            .zones()
+            .iter()
+            .map(|zone| (zone.id.as_str(), zone.version.as_str()))
+            .collect();
+        assert_eq!(left, [("aosta", "b"), ("piemonte", "a")]);
     }
 }

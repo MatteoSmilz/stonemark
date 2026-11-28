@@ -70,6 +70,7 @@ terminale.
 ## Provare le zone offline
 
     just download-zone <zona>   # scarica una zona del catalogo servito, con il suo indice
+    just update-zones           # aggiorna le zone scaricate alla versione nuova del catalogo
 
 Poi, per provarla senza rete, fermare Caddy oppure attivare la modalità aereo, e riaprire l'app:
 

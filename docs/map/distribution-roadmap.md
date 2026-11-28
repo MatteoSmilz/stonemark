@@ -90,10 +90,15 @@ Vedi [`decisions/map-distribution-online.md`](../decisions/map-distribution-onli
   scaricate: l'app resta sulla versione vecchia finché tutte le zone non sono aggiornate, e le
   aggiorna da sola con il Wi-Fi o su richiesta. L'hosting conserva le ultime due versioni.
   Rigenerazione dell'Italia una volta al mese.
-  - [ ] 10.1 Registro delle zone scaricate (versione, data, peso).
-  - [ ] 10.2 Versione in uso: la più recente con cui tutte le zone scaricate funzionano.
-  - [ ] 10.3 Aggiornamento di una zona: download nella versione nuova, passaggio, cancellazione della
-    versione vecchia quando nessuna zona la usa più.
+  - [x] 10.1 Registro delle zone scaricate (`files/offline/zones.json`, scritto dal core a ogni download
+    completato): zona, versione, data, peso.
+  - [x] 10.2 Versione in uso: la più recente in cui ci sono tutte le zone scaricate, anche se non più
+    pubblicata (fuori casa contano le zone offline più della mappa online). L'app tiene un catalogo
+    per versione; il catalogo elenca le versioni pubblicate; ripubblicare gli stessi file mantiene il
+    nome della versione.
+  - [x] 10.3 Aggiornamento delle zone nella versione nuova, passaggio quando ci sono tutte, pulizia
+    all'avvio di voci, cartelle, cataloghi e indici delle versioni che non servono più. Per ora su
+    richiesta (`just update-zones`); automatico con il Wi-Fi nella fase 4, con WorkManager.
   - [ ] 10.4 Rigenerazione periodica e pubblicazione (dipende dall'hosting); estratti aggiornati con i
     diff giornalieri invece che riscaricati.
 

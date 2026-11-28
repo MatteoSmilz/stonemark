@@ -15,7 +15,7 @@ import uniffi.stonemark_ffi.ZoneDownload
 import uniffi.stonemark_ffi.ZoneDownloadListener
 import uniffi.stonemark_ffi.ZoneFile
 import uniffi.stonemark_ffi.ZoneRequest
-import uniffi.stonemark_ffi.downloadedZones
+import kotlin.coroutines.cancellation.CancellationException
 
 object ZoneDownloader {
     const val TAG = "StonemarkOffline"
@@ -30,7 +30,7 @@ object ZoneDownloader {
         return File(directory(context, version), "search/$name").takeIf { it.exists() }
     }
 
-    suspend fun download(context: Context, client: CatalogClient, catalog: Catalog, zone: Zone) =
+    suspend fun download(context: Context, client: CatalogClient, catalog: Catalog, zone: Zone): Boolean =
         withContext(Dispatchers.IO) {
             val files = catalog.files.map { (layer, file) ->
                 ZoneFile(layer = layer, url = client.fileUrl(file).toString(), size = file.size.toULong())
@@ -48,18 +48,22 @@ object ZoneDownloader {
                 offlineRoot = offlineRoot(context).absolutePath,
             )
             val download = ZoneDownload()
-            coroutineContext.job.invokeOnCompletion { download.cancel() }
             val started = SystemClock.elapsedRealtime()
             Log.i(TAG, "${zone.id}: inizio")
+            val cancelOnClose = coroutineContext.job.invokeOnCompletion { cause ->
+                if (cause is CancellationException) download.cancel()
+            }
             try {
                 download.run(request, Listener(zone.id))
                 OfflineFiles.reload()
-                downloadedZones(offlineRoot(context).absolutePath).forEach { entry ->
-                    Log.i(TAG, "registro: ${entry.id} versione ${entry.version}, ${entry.size / MB} MB")
-                }
+                val seconds = (SystemClock.elapsedRealtime() - started) / 1000.0
+                Log.i(TAG, "${zone.id}: completata in $seconds s")
+                true
             } catch (error: OfflineException) {
                 Log.e(TAG, "${zone.id}: ${error.message}", error)
+                false
             } finally {
+                cancelOnClose.dispose()
                 download.destroy()
             }
         }

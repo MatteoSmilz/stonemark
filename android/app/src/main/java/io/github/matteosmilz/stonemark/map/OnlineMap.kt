@@ -1,5 +1,8 @@
 package io.github.matteosmilz.stonemark.map
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -28,6 +31,7 @@ import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.CatalogStore
 import io.github.matteosmilz.stonemark.offline.OfflineFiles
 import io.github.matteosmilz.stonemark.offline.ZoneDownloader
+import io.github.matteosmilz.stonemark.offline.ZoneUpdater
 import io.github.matteosmilz.stonemark.search.SearchBox
 import io.github.matteosmilz.stonemark.search.SearchService
 import kotlin.coroutines.cancellation.CancellationException
@@ -72,6 +76,7 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier, camera: C
                     (if (choice.needsUpdate) ", zone da aggiornare alla ${latest.version}" else "") +
                     (if (!choice.availableOnline) ", non più pubblicata" else ""),
             )
+            ZoneUpdater.cleanup(context, inUse = catalog.version, latest = latest.version)
             OfflineFiles.install(context, client, catalog)
             val (styleUrl, style) = MapStyle.inFile(context, MapSources.online(client, catalog))
             OnlineState.Ready(catalog, latest, client, styleUrl, style, saved)
@@ -89,7 +94,7 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier, camera: C
         }
         is OnlineState.Ready -> Box(modifier.fillMaxSize()) {
             var map by remember { mutableStateOf<MapController?>(null) }
-            ReadyMap(current, source.downloadZone, camera, onMapReady = { map = it })
+            ReadyMap(current, source, camera, onMapReady = { map = it })
             Column(Modifier.statusBarsPadding()) {
                 if (current.saved) {
                     Banner(
@@ -120,18 +125,34 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier, camera: C
 @Composable
 private fun ReadyMap(
     state: OnlineState.Ready,
-    downloadZone: String?,
+    source: MapSource.Online,
     camera: CameraPosition?,
     onMapReady: (MapController) -> Unit,
 ) {
     val context = LocalContext.current
-    LaunchedEffect(state, downloadZone) {
-        if (downloadZone == null || state.saved) return@LaunchedEffect
-        val zone = state.catalog.zones.find { it.id == downloadZone }
-        if (zone == null) {
-            Log.e(ZoneDownloader.TAG, "Zona $downloadZone non presente nel catalogo")
-        } else {
-            ZoneDownloader.download(context, state.client, state.catalog, zone)
+    LaunchedEffect(state, source) {
+        if (state.saved) return@LaunchedEffect
+        val zoneId = source.downloadZone
+        if (zoneId != null) {
+            val zone = state.catalog.zones.find { it.id == zoneId }
+            if (zone == null) {
+                Log.e(ZoneDownloader.TAG, "Zona $zoneId non presente nel catalogo")
+            } else {
+                ZoneDownloader.download(context, state.client, state.catalog, zone)
+            }
+        }
+        if (source.updateZones && state.catalog.version != state.latest.version) {
+            if (ZoneUpdater.update(context, state.client, state.latest)) {
+                Log.i(TAG, "Zone aggiornate alla ${state.latest.version}: ricarico la mappa")
+                val activity = context.findActivity()
+                if (activity == null) {
+                    Log.w(TAG, "Nessuna attività da ricreare: riapri l'app")
+                } else {
+                    activity.recreate()
+                }
+            } else {
+                Log.w(TAG, "Aggiornamento non completo: resta la versione ${state.catalog.version}")
+            }
         }
     }
     val initialCamera = remember(state, camera) { camera ?: startCamera(state.catalog) }
@@ -177,6 +198,12 @@ private sealed interface OnlineState {
         val saved: Boolean,
     ) : OnlineState
     data class Failed(val reason: String) : OnlineState
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 private const val TAG = "StonemarkOnline"
