@@ -1,7 +1,7 @@
 import argparse
 
 from stonemark_tiles.common import areas, config, download, progress, regions
-from stonemark_tiles.osm import catalog, profile, stats
+from stonemark_tiles.osm import catalog, profile, stats, updates
 from stonemark_tiles.search import build as search_build
 from stonemark_tiles.terrain import contours, dem, hillshade
 
@@ -88,6 +88,10 @@ def run_search(args: argparse.Namespace) -> None:
         print(f"Creato {output}")
 
 
+def run_update_osm(args: argparse.Namespace) -> None:
+    updates.update_extract(args.area.osm)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="stonemark-tiles",
@@ -108,6 +112,11 @@ def main() -> None:
         ("stats", "statistiche dei tasselli di osm.pmtiles di un'area", run_stats),
         ("publish", "prepara la cartella da pubblicare (catalogo e file) di un'area", run_publish),
         ("search", "indici di ricerca per nome dell'area, uno per zona", run_search),
+        (
+            "update-osm",
+            "aggiorna gli estratti OSM di un'area con le modifiche giornaliere",
+            run_update_osm,
+        ),
     ]
     for name, help_text, handler in area_commands:
         command = commands.add_parser(name, help=help_text)

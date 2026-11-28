@@ -86,7 +86,7 @@ Vedi [`decisions/map-distribution-online.md`](../decisions/map-distribution-onli
   risultati sono tutti della stessa classe, importanza dei rifugi (posti letto, Wikipedia), avviso
   mentre si scarica l'indice di una zona online. Più avanti: ricerca su tutta l'Italia con un indice
   nazionale letto a pezzi, sentieri per numero e per nome.
-- [ ] 10. **Aggiornamenti**. Le zone scaricate funzionano solo con la versione con cui sono state
+- [x] 10. **Aggiornamenti**. Le zone scaricate funzionano solo con la versione con cui sono state
   scaricate: l'app resta sulla versione vecchia finché tutte le zone non sono aggiornate, e le
   aggiorna da sola con il Wi-Fi o su richiesta. L'hosting conserva le ultime due versioni.
   Rigenerazione dell'Italia una volta al mese.
@@ -99,8 +99,10 @@ Vedi [`decisions/map-distribution-online.md`](../decisions/map-distribution-onli
   - [x] 10.3 Aggiornamento delle zone nella versione nuova, passaggio quando ci sono tutte, pulizia
     all'avvio di voci, cartelle, cataloghi e indici delle versioni che non servono più. Per ora su
     richiesta (`just update-zones`); automatico con il Wi-Fi nella fase 4, con WorkManager.
-  - [ ] 10.4 Rigenerazione periodica e pubblicazione (dipende dall'hosting); estratti aggiornati con i
-    diff giornalieri invece che riscaricati.
+  - [x] 10.4 Versioni pubblicate congelate (collegamenti fisici), le ultime due conservate; estratti
+    aggiornati con le modifiche giornaliere di Geofabrik (`just update-osm`), rigenerazione completa in
+    un comando (`just refresh italia`). Da fare con l'hosting: caricamento, e la rigenerazione mensile
+    con un timer.
 
 ## Misure
 | Area | Superficie | Tempo | `osm` | `hillshade` | `contours` | Totale |

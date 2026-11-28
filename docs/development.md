@@ -36,6 +36,8 @@ con `adb logcat -s StonemarkOffline:V` anche ogni richiesta, "locale" o "rete"),
     just contours <area>    # solo le curve
     just sizes <area>       # il peso dei file
     just stats <area>       # il peso dei tasselli OSM per layer e zoom
+    just update-osm <area>  # aggiorna gli estratti OSM con le modifiche giornaliere
+    just refresh italia     # aggiornamento degli estratti, generazione e pubblicazione: circa 3 ore
 
 Le aree sono quelle di `tiles/areas.toml` (aree di prova, un riquadro) e `tiles/regions.toml` (regioni
 dal loro confine, e `italia`). Le cose da sapere:
@@ -56,6 +58,8 @@ dal loro confine, e `italia`). Le cose da sapere:
   (`tiles/build/<regione>/boundary.*`), perché non si rigenera da solo;
 - **gli estratti composti** (`tiles/extracts.toml`) scaricano più estratti di Geofabrik: vanno scaricati
   lo stesso giorno, quindi per aggiornarli si cancellano tutti da `tiles/data/geofabrik/`.
+- **gli estratti si aggiornano** con `just update-osm`, che scarica solo le modifiche dei giorni passati
+  e le applica a tutte le sorgenti di un estratto composto insieme: non serve riscaricarli.
 
 ## Pubblicare e provare la mappa online
 

@@ -1,6 +1,8 @@
 import hashlib
 import json
 import math
+import os
+import shutil
 from datetime import date
 from pathlib import Path
 
@@ -49,16 +51,14 @@ def publish(area_name: str) -> Path:
     for path in search_paths:
         digests[f"search/{path.name}"] = sha256(path)
     combined = hashlib.sha256("".join(digests[key] for key in sorted(digests)).encode()).hexdigest()
-    version = existing_version(publish_dir, combined[:VERSION_HASH_LENGTH]) or (
-        f"{date.today().isoformat()}-{combined[:VERSION_HASH_LENGTH]}"
-    )
+    digest = combined[:VERSION_HASH_LENGTH]
+    version = existing_version(publish_dir, digest) or f"{date.today().isoformat()}-{digest}"
 
     version_dir = publish_dir / version
-    version_dir.mkdir(parents=True, exist_ok=True)
     files = {}
     for layer in LAYERS:
         source = work_dir / f"{layer}.pmtiles"
-        link(version_dir / source.name, Path("..", "..", source.name))
+        freeze(source, version_dir / source.name)
         files[layer] = {
             "url": f"{version}/{source.name}",
             "size": source.stat().st_size,
@@ -66,10 +66,8 @@ def publish(area_name: str) -> Path:
         }
 
     search_files = {}
-    if search_paths:
-        (version_dir / "search").mkdir(exist_ok=True)
     for path in search_paths:
-        link(version_dir / "search" / path.name, Path("..", "..", "..", "search", path.name))
+        freeze(path, version_dir / "search" / path.name)
         search_files[path.stem] = {
             "url": f"{version}/search/{path.name}",
             "size": path.stat().st_size,
@@ -77,22 +75,28 @@ def publish(area_name: str) -> Path:
         }
 
     progress.phase("catalogo: zone")
+    versions = published_versions(publish_dir, version)
     catalog = {
         "schema": SCHEMA,
         "version": version,
-        "versions": published_versions(publish_dir, version),
+        "versions": versions,
         "files": files,
         "zones": zone_entries(work_dir, search_files),
         "attribution": ATTRIBUTION,
     }
     output = publish_dir / "catalog.json"
     output.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
+    remove_old_versions(publish_dir, versions)
     return output
 
 
-def link(path: Path, target: Path) -> None:
-    path.unlink(missing_ok=True)
-    path.symlink_to(target)
+def freeze(source: Path, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.unlink(missing_ok=True)
+    try:
+        os.link(source, target)
+    except OSError:
+        shutil.copy2(source, target)
 
 
 def check_zooms(work_dir: Path) -> None:
@@ -178,6 +182,13 @@ def published_versions(publish_dir: Path, current: str) -> list[str]:
         reverse=True,
     )
     return [current, *(path.name for path in previous)][:KEEP_VERSIONS]
+
+
+def remove_old_versions(publish_dir: Path, keep: list[str]) -> None:
+    for path in publish_dir.iterdir():
+        if path.is_dir() and path.name not in keep:
+            shutil.rmtree(path)
+            progress.note(f"versione {path.name} tolta dalla pubblicazione")
 
 
 def existing_version(publish_dir: Path, digest: str) -> str | None:

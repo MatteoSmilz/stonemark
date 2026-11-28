@@ -21,7 +21,10 @@ publish/
             …
 ```
 
-I file nella cartella della versione sono collegamenti simbolici ai file dell'area, non copie.
+I file nella cartella della versione sono collegamenti fisici ai file dell'area (un secondo nome per lo
+stesso contenuto, senza spazio in più). La pipeline sostituisce i suoi file invece di riscriverli, quindi
+una versione pubblicata resta com'era anche dopo una nuova generazione, e le zone scaricate da lei
+restano valide. `publish` tiene le ultime due versioni e cancella le cartelle più vecchie.
 
 Prima di pubblicare, `publish` controlla che ogni file abbia gli zoom attesi (OSM 0–14, ombreggiatura
 8–14, curve 11–13): un file di una generazione non finita ferma la pubblicazione.

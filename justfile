@@ -134,6 +134,15 @@ stats name=test_area:
 doc-images *names:
     cd tiles && uv run --group docs python ../scripts/doc_images.py {{names}}
 
+# Aggiorna gli estratti OSM di un'area con le modifiche giornaliere di Geofabrik
+[group('mappe')]
+update-osm name=test_area:
+    cd tiles && uv run stonemark-tiles update-osm {{name}}
+
+# La rigenerazione periodica: estratti aggiornati, generazione, pubblicazione (l'Italia: circa 3 ore)
+[group('mappe')]
+refresh name="italia": (update-osm name) (area name) (publish name)
+
 # Copia sul telefono i file .pmtiles di un'area di prova, e verifica che siano arrivati interi
 [group('aree di prova')]
 push-area name=test_area: emu stop-app

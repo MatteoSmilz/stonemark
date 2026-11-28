@@ -1,7 +1,13 @@
 import numpy
 from shapely.geometry import box
 
-from stonemark_tiles.osm.catalog import EXPECTED_ZOOMS, existing_version, tile_bounds, zoom_problems
+from stonemark_tiles.osm.catalog import (
+    EXPECTED_ZOOMS,
+    existing_version,
+    freeze,
+    tile_bounds,
+    zoom_problems,
+)
 
 
 def test_bounds_of_the_whole_world_tile():
@@ -33,3 +39,17 @@ def test_the_same_files_keep_the_name_of_their_first_publication(tmp_path):
     (tmp_path / "2026-11-28-511a8c59").mkdir()
     assert existing_version(tmp_path, "903d7748") == "2026-11-27-903d7748"
     assert existing_version(tmp_path, "aaaaaaaa") is None
+
+
+def test_a_published_file_keeps_its_content_when_the_pipeline_replaces_it(tmp_path):
+    source = tmp_path / "osm.pmtiles"
+    source.write_text("prima")
+    published = tmp_path / "publish" / "v1" / "osm.pmtiles"
+    freeze(source, published)
+
+    replacement = tmp_path / "osm.tmp.pmtiles"
+    replacement.write_text("dopo")
+    replacement.replace(source)
+
+    assert published.read_text() == "prima"
+    assert source.read_text() == "dopo"
