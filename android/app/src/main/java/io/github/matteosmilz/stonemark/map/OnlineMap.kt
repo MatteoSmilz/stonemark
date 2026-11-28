@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,8 @@ import io.github.matteosmilz.stonemark.BuildConfig
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.CatalogStore
+import io.github.matteosmilz.stonemark.map.screen.MapOverlay
+import io.github.matteosmilz.stonemark.map.screen.SearchBar
 import io.github.matteosmilz.stonemark.offline.OfflineFiles
 import io.github.matteosmilz.stonemark.offline.ZoneDownloader
 import io.github.matteosmilz.stonemark.offline.ZoneUpdater
@@ -94,21 +97,26 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier, camera: C
         }
         is OnlineState.Ready -> Box(modifier.fillMaxSize()) {
             var map by remember { mutableStateOf<MapController?>(null) }
-            ReadyMap(current, source, camera, onMapReady = { map = it })
-            Column(Modifier.statusBarsPadding()) {
+            var cameraNow by remember { mutableStateOf<CameraPosition?>(null) }
+            var searching by remember { mutableStateOf(false) }
+            val service = remember(current) {
+                SearchService(context, current.client, current.catalog, offline = current.saved)
+            }
+            ReadyMap(current, source, camera, onMapReady = { map = it }, onCameraChange = { cameraNow = it })
+            MapOverlay(camera = cameraNow, attribution = current.catalog.attribution) {
+                if (searching) {
+                    SearchBox(service, map, onClose = { searching = false })
+                } else {
+                    SearchBar(onClick = { searching = true })
+                }
                 if (current.saved) {
                     Banner(
                         "Senza rete: catalogo salvato del ${current.catalog.version}",
                         MaterialTheme.colorScheme.secondaryContainer,
                     )
                 }
-                if (BuildConfig.DEBUG) {
-                    val service = remember(current) {
-                        SearchService(context, current.client, current.catalog, offline = current.saved)
-                    }
-                    SearchBox(service, map)
-                }
             }
+            BackHandler(enabled = searching) { searching = false }
         }
         is OnlineState.Failed -> Box(modifier.fillMaxSize()) {
             LocalMap(TestAreas.CURRENT, camera = camera)
@@ -128,6 +136,7 @@ private fun ReadyMap(
     source: MapSource.Online,
     camera: CameraPosition?,
     onMapReady: (MapController) -> Unit,
+    onCameraChange: (CameraPosition) -> Unit,
 ) {
     val context = LocalContext.current
     LaunchedEffect(state, source) {
@@ -161,6 +170,7 @@ private fun ReadyMap(
         initialCamera = initialCamera,
         modifier = Modifier.fillMaxSize(),
         onMapReady = onMapReady,
+        onCameraChange = onCameraChange,
     )
 }
 

@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import io.github.matteosmilz.stonemark.BuildConfig
 import io.github.matteosmilz.stonemark.map.MapBenchmark
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import io.github.matteosmilz.stonemark.map.MapScreen

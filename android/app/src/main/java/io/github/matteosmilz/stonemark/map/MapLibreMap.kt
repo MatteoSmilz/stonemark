@@ -17,6 +17,7 @@ fun MapLibreMap(
     modifier: Modifier = Modifier,
     runBenchmark: Boolean = false,
     onMapReady: (MapController) -> Unit = {},
+    onCameraChange: (CameraPosition) -> Unit = {},
 ) {
     val mapView = rememberMapViewWithLifecycle()
 
@@ -29,6 +30,11 @@ fun MapLibreMap(
             }
             map.cameraPosition = initialCamera
             map.prefetchZoomDelta = PREFETCH_ZOOM_DELTA
+            map.uiSettings.isLogoEnabled = false
+            map.uiSettings.isAttributionEnabled = false
+            map.uiSettings.isCompassEnabled = false
+            map.addOnCameraMoveListener { onCameraChange(map.cameraPosition) }
+            onCameraChange(map.cameraPosition)
             onMapReady(map)
         }
     }
