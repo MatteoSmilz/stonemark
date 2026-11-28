@@ -53,7 +53,6 @@ Aspetto (`docs/design/map/`):
 - [x] Aree abitate ed edifici
 - [x] Mappa completa (`docs/map/completion-roadmap.md`)
 - [x] Velocità della mappa (`docs/map/performance-roadmap.md`)
-- [ ] Stile scuro
 
 Aree di test (`tiles/areas.toml`):
 - [x] Gran Paradiso: alta montagna, ghiacciai
@@ -67,7 +66,7 @@ Distribuzione (`docs/map/distribution-roadmap.md`):
 - [x] Catalogo e pubblicazione
 - [x] Mappa online e zone offline (copia parziale nel core Rust, intercettore nell'app)
 - [x] Ricerca per nome, online e offline (motore nel core Rust)
-- [ ] Aggiornamenti delle zone scaricate
+- [x] Aggiornamenti delle zone scaricate
 - [ ] Hosting dei file (richiede un genitore per l'account)
 
 Verifica: chi va in montagna guarda la mappa e la preferisce a quella che usa.
@@ -116,6 +115,7 @@ Verifica: si pianifica un giro vero e lo si fa seguendo l'app.
 - [ ] Accessibilità: testo ingrandito, contrasto, TalkBack
 - [ ] Traduzioni italiano e inglese
 - [ ] Prestazioni su telefoni economici
+- [ ] Stile scuro della mappa
 - [ ] Segnalazione degli arresti anomali (ACRA, con consenso)
 - [ ] Test automatici delle schermate principali
 - [ ] Screenshot per gli store
