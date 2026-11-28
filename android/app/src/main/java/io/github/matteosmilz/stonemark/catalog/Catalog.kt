@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObject
 data class Catalog(
     val schema: Int,
     val version: String,
+    val versions: List<String> = emptyList(),
     val files: Map<String, CatalogFile>,
     val zones: List<Zone>,
     val attribution: List<String>,

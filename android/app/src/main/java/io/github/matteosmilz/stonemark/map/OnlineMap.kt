@@ -34,6 +34,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
+import uniffi.stonemark_ffi.chooseMapVersion
 import org.maplibre.android.maps.MapLibreMap as MapController
 
 @Composable
@@ -43,20 +44,37 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier, camera: C
         value = try {
             val client = CatalogClient(source.catalogUrl)
             val store = CatalogStore(context)
-            val (catalog, saved) = try {
+            val (latest, saved) = try {
                 val text = client.fetchText()
-                store.save(text)
-                CatalogClient.parse(text) to false
+                val catalog = CatalogClient.parse(text)
+                store.save(text, catalog.version)
+                catalog to false
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                val text = store.load() ?: throw error
+                val text = store.loadLatest() ?: throw error
                 Log.w(TAG, "Catalogo non raggiungibile, uso quello salvato", error)
                 CatalogClient.parse(text) to true
             }
+            val choice = chooseMapVersion(
+                ZoneDownloader.offlineRoot(context).absolutePath,
+                latest.version,
+                latest.versions,
+            )
+            val catalog = if (choice.version == latest.version) {
+                latest
+            } else {
+                store.load(choice.version)?.let(CatalogClient::parse) ?: latest
+            }
+            Log.i(
+                TAG,
+                "Versione in uso ${catalog.version}" +
+                    (if (choice.needsUpdate) ", zone da aggiornare alla ${latest.version}" else "") +
+                    (if (!choice.availableOnline) ", non più pubblicata" else ""),
+            )
             OfflineFiles.install(context, client, catalog)
             val (styleUrl, style) = MapStyle.inFile(context, MapSources.online(client, catalog))
-            OnlineState.Ready(catalog, client, styleUrl, style, saved)
+            OnlineState.Ready(catalog, latest, client, styleUrl, style, saved)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -152,6 +170,7 @@ private sealed interface OnlineState {
     data object Loading : OnlineState
     data class Ready(
         val catalog: Catalog,
+        val latest: Catalog,
         val client: CatalogClient,
         val styleUrl: String,
         val style: Style.Builder,

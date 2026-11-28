@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use stonemark_offline::download::zone_download::{self, RemoteFile};
 use stonemark_offline::local::registry::{self, Registry, ZoneEntry};
 use stonemark_offline::local::store::Store;
+use stonemark_offline::local::version;
 use stonemark_offline::ranges::ByteRange;
 use stonemark_offline::{Error, zone};
 
@@ -185,4 +186,26 @@ pub fn downloaded_zones(offline_root: String) -> Result<Vec<DownloadedZone>, Off
             size: zone.size,
         })
         .collect())
+}
+
+#[derive(uniffi::Record)]
+pub struct MapVersion {
+    pub version: String,
+    pub needs_update: bool,
+    pub available_online: bool,
+}
+
+#[uniffi::export]
+pub fn choose_map_version(
+    offline_root: String,
+    latest: String,
+    available: Vec<String>,
+) -> Result<MapVersion, OfflineError> {
+    let registry = Registry::load(Path::new(&offline_root))?;
+    let choice = version::choose(&registry, &latest, &available);
+    Ok(MapVersion {
+        version: choice.version,
+        needs_update: choice.needs_update,
+        available_online: choice.available_online,
+    })
 }

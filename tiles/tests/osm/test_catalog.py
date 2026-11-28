@@ -1,7 +1,7 @@
 import numpy
 from shapely.geometry import box
 
-from stonemark_tiles.osm.catalog import EXPECTED_ZOOMS, tile_bounds, zoom_problems
+from stonemark_tiles.osm.catalog import EXPECTED_ZOOMS, existing_version, tile_bounds, zoom_problems
 
 
 def test_bounds_of_the_whole_world_tile():
@@ -26,3 +26,10 @@ def test_complete_files_pass_and_a_hillshade_with_only_zoom_14_is_stopped():
 def test_expected_zooms_follow_the_pipeline():
     assert EXPECTED_ZOOMS["hillshade"] == (8, 14)
     assert EXPECTED_ZOOMS["contours"] == (11, 13)
+
+
+def test_the_same_files_keep_the_name_of_their_first_publication(tmp_path):
+    (tmp_path / "2026-11-27-903d7748").mkdir()
+    (tmp_path / "2026-11-28-511a8c59").mkdir()
+    assert existing_version(tmp_path, "903d7748") == "2026-11-27-903d7748"
+    assert existing_version(tmp_path, "aaaaaaaa") is None

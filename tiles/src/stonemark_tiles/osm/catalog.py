@@ -29,6 +29,7 @@ EXPECTED_ZOOMS = {
         max(zooms[1] for zooms in contours.LAYER_ZOOMS.values()),
     ),
 }
+KEEP_VERSIONS = 2
 
 
 def publish(area_name: str) -> Path:
@@ -48,7 +49,9 @@ def publish(area_name: str) -> Path:
     for path in search_paths:
         digests[f"search/{path.name}"] = sha256(path)
     combined = hashlib.sha256("".join(digests[key] for key in sorted(digests)).encode()).hexdigest()
-    version = f"{date.today().isoformat()}-{combined[:VERSION_HASH_LENGTH]}"
+    version = existing_version(publish_dir, combined[:VERSION_HASH_LENGTH]) or (
+        f"{date.today().isoformat()}-{combined[:VERSION_HASH_LENGTH]}"
+    )
 
     version_dir = publish_dir / version
     version_dir.mkdir(parents=True, exist_ok=True)
@@ -77,6 +80,7 @@ def publish(area_name: str) -> Path:
     catalog = {
         "schema": SCHEMA,
         "version": version,
+        "versions": published_versions(publish_dir, version),
         "files": files,
         "zones": zone_entries(work_dir, search_files),
         "attribution": ATTRIBUTION,
@@ -165,3 +169,23 @@ def tile_bounds(z, x, y):
 def rounded_geojson(shape) -> dict:
     rounded = shapely.set_precision(shape, 10**-ZONE_DECIMALS)
     return json.loads(shapely.to_geojson(rounded))
+
+
+def published_versions(publish_dir: Path, current: str) -> list[str]:
+    previous = sorted(
+        (path for path in publish_dir.iterdir() if path.is_dir() and path.name != current),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    return [current, *(path.name for path in previous)][:KEEP_VERSIONS]
+
+
+def existing_version(publish_dir: Path, digest: str) -> str | None:
+    if not publish_dir.exists():
+        return None
+    matches = sorted(
+        path.name
+        for path in publish_dir.iterdir()
+        if path.is_dir() and path.name.endswith(f"-{digest}")
+    )
+    return matches[0] if matches else None

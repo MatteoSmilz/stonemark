@@ -64,6 +64,7 @@ Il catalogo è compatto, senza spazi: per leggerlo, `jq . catalog.json`.
 |---|---|
 | `schema` | versione del formato del catalogo; l'app rifiuta un catalogo con una versione che non conosce |
 | `version` | versione della mappa (vedi sopra) |
+| `versions` | le versioni ancora pubblicate, dalla più recente (questa compresa, al massimo due): l'app può restare su una versione precedente finché non ha aggiornato le sue zone |
 | `files` | i tre file PMTiles: indirizzo, dimensione in byte, impronta SHA-256 |
 | `zones` | le zone già pronte: le regioni di `regions.toml` con `zone = true` |
 | `zones[].bounds` | ovest, sud, est, nord, in gradi |
