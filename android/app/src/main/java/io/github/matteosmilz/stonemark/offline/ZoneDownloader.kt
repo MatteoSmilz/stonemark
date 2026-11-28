@@ -15,12 +15,15 @@ import uniffi.stonemark_ffi.ZoneDownload
 import uniffi.stonemark_ffi.ZoneDownloadListener
 import uniffi.stonemark_ffi.ZoneFile
 import uniffi.stonemark_ffi.ZoneRequest
+import uniffi.stonemark_ffi.downloadedZones
 
 object ZoneDownloader {
     const val TAG = "StonemarkOffline"
     const val SEARCH_LAYER = "search"
 
-    fun directory(context: Context, version: String) = File(context.filesDir, "offline/$version")
+    fun directory(context: Context, version: String) = File(offlineRoot(context), version)
+
+    fun offlineRoot(context: Context) = File(context.filesDir, "offline")
 
     fun searchIndex(context: Context, version: String, zone: Zone): File? {
         val name = zone.search?.url?.substringAfterLast('/') ?: return null
@@ -33,12 +36,16 @@ object ZoneDownloader {
                 ZoneFile(layer = layer, url = client.fileUrl(file).toString(), size = file.size.toULong())
             }
             val request = ZoneRequest(
+                zoneId = zone.id,
+                zoneName = zone.name,
+                version = catalog.version,
+                downloadSize = zone.downloadSize.toULong(),
                 files = files,
                 search = zone.search?.let { file ->
                     ZoneFile(layer = SEARCH_LAYER, url = client.fileUrl(file).toString(), size = file.size.toULong())
                 },
                 boundaryGeojson = zone.boundary.toString(),
-                directory = directory(context, catalog.version).absolutePath,
+                offlineRoot = offlineRoot(context).absolutePath,
             )
             val download = ZoneDownload()
             coroutineContext.job.invokeOnCompletion { download.cancel() }
@@ -47,8 +54,9 @@ object ZoneDownloader {
             try {
                 download.run(request, Listener(zone.id))
                 OfflineFiles.reload()
-                val seconds = (SystemClock.elapsedRealtime() - started) / 1000.0
-                Log.i(TAG, "${zone.id}: completata in $seconds s")
+                downloadedZones(offlineRoot(context).absolutePath).forEach { entry ->
+                    Log.i(TAG, "registro: ${entry.id} versione ${entry.version}, ${entry.size / MB} MB")
+                }
             } catch (error: OfflineException) {
                 Log.e(TAG, "${zone.id}: ${error.message}", error)
             } finally {

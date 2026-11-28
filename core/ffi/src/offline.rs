@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use stonemark_offline::download::zone_download::{self, RemoteFile};
+use stonemark_offline::local::registry::{self, Registry, ZoneEntry};
 use stonemark_offline::local::store::Store;
 use stonemark_offline::ranges::ByteRange;
 use stonemark_offline::{Error, zone};
@@ -14,13 +15,16 @@ pub struct ZoneFile {
     pub size: u64,
 }
 
-/// Cosa scaricare e dove.
 #[derive(uniffi::Record)]
 pub struct ZoneRequest {
+    pub zone_id: String,
+    pub zone_name: String,
+    pub version: String,
+    pub download_size: u64,
     pub files: Vec<ZoneFile>,
     pub search: Option<ZoneFile>,
     pub boundary_geojson: String,
-    pub directory: String,
+    pub offline_root: String,
 }
 
 #[uniffi::export(with_foreign)]
@@ -92,12 +96,22 @@ impl ZoneDownload {
             &files,
             search.as_ref(),
             &area,
-            Path::new(&request.directory),
+            &Path::new(&request.offline_root).join(&request.version),
             &self.cancelled,
             &mut |layer, progress| {
                 listener.on_progress(layer.to_owned(), progress.done, progress.total)
             },
         )?;
+        let root = Path::new(&request.offline_root);
+        let mut registry = Registry::load(root)?;
+        registry.record(ZoneEntry {
+            id: request.zone_id,
+            name: request.zone_name,
+            version: request.version,
+            downloaded_at: registry::now(),
+            size: request.download_size,
+        });
+        registry.save(root)?;
         Ok(())
     }
 }
@@ -146,4 +160,29 @@ impl OfflineStore {
             .unwrap_or_else(PoisonError::into_inner)
             .reload();
     }
+}
+
+#[derive(uniffi::Record)]
+pub struct DownloadedZone {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub downloaded_at: u64,
+    pub size: u64,
+}
+
+#[uniffi::export]
+pub fn downloaded_zones(offline_root: String) -> Result<Vec<DownloadedZone>, OfflineError> {
+    let registry = Registry::load(Path::new(&offline_root))?;
+    Ok(registry
+        .zones()
+        .iter()
+        .map(|zone| DownloadedZone {
+            id: zone.id.clone(),
+            name: zone.name.clone(),
+            version: zone.version.clone(),
+            downloaded_at: zone.downloaded_at,
+            size: zone.size,
+        })
+        .collect())
 }
