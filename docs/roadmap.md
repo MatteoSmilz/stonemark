@@ -79,16 +79,11 @@ La schermata:
 - [x] Schermata della mappa secondo le bozze, con l'attribuzione delle fonti sempre visibile
 - [x] Posizione: permesso chiesto al primo tocco sul pulsante, con spiegazione; punto, precisione,
       mappa che segue e bussola
-- [ ] Scala, rotazione con ritorno al nord, selettore dei livelli (ombreggiatura, curve)
+- [x] Scala, rotazione con ritorno al nord, selettore dei livelli (ombreggiatura, curve)
 
-Zone offline:
-- [ ] Elenco delle regioni, con peso e stato: da scaricare, in corso, scaricata, da aggiornare
-- [ ] Download in background con notifica e avanzamento; peso e spazio libero prima di iniziare,
-      scelta "solo Wi-Fi"
-- [ ] Zone scaricate disegnate sulla mappa
-- [ ] Cancellazione di una zona (nel core: si tolgono solo i pezzi che nessun'altra zona usa)
-- [ ] Aggiornamenti automatici con il Wi-Fi (WorkManager), e su richiesta dall'elenco
-- [ ] Zona disegnata a mano, con peso stimato e limite di grandezza
+Zone offline ([`map/offline-zones-roadmap.md`](map/offline-zones-roadmap.md)):
+- [ ] Panoramica dell'Italia sempre disponibile, schermata delle mappe offline, download in background,
+      cancellazione, aggiornamenti, area disegnata, gruppi montuosi
 
 Ricerca e luoghi:
 - [ ] Ricerca: l'interfaccia vera, nomi delle classi tradotti, ordine per distanza quando i risultati
