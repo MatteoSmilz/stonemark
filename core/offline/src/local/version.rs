@@ -88,6 +88,7 @@ mod tests {
                 version: version.into(),
                 downloaded_at: 0,
                 size: 0,
+                ..Default::default()
             });
         }
         registry

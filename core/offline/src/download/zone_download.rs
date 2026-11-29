@@ -21,15 +21,16 @@ pub struct RemoteFile {
 
 pub fn download_zone(
     files: &[RemoteFile],
-    search: Option<&RemoteFile>,
+    search: &[RemoteFile],
     zone: &MultiPolygon<f64>,
+    max_zoom: u8,
     directory: &Path,
     cancel: &AtomicBool,
     on_progress: &mut dyn FnMut(&str, Progress),
 ) -> Result<()> {
     for file in files {
         let source = HttpSource::new(&file.url);
-        let planned = plan::plan(&source, zone, MIN_ZOOM, MAX_ZOOM)?;
+        let planned = plan::plan(&source, zone, MIN_ZOOM, max_zoom)?;
         let mut mirror = Mirror::open(&directory.join(file_name(&file.url)?), file.size)?;
         download(
             &source,
@@ -41,7 +42,7 @@ pub fn download_zone(
             },
         )?;
     }
-    if let Some(file) = search {
+    for file in search {
         if cancel.load(Ordering::Relaxed) {
             return Err(Error::Cancelled);
         }

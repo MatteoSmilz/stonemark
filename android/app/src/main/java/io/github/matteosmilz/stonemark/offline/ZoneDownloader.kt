@@ -15,6 +15,7 @@ import uniffi.stonemark_ffi.ZoneDownload
 import uniffi.stonemark_ffi.ZoneDownloadListener
 import uniffi.stonemark_ffi.ZoneFile
 import uniffi.stonemark_ffi.ZoneRequest
+import uniffi.stonemark_ffi.ZoneKind
 import kotlin.coroutines.cancellation.CancellationException
 
 object ZoneDownloader {
@@ -38,13 +39,17 @@ object ZoneDownloader {
             val request = ZoneRequest(
                 zoneId = zone.id,
                 zoneName = zone.name,
+                kind = zoneKind(zone.kind),
                 version = catalog.version,
                 downloadSize = zone.downloadSize.toULong(),
                 files = files,
-                search = zone.search?.let { file ->
-                    ZoneFile(layer = SEARCH_LAYER, url = client.fileUrl(file).toString(), size = file.size.toULong())
-                },
+                search = listOfNotNull(
+                    zone.search?.let { file ->
+                        ZoneFile(layer = SEARCH_LAYER, url = client.fileUrl(file).toString(), size = file.size.toULong())
+                    },
+                ),
                 boundaryGeojson = zone.boundary.toString(),
+                maxZoom = zone.maxZoom?.toUByte(),
                 offlineRoot = offlineRoot(context).absolutePath,
             )
             val download = ZoneDownload()
@@ -80,6 +85,12 @@ object ZoneDownloader {
                 Log.d(TAG, "$zoneId $layer: $percent% (${done / MB} / ${total / MB} MB)")
             }
         }
+    }
+    private fun zoneKind(kind: String) = when (kind) {
+        "group" -> ZoneKind.GROUP
+        "area" -> ZoneKind.AREA
+        "overview" -> ZoneKind.OVERVIEW
+        else -> ZoneKind.REGION
     }
 
     private val MB = 1_048_576uL

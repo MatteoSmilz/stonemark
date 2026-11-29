@@ -19,15 +19,48 @@ pub struct ZoneFile {
     pub size: u64,
 }
 
+#[derive(Clone, Copy, Debug, uniffi::Enum)]
+pub enum ZoneKind {
+    Region,
+    Group,
+    Area,
+    Overview,
+}
+
+impl From<ZoneKind> for registry::ZoneKind {
+    fn from(kind: ZoneKind) -> Self {
+        match kind {
+            ZoneKind::Region => Self::Region,
+            ZoneKind::Group => Self::Group,
+            ZoneKind::Area => Self::Area,
+            ZoneKind::Overview => Self::Overview,
+        }
+    }
+}
+
+impl From<registry::ZoneKind> for ZoneKind {
+    fn from(kind: registry::ZoneKind) -> Self {
+        match kind {
+            registry::ZoneKind::Region => Self::Region,
+            registry::ZoneKind::Group => Self::Group,
+            registry::ZoneKind::Area => Self::Area,
+            registry::ZoneKind::Overview => Self::Overview,
+        }
+    }
+}
+
+/// Cosa scaricare e dove.
 #[derive(uniffi::Record)]
 pub struct ZoneRequest {
     pub zone_id: String,
     pub zone_name: String,
+    pub kind: ZoneKind,
     pub version: String,
     pub download_size: u64,
     pub files: Vec<ZoneFile>,
-    pub search: Option<ZoneFile>,
+    pub search: Vec<ZoneFile>,
     pub boundary_geojson: String,
+    pub max_zoom: Option<u8>,
     pub offline_root: String,
 }
 
@@ -95,11 +128,12 @@ impl ZoneDownload {
             size: file.size,
         };
         let files: Vec<RemoteFile> = request.files.into_iter().map(remote).collect();
-        let search = request.search.map(remote);
+        let search: Vec<RemoteFile> = request.search.into_iter().map(remote).collect();
         zone_download::download_zone(
             &files,
-            search.as_ref(),
+            &search,
             &area,
+            request.max_zoom.unwrap_or(zone_download::MAX_ZOOM),
             &Path::new(&request.offline_root).join(&request.version),
             &self.cancelled,
             &mut |layer, progress| {
@@ -114,6 +148,9 @@ impl ZoneDownload {
             version: request.version,
             downloaded_at: registry::now(),
             size: request.download_size,
+            kind: request.kind.into(),
+            boundary: Some(request.boundary_geojson),
+            max_zoom: request.max_zoom,
         });
         registry.save(root)?;
         Ok(())
@@ -173,6 +210,9 @@ pub struct DownloadedZone {
     pub version: String,
     pub downloaded_at: u64,
     pub size: u64,
+    pub kind: ZoneKind,
+    pub boundary_geojson: Option<String>,
+    pub max_zoom: Option<u8>,
 }
 
 #[uniffi::export]
@@ -187,6 +227,9 @@ pub fn downloaded_zones(offline_root: String) -> Result<Vec<DownloadedZone>, Off
             version: zone.version.clone(),
             downloaded_at: zone.downloaded_at,
             size: zone.size,
+            kind: zone.kind.into(),
+            boundary_geojson: zone.boundary.clone(),
+            max_zoom: zone.max_zoom,
         })
         .collect())
 }

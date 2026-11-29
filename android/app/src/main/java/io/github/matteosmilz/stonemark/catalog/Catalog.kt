@@ -29,4 +29,6 @@ data class Zone(
     val boundary: JsonObject,
     @SerialName("download_size") val downloadSize: Long,
     val search: CatalogFile? = null,
+    val kind: String = "region",
+    @SerialName("max_zoom") val maxZoom: Int? = null,
 )
