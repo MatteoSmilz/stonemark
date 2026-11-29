@@ -6,12 +6,17 @@ from shapely.geometry.base import BaseGeometry
 
 from stonemark_tiles.common import boundaries, regions
 
+OVERVIEW_ID = "overview"
+OVERVIEW_MAX_ZOOM = 9
+
 
 @dataclass(frozen=True)
 class Zone:
     id: str
     name: str
     shape: BaseGeometry
+    kind: str = "region"
+    max_zoom: int | None = None
 
 
 def load(work_dir: Path) -> list[Zone]:
@@ -29,3 +34,12 @@ def load(work_dir: Path) -> list[Zone]:
         if not parts.empty:
             zones.append(Zone(zone_id, values["name"], parts.geometry.union_all()))
     return zones
+
+
+def overview(work_dir: Path) -> Zone | None:
+    boundary = work_dir / "boundary.gpkg"
+    if not boundary.exists():
+        return None
+    shape = geopandas.read_file(boundary).to_crs("EPSG:4326").geometry.union_all()
+    name = regions.load().get(work_dir.name, {}).get("name", work_dir.name)
+    return Zone(OVERVIEW_ID, name, shape, kind="overview", max_zoom=OVERVIEW_MAX_ZOOM)

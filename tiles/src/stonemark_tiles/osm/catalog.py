@@ -21,6 +21,7 @@ ATTRIBUTION = [
 ]
 VERSION_HASH_LENGTH = 8
 ZONE_SIMPLIFY_DEGREES = 0.002
+OVERVIEW_SIMPLIFY_DEGREES = 0.01
 ZONE_DECIMALS = 4
 HILLSHADE_MAX_ZOOM = 14
 EXPECTED_ZOOMS = {
@@ -128,27 +129,36 @@ def sha256(path: Path) -> str:
 
 def zone_entries(work_dir: Path, search_files: dict[str, dict]) -> list[dict]:
     candidates = zones.load(work_dir)
+    overview = zones.overview(work_dir)
+    if overview is not None:
+        candidates.append(overview)
     sizes = numpy.zeros(len(candidates), dtype=numpy.int64)
     for layer in LAYERS:
-        sizes += zone_sizes(work_dir / f"{layer}.pmtiles", [zone.shape for zone in candidates])
+        sizes += zone_sizes(
+            work_dir / f"{layer}.pmtiles", [(zone.shape, zone.max_zoom) for zone in candidates]
+        )
     entries = []
     for zone, size in zip(candidates, sizes, strict=True):
+        tolerance = OVERVIEW_SIMPLIFY_DEGREES if zone.kind == "overview" else ZONE_SIMPLIFY_DEGREES
         entry = {
             "id": zone.id,
             "name": zone.name,
+            "kind": zone.kind,
             "bounds": [round(value, ZONE_DECIMALS) for value in zone.shape.bounds],
-            "boundary": rounded_geojson(zone.shape.simplify(ZONE_SIMPLIFY_DEGREES)),
+            "boundary": rounded_geojson(zone.shape.simplify(tolerance)),
             "download_size": int(size),
         }
+        if zone.max_zoom is not None:
+            entry["max_zoom"] = zone.max_zoom
         if zone.id in search_files:
             entry["search"] = search_files[zone.id]
         entries.append(entry)
     return entries
 
 
-def zone_sizes(pmtiles_file: Path, shapes: list) -> numpy.ndarray:
-    totals = numpy.zeros(len(shapes), dtype=numpy.int64)
-    if not shapes:
+def zone_sizes(pmtiles_file: Path, zones: list[tuple]) -> numpy.ndarray:
+    totals = numpy.zeros(len(zones), dtype=numpy.int64)
+    if not zones:
         return totals
     with pmtiles_file.open("rb") as file:
         reader = Reader(MmapSource(file))
@@ -156,8 +166,11 @@ def zone_sizes(pmtiles_file: Path, shapes: list) -> numpy.ndarray:
     z, x, y, size = (numpy.array(column) for column in zip(*tiles, strict=True))
     west, south, east, north = tile_bounds(z, x, y)
     tree = shapely.STRtree(shapely.box(west, south, east, north))
-    for index, shape in enumerate(shapes):
-        totals[index] = size[tree.query(shape, predicate="intersects")].sum()
+    for index, (shape, max_zoom) in enumerate(zones):
+        hits = tree.query(shape, predicate="intersects")
+        if max_zoom is not None:
+            hits = hits[z[hits] <= max_zoom]
+        totals[index] = size[hits].sum()
     return totals
 
 

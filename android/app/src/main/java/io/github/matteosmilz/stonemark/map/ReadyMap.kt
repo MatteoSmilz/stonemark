@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import io.github.matteosmilz.stonemark.catalog.Catalog
+import io.github.matteosmilz.stonemark.offline.Overview
 import io.github.matteosmilz.stonemark.offline.ZoneDownloader
 import io.github.matteosmilz.stonemark.offline.ZoneUpdater
 import io.github.matteosmilz.stonemark.util.findActivity
@@ -26,6 +27,7 @@ internal fun ReadyMap(
     val context = LocalContext.current
     LaunchedEffect(state, source) {
         if (state.saved) return@LaunchedEffect
+        Overview.ensure(context, state.client, state.catalog)
         val zoneId = source.downloadZone
         if (zoneId != null) {
             val zone = state.catalog.zones.find { it.id == zoneId }
@@ -60,7 +62,7 @@ internal fun ReadyMap(
 }
 
 private fun startCamera(catalog: Catalog): CameraPosition {
-    val zone = catalog.zones.firstOrNull()
+    val zone = catalog.zones.firstOrNull { it.kind != Overview.KIND }
     val (target, zoom) = if (zone != null) {
         val (west, south, east, north) = zone.bounds
         LatLng((south + north) / 2, (west + east) / 2) to ZONE_ZOOM
