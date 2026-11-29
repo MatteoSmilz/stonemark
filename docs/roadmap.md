@@ -71,17 +71,34 @@ Distribuzione (`docs/map/distribution-roadmap.md`):
 
 Verifica: chi va in montagna guarda la mappa e la preferisce a quella che usa.
 
-## Fase 4 — App: mappa completa
-- [ ] Schermata mappa secondo le bozze
-- [ ] Permesso di posizione chiesto al momento giusto, con spiegazione
-- [ ] Zone offline: scelta (regioni e zona disegnata a mano), stato, cancellazione (il download c'è)
-- [ ] Download in background con avanzamento (ripresa e verifica ci sono già nel core)
-- [ ] Selettore dei livelli
-- [ ] Ricerca: l'interfaccia vera (il motore c'è)
-- [ ] Pannello di dettaglio dei luoghi
-- [ ] Coordinate in più formati
+## Fase 4 — App: la mappa per tutti
+Obiettivo: chiunque installa l'app, sceglie una zona, la scarica e la usa in montagna senza rete,
+senza bisogno di spiegazioni.
 
-Verifica: si scarica una regione e la si usa tutta in modalità aereo.
+La schermata:
+- [x] Schermata della mappa secondo le bozze, con l'attribuzione delle fonti sempre visibile
+- [x] Posizione: permesso chiesto al primo tocco sul pulsante, con spiegazione; punto, precisione,
+      mappa che segue e bussola
+- [ ] Scala, rotazione con ritorno al nord, selettore dei livelli (ombreggiatura, curve)
+
+Zone offline:
+- [ ] Elenco delle regioni, con peso e stato: da scaricare, in corso, scaricata, da aggiornare
+- [ ] Download in background con notifica e avanzamento; peso e spazio libero prima di iniziare,
+      scelta "solo Wi-Fi"
+- [ ] Zone scaricate disegnate sulla mappa
+- [ ] Cancellazione di una zona (nel core: si tolgono solo i pezzi che nessun'altra zona usa)
+- [ ] Aggiornamenti automatici con il Wi-Fi (WorkManager), e su richiesta dall'elenco
+- [ ] Zona disegnata a mano, con peso stimato e limite di grandezza
+
+Ricerca e luoghi:
+- [ ] Ricerca: l'interfaccia vera, nomi delle classi tradotti, ordine per distanza quando i risultati
+      sono dello stesso tipo, avviso mentre si scarica un indice, e l'indicazione di dove si cerca
+      (le regioni visibili e quelle scaricate; su tutta l'Italia con l'indice nazionale, più avanti)
+- [ ] Pannello di dettaglio: tocco su un simbolo o pressione lunga sulla mappa; nome, tipo, quota,
+      contatti dei rifugi, distanza, coordinate in più formati
+
+Verifica: una persona che non conosce l'app la installa, scarica una regione e fa un'escursione in
+modalità aereo usandola come unica mappa. È anche la verifica della fase 3.
 
 ## Fase 5 — Tracciamento
 - [ ] Database delle attività nel core Rust (SQLite)
@@ -139,5 +156,7 @@ Verifica: l'app si installa da uno store.
 - Community: segnalazioni sullo stato dei sentieri, foto
 - Integrazioni: Strava, Health Connect, Garmin
 - Vista 3D del terreno (rivalutando l'ombreggiatura calcolata sul telefono)
+- Mappa per la neve: pendenza dei versanti a fasce (30°, 35°, 40°), dal terreno TINITALY, come categoria
+  del pannello dei livelli; con avvertenze chiare: la pendenza non sostituisce il bollettino valanghe
 - Tutte le Alpi (gli estratti composti sono pronti per questo)
 - iOS

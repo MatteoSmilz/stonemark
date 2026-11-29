@@ -36,9 +36,8 @@
         "source-layer": "poi",
         "filter": ["all",
             ["in", ["get", "class"], ["literal", [
-                "alpine_hut", "wilderness_hut", "farm_hut", "shelter", "spring", "drinking_water",
-                "train_station", "chapel", "waterfall", "lift_station", "cave", "ruins",
-                "camp_site", "parking", "bus_stop"
+                "farm_hut", "spring", "drinking_water", "train_station", "chapel", "waterfall",
+                "cave", "ruins", "camp_site", "parking", "bus_stop"
             ]]],
             ["any", ["!=", ["get", "class"], "cave"], ["==", ["get", "notable"], true]]
         ],
@@ -51,22 +50,75 @@
                 "",
                 12, [
                     "case",
-                    ["in", ["get", "class"], ["literal", ["alpine_hut", "train_station"]]],
+                    ["==", ["get", "class"], "train_station"],
                     ["coalesce", ["get", "name"], ""],
                     ""
                 ],
                 13, [
                     "case",
-                    ["in", ["get", "class"], ["literal", ["alpine_hut", "train_station", "wilderness_hut", "farm_hut"]]],
+                    ["in", ["get", "class"], ["literal", ["train_station", "farm_hut"]]],
                     ["coalesce", ["get", "name"], ""],
                     ""
                 ],
                 15, [
                     "case",
                     ["in", ["get", "class"], ["literal", [
-                        "alpine_hut", "train_station", "wilderness_hut", "farm_hut", "bus_stop",
-                        "chapel", "waterfall", "cave", "ruins"
+                        "train_station", "farm_hut", "bus_stop", "chapel", "waterfall", "cave", "ruins"
                     ]]],
+                    ["coalesce", ["get", "name"], ""],
+                    ""
+                ]
+            ],
+            "text-font": ["literal", ["barlow-condensed-medium"]],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 12, 10, 14, 11, 16, 14],
+            "text-anchor": "top",
+            "text-offset": [0, 0.8],
+            "text-max-width": 8,
+            "text-optional": true
+        },
+        "paint": {
+            "text-color": "#8b3a1c",
+            "text-halo-color": "#f6f2e8",
+            "text-halo-width": 1.5,
+            "text-halo-blur": 0.4
+        }
+    },
+    {
+        "id": "poi-lift",
+        "minzoom": 11,
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "poi",
+        "filter": ["==", ["get", "class"], "lift_station"],
+        "layout": {
+            "icon-image": "poi-lift_station",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.75, 14, 1, 16, 1.25],
+            "icon-padding": 1
+        }
+    },
+    {
+        "id": "poi-hut",
+        "minzoom": 11,
+        "type": "symbol",
+        "source": "osm",
+        "source-layer": "poi",
+        "filter": ["in", ["get", "class"], ["literal", ["alpine_hut", "wilderness_hut", "shelter"]]],
+        "layout": {
+            "icon-image": ["concat", "poi-", ["get", "class"]],
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.75, 14, 1, 16, 1.25],
+            "icon-padding": 1,
+            "text-field": [
+                "step", ["zoom"],
+                "",
+                12, [
+                    "case",
+                    ["==", ["get", "class"], "alpine_hut"],
+                    ["coalesce", ["get", "name"], ""],
+                    ""
+                ],
+                13, [
+                    "case",
+                    ["in", ["get", "class"], ["literal", ["alpine_hut", "wilderness_hut"]]],
                     ["coalesce", ["get", "name"], ""],
                     ""
                 ]
