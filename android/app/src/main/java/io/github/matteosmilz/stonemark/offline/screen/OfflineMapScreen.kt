@@ -60,16 +60,15 @@ private data class OfflineData(val zones: List<ZoneItem>, val storage: Storage)
 @Composable
 private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
     val context = LocalContext.current
-    val active by ZoneDownloads.active.collectAsState()
-    val completed by ZoneDownloads.completed.collectAsState()
+    val active by remember { ZoneDownloads.active(context) }.collectAsState(emptyMap())
+    val completed by remember { ZoneDownloads.completed(context) }.collectAsState(0)
     val data by produceState<OfflineData?>(null, state, completed) {
         value = withContext(Dispatchers.IO) {
             OfflineData(OfflineZones.load(context, state), OfflineZones.storage(context))
         }
     }
     val downloaded = data?.zones.orEmpty()
-    val zones = remember(downloaded, active) { withDownloads(downloaded, active.values) }
-
+    val zones = remember(downloaded, active) { withDownloads(downloaded, active.values, state.catalog) }
     var focus by remember { mutableStateOf<ZoneFocus?>(null) }
     val home = remember(data) {
         data?.let { loaded -> boundsOf(loaded.zones) ?: state.catalog.italyBounds() }
@@ -101,7 +100,7 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
             } else {
                 ZoneList(
                     zones,
-                    onCancel = ZoneDownloads::cancel,
+                    onCancel = { ZoneDownloads.cancel(context, it) },
                     onZoneClick = { id -> focus = ZoneFocus(id, (focus?.request ?: 0) + 1) },
                 )
             }

@@ -10,6 +10,8 @@ import io.github.matteosmilz.stonemark.offline.storage.OfflineFiles
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import uniffi.stonemark_ffi.OfflineException
 import uniffi.stonemark_ffi.ZoneDownload
@@ -23,6 +25,8 @@ import kotlin.coroutines.cancellation.CancellationException
 object ZoneDownloader {
     const val TAG = "StonemarkOffline"
     const val SEARCH_LAYER = "search"
+
+    private val lock = Mutex()
 
     fun directory(context: Context, version: String) = File(offlineRoot(context), version)
 
@@ -38,11 +42,17 @@ object ZoneDownloader {
         client: CatalogClient,
         catalog: Catalog,
         zone: Zone,
+        onStarted: () -> Unit = {},
         onProgress: (Long) -> Unit = {},
-    ): Boolean =
+    ): Boolean = lock.withLock {
+        onStarted()
         withContext(Dispatchers.IO) {
             val files = catalog.files.map { (layer, file) ->
-                ZoneFile(layer = layer, url = client.fileUrl(file).toString(), size = file.size.toULong())
+                ZoneFile(
+                    layer = layer,
+                    url = client.fileUrl(file).toString(),
+                    size = file.size.toULong()
+                )
             }
             val request = ZoneRequest(
                 zoneId = zone.id,
@@ -53,7 +63,11 @@ object ZoneDownloader {
                 files = files,
                 search = listOfNotNull(
                     zone.search?.let { file ->
-                        ZoneFile(layer = SEARCH_LAYER, url = client.fileUrl(file).toString(), size = file.size.toULong())
+                        ZoneFile(
+                            layer = SEARCH_LAYER,
+                            url = client.fileUrl(file).toString(),
+                            size = file.size.toULong()
+                        )
                     },
                 ),
                 boundaryGeojson = zone.boundary.toString(),
@@ -80,7 +94,7 @@ object ZoneDownloader {
                 download.destroy()
             }
         }
-
+    }
     private class Listener(private val zoneId: String, private val onTotal: (Long) -> Unit) : ZoneDownloadListener {
         private val doneByLayer = ConcurrentHashMap<String, Long>()
         private var lastLayer = ""

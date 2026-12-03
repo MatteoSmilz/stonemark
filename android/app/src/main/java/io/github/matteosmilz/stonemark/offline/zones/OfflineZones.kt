@@ -3,6 +3,7 @@ package io.github.matteosmilz.stonemark.offline.zones
 import android.content.Context
 import android.os.StatFs
 import android.system.Os
+import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.Zone
 import io.github.matteosmilz.stonemark.map.online.OnlineState
 import io.github.matteosmilz.stonemark.offline.download.DownloadProgress
@@ -68,18 +69,20 @@ object OfflineZones {
 val Zone.labelPoint: LatLng?
     get() = label?.let { (lon, lat) -> LatLng(lat, lon) }
 
-fun withDownloads(zones: List<ZoneItem>, active: Collection<DownloadProgress>): List<ZoneItem> {
-    val running = active.map { download ->
+fun withDownloads(zones: List<ZoneItem>, active: Collection<DownloadProgress>, catalog: Catalog): List<ZoneItem> {
+    val running = active.mapNotNull { download ->
+        val zone = catalog.zones.find { it.id == download.zoneId } ?: return@mapNotNull null
+        val total = zone.downloadSize + (zone.search?.size ?: 0)
         ZoneItem(
-            id = download.zoneId,
-            name = download.name,
-            kind = download.kind,
-            size = download.total,
+            id = zone.id,
+            name = zone.name,
+            kind = ZoneDownloader.zoneKind(zone.kind),
+            size = total,
             downloadedAt = 0,
             status = if (download.running) ZoneStatus.DOWNLOADING else ZoneStatus.QUEUED,
-            boundary = download.boundary,
-            label = download.label,
-            progress = (download.done.toFloat() / download.total.coerceAtLeast(1)).coerceIn(0f, 1f),
+            boundary = zone.boundary.toString(),
+            label = zone.labelPoint,
+            progress = (download.done.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f),
         )
     }
     val ids = running.map { it.id }.toSet()

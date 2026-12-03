@@ -34,6 +34,7 @@ import io.github.matteosmilz.stonemark.map.online.MapSession
 import io.github.matteosmilz.stonemark.map.online.OnlineState
 import io.github.matteosmilz.stonemark.offline.zones.OfflineZones
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
+import io.github.matteosmilz.stonemark.offline.download.rememberNotificationAccess
 import io.github.matteosmilz.stonemark.offline.zones.ZoneItem
 import io.github.matteosmilz.stonemark.offline.zones.ZoneStatus
 import io.github.matteosmilz.stonemark.offline.zones.labelPoint
@@ -46,10 +47,11 @@ import uniffi.stonemark_ffi.ZoneKind
 
 @Composable
 fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStarted: () -> Unit) {
+    val notifications = rememberNotificationAccess()
     val state = session?.state?.collectAsState()?.value as? OnlineState.Ready ?: return
     val context = LocalContext.current
-    val active by ZoneDownloads.active.collectAsState()
-    val completed by ZoneDownloads.completed.collectAsState()
+    val active by remember { ZoneDownloads.active(context) }.collectAsState(emptyMap())
+    val completed by remember { ZoneDownloads.completed(context) }.collectAsState(0)
     val downloaded by produceState(emptyList<ZoneItem>(), state, completed) {
         value = withContext(Dispatchers.IO) { OfflineZones.load(context, state) }
     }
@@ -98,8 +100,10 @@ fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStart
                 status = item.status,
                 free = free,
                 onDownload = {
-                    ZoneDownloads.enqueue(context, state.client, state.catalog, zone)
-                    onDownloadStarted()
+                    notifications.request {
+                        ZoneDownloads.enqueue(context, state.catalog, zone)
+                        onDownloadStarted()
+                    }
                 },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )

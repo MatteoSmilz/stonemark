@@ -1,0 +1,57 @@
+package io.github.matteosmilz.stonemark.offline.download
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import io.github.matteosmilz.stonemark.BuildConfig
+import io.github.matteosmilz.stonemark.catalog.CatalogClient
+import io.github.matteosmilz.stonemark.catalog.CatalogStore
+
+class ZoneDownloadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        val zoneId = inputData.getString(KEY_ZONE) ?: return Result.failure()
+        val version = inputData.getString(KEY_VERSION) ?: return Result.failure()
+        val catalog = CatalogStore(applicationContext).load(version)?.let(CatalogClient::parse) ?: return Result.failure()
+        val zone = catalog.zones.find { it.id == zoneId } ?: return Result.failure()
+        val total = zone.downloadSize + (zone.search?.size ?: 0)
+
+        val notifications = DownloadNotifications(applicationContext)
+        val cancel = WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
+        setForeground(notifications.foregroundInfo(zone.id, zone.name, progress = null, cancel))
+        setProgress(workDataOf(KEY_RUNNING to false, KEY_DONE to 0L))
+
+        var lastPercent = -1
+        val done = ZoneDownloader.download(
+            applicationContext,
+            CatalogClient(BuildConfig.CATALOG_URL),
+            catalog,
+            zone,
+            onStarted = {
+                setProgressAsync(workDataOf(KEY_RUNNING to true, KEY_DONE to 0L))
+                setForegroundAsync(notifications.foregroundInfo(zone.id, zone.name, 0f, cancel))
+            },
+            onProgress = { bytes ->
+                val fraction = (bytes.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f)
+                val percent = (fraction * 100).toInt()
+                if (percent != lastPercent) {
+                    lastPercent = percent
+                    setProgressAsync(workDataOf(KEY_RUNNING to true, KEY_DONE to bytes))
+                    setForegroundAsync(notifications.foregroundInfo(zone.id, zone.name, fraction, cancel))
+                }
+            },
+        )
+        if (!done) return Result.retry()
+        notifications.completed(zone.id, zone.name)
+        return Result.success()
+    }
+
+    companion object {
+        const val KEY_ZONE = "zone"
+        const val KEY_VERSION = "version"
+        const val KEY_RUNNING = "running"
+        const val KEY_DONE = "done"
+    }
+}
