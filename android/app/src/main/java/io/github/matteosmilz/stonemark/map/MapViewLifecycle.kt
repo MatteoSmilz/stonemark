@@ -8,14 +8,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.maplibre.android.MapLibre
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 
 @Composable
-fun rememberMapViewWithLifecycle(): MapView {
+fun rememberMapViewWithLifecycle(textureMode: Boolean = false): MapView {
     val context = LocalContext.current
     val mapView = remember {
         MapLibre.getInstance(context)
-        MapView(context).apply { onCreate(null) }
+        val options = MapLibreMapOptions.createFromAttributes(context).textureMode(textureMode)
+        MapView(context, options).apply { onCreate(null) }
     }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle

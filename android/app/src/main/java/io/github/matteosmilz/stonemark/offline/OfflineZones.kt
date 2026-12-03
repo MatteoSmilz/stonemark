@@ -3,6 +3,7 @@ package io.github.matteosmilz.stonemark.offline
 import android.content.Context
 import android.os.StatFs
 import android.system.Os
+import io.github.matteosmilz.stonemark.catalog.Zone
 import io.github.matteosmilz.stonemark.map.OnlineState
 import org.maplibre.android.geometry.LatLng
 import uniffi.stonemark_ffi.ZoneKind
@@ -11,6 +12,9 @@ import uniffi.stonemark_ffi.downloadedZones
 enum class ZoneStatus {
     DOWNLOADED,
     NEEDS_UPDATE,
+    DOWNLOADING,
+    QUEUED,
+    AVAILABLE,
 }
 
 data class ZoneItem(
@@ -22,6 +26,7 @@ data class ZoneItem(
     val status: ZoneStatus,
     val boundary: String?,
     val label: LatLng?,
+    val progress: Float? = null,
 )
 
 data class Storage(val used: Long, val free: Long)
@@ -43,10 +48,7 @@ object OfflineZones {
                 downloadedAt = current.downloadedAt.toLong(),
                 status = if (upToDate) ZoneStatus.DOWNLOADED else ZoneStatus.NEEDS_UPDATE,
                 boundary = current.boundaryGeojson ?: state.catalog.zones.find { it.id == id }?.boundary?.toString(),
-                label = (state.catalog.zones + state.latest.zones)
-                    .firstOrNull { it.id == id }
-                    ?.label
-                    ?.let { (lon, lat) -> LatLng(lat, lon) },
+                label = (state.catalog.zones + state.latest.zones).firstOrNull { it.id == id }?.labelPoint,
             )
         }.sortedBy { it.name }
     }
@@ -59,4 +61,25 @@ object OfflineZones {
     }
 
     private const val BLOCK_SIZE = 512L
+}
+
+val Zone.labelPoint: LatLng?
+    get() = label?.let { (lon, lat) -> LatLng(lat, lon) }
+
+fun withDownloads(zones: List<ZoneItem>, active: Collection<DownloadProgress>): List<ZoneItem> {
+    val running = active.map { download ->
+        ZoneItem(
+            id = download.zoneId,
+            name = download.name,
+            kind = download.kind,
+            size = download.total,
+            downloadedAt = 0,
+            status = if (download.running) ZoneStatus.DOWNLOADING else ZoneStatus.QUEUED,
+            boundary = download.boundary,
+            label = download.label,
+            progress = (download.done.toFloat() / download.total.coerceAtLeast(1)).coerceIn(0f, 1f),
+        )
+    }
+    val ids = running.map { it.id }.toSet()
+    return (zones.filter { it.id !in ids } + running).sortedBy { it.name }
 }

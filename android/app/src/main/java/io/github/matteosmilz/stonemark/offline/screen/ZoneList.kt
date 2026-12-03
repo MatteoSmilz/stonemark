@@ -1,6 +1,7 @@
 package io.github.matteosmilz.stonemark.offline.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,13 +13,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.matteosmilz.stonemark.R
 import io.github.matteosmilz.stonemark.offline.Storage
 import io.github.matteosmilz.stonemark.offline.ZoneItem
 import io.github.matteosmilz.stonemark.offline.ZoneStatus
@@ -61,7 +67,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ZoneList(zones: List<ZoneItem>, modifier: Modifier = Modifier) {
+fun ZoneList(zones: List<ZoneItem>, onCancel: (String) -> Unit, onZoneClick: (String) -> Unit, modifier: Modifier = Modifier) {
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, modifier = modifier) {
         Column {
             zones.forEachIndexed { index, zone ->
@@ -71,32 +77,54 @@ fun ZoneList(zones: List<ZoneItem>, modifier: Modifier = Modifier) {
                         modifier = Modifier.padding(start = 40.dp),
                     )
                 }
-                ZoneRow(zone)
+                ZoneRow(zone, onCancel, onZoneClick)
             }
         }
     }
 }
 
 @Composable
-private fun ZoneRow(zone: ZoneItem) {
+private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onClick: (String) -> Unit) {
     val color = statusColor(zone.status)
+    val inProgress = zone.status == ZoneStatus.DOWNLOADING || zone.status == ZoneStatus.QUEUED
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.m),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(zone.id) }
+            .padding(start = Spacing.m, end = Spacing.xs, top = Spacing.m, bottom = Spacing.m),
     ) {
         Box(Modifier.size(12.dp).background(color, MaterialTheme.shapes.extraSmall))
-        Column(Modifier.weight(1f).padding(start = Spacing.m)) {
+        Column(Modifier.weight(1f).padding(start = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(zone.name, style = MaterialTheme.typography.titleMedium)
             val details = when (zone.status) {
                 ZoneStatus.DOWNLOADED -> "${kindName(zone.kind)} · ${formatBytes(zone.size)} · ${formatDay(zone.downloadedAt)}"
                 ZoneStatus.NEEDS_UPDATE -> "${kindName(zone.kind)} · aggiornamento disponibile"
+                ZoneStatus.DOWNLOADING -> {
+                    val done = (zone.size * (zone.progress ?: 0f)).toLong()
+                    "In corso · ${formatBytes(done)} di ${formatBytes(zone.size)}"
+                }
+                ZoneStatus.QUEUED -> "In attesa · ${formatBytes(zone.size)}"
+                ZoneStatus.AVAILABLE -> formatBytes(zone.size)
             }
+            val highlighted = zone.status != ZoneStatus.DOWNLOADED
             Text(
                 details,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (zone.status == ZoneStatus.NEEDS_UPDATE) color else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = if (zone.status == ZoneStatus.NEEDS_UPDATE) FontWeight.SemiBold else null,
+                color = if (highlighted) color else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (highlighted) FontWeight.SemiBold else null,
             )
+            if (zone.status == ZoneStatus.DOWNLOADING) {
+                LinearProgressIndicator(
+                    progress = { zone.progress ?: 0f },
+                    color = color,
+                    modifier = Modifier.fillMaxWidth(),
+                    drawStopIndicator = {},
+                )
+            }
+        }
+        if (inProgress) {
+            TextButton(onClick = { onCancel(zone.id) }) { Text("Annulla") }
         }
     }
 }
@@ -116,6 +144,28 @@ fun EmptyZones(modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.height(IntrinsicMinHeight).padding(vertical = Spacing.s),
     )
+}
+
+@Composable
+fun AddZoneRow(icon: Int, title: String, description: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(Spacing.m),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small),
+            ) {
+                Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+            Column(Modifier.weight(1f).padding(start = Spacing.m)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, modifier = Modifier.rotate(180f))
+        }
+    }
 }
 
 private val IntrinsicMinHeight = 48.dp

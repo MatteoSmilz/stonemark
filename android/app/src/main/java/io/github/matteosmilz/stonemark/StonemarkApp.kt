@@ -12,7 +12,9 @@ import io.github.matteosmilz.stonemark.map.MapSession
 import io.github.matteosmilz.stonemark.map.MapSource
 import io.github.matteosmilz.stonemark.navigation.MapRoute
 import io.github.matteosmilz.stonemark.navigation.OfflineMapsRoute
+import io.github.matteosmilz.stonemark.navigation.RegionPickerRoute
 import io.github.matteosmilz.stonemark.offline.screen.OfflineMapsScreen
+import io.github.matteosmilz.stonemark.offline.screen.RegionPickerScreen
 import io.github.matteosmilz.stonemark.util.findActivity
 import org.maplibre.android.camera.CameraPosition
 
@@ -41,7 +43,18 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                 )
             }
             entry<OfflineMapsRoute> {
-                OfflineMapsScreen(session = session, onBack = { backStack.removeLastOrNull() })
+                OfflineMapsScreen(
+                    session = session,
+                    onBack = { backStack.removeLastOrNull() },
+                    onAddRegion = { backStack.add(RegionPickerRoute) },
+                )
+            }
+            entry<RegionPickerRoute> {
+                RegionPickerScreen(
+                    session = session,
+                    onBack = { backStack.removeLastOrNull() },
+                    onDownloadStarted = { backStack.removeLastOrNull() },
+                )
             }
         },
     )

@@ -8,3 +8,6 @@ data object MapRoute : NavKey
 
 @Serializable
 data object OfflineMapsRoute : NavKey
+
+@Serializable
+data object RegionPickerRoute : NavKey

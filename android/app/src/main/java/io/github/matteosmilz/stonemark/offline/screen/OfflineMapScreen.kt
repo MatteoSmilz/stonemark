@@ -15,29 +15,38 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.matteosmilz.stonemark.R
+import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.map.MapSession
 import io.github.matteosmilz.stonemark.map.OnlineState
 import io.github.matteosmilz.stonemark.offline.OfflineZones
+import io.github.matteosmilz.stonemark.offline.Overview
 import io.github.matteosmilz.stonemark.offline.Storage
+import io.github.matteosmilz.stonemark.offline.ZoneDownloads
 import io.github.matteosmilz.stonemark.offline.ZoneItem
+import io.github.matteosmilz.stonemark.offline.withDownloads
 import io.github.matteosmilz.stonemark.ui.components.TopBar
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.maplibre.android.geometry.LatLngBounds
 
 @Composable
-fun OfflineMapsScreen(session: MapSession?, onBack: () -> Unit) {
+fun OfflineMapsScreen(session: MapSession?, onBack: () -> Unit, onAddRegion: () -> Unit) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar("Mappe offline", onBack = onBack)
         val state = session?.state?.collectAsState()?.value
         if (state is OnlineState.Ready) {
-            Content(state)
+            Content(state, onAddRegion)
         } else {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("Catalogo non disponibile", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -49,34 +58,71 @@ fun OfflineMapsScreen(session: MapSession?, onBack: () -> Unit) {
 private data class OfflineData(val zones: List<ZoneItem>, val storage: Storage)
 
 @Composable
-private fun Content(state: OnlineState.Ready) {
+private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
     val context = LocalContext.current
-    val data by produceState<OfflineData?>(null, state) {
+    val active by ZoneDownloads.active.collectAsState()
+    val completed by ZoneDownloads.completed.collectAsState()
+    val data by produceState<OfflineData?>(null, state, completed) {
         value = withContext(Dispatchers.IO) {
             OfflineData(OfflineZones.load(context, state), OfflineZones.storage(context))
         }
     }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
-            .padding(horizontal = Spacing.m),
-    ) {
-        val zones = data?.zones.orEmpty()
+    val downloaded = data?.zones.orEmpty()
+    val zones = remember(downloaded, active) { withDownloads(downloaded, active.values) }
+
+    var focus by remember { mutableStateOf<ZoneFocus?>(null) }
+    val home = remember(data) {
+        data?.let { loaded -> boundsOf(loaded.zones) ?: state.catalog.italyBounds() }
+    }
+
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         ZonesMap(
             style = state.style,
             zones = zones,
-            modifier = Modifier.fillMaxWidth().height(MAP_HEIGHT).clip(MaterialTheme.shapes.large),
+            home = home,
+            focus = focus,
+            zoomToZone = true,
+            modifier = Modifier
+                .padding(horizontal = Spacing.m)
+                .fillMaxWidth()
+                .height(MAP_HEIGHT)
+                .clip(MaterialTheme.shapes.large),
         )
-        data?.let { StorageRow(it.zones.size, it.storage, Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.m)) }
-        SectionTitle("Scaricate", Modifier.padding(start = Spacing.xs, top = Spacing.s, bottom = Spacing.s))
-        if (data != null && zones.isEmpty()) {
-            EmptyZones(Modifier.padding(horizontal = Spacing.xs))
-        } else {
-            ZoneList(zones, Modifier.padding(bottom = Spacing.l))
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.m),
+        ) {
+            data?.let { StorageRow(downloaded.size, it.storage, Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.m)) }
+            SectionTitle("Scaricate", Modifier.padding(start = Spacing.xs, top = Spacing.s, bottom = Spacing.s))
+            if (data != null && zones.isEmpty()) {
+                EmptyZones(Modifier.padding(horizontal = Spacing.xs))
+            } else {
+                ZoneList(
+                    zones,
+                    onCancel = ZoneDownloads::cancel,
+                    onZoneClick = { id -> focus = ZoneFocus(id, (focus?.request ?: 0) + 1) },
+                )
+            }
+            SectionTitle("Aggiungi una zona", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))
+            AddZoneRow(R.drawable.ic_map, "Una regione", "Tocca la regione sulla mappa", onAddRegion)
+            Box(Modifier.height(Spacing.l))
         }
     }
+}
+
+internal fun Catalog.italyBounds(): LatLngBounds? {
+    val (west, south, east, north) = zones.find { it.kind == Overview.KIND }?.bounds ?: return null
+    return LatLngBounds.from(north, east, south, west)
+}
+
+private fun boundsOf(zones: List<ZoneItem>): LatLngBounds? {
+    val boxes = zones.mapNotNull(ZoneOverlay::bounds)
+    if (boxes.isEmpty()) return null
+    return LatLngBounds.Builder()
+        .includes(boxes.flatMap { listOf(it.northEast, it.southWest) })
+        .build()
 }
 
 private val MAP_HEIGHT = 300.dp

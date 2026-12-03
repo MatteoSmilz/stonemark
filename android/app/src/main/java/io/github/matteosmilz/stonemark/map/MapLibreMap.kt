@@ -16,10 +16,11 @@ fun MapLibreMap(
     initialCamera: CameraPosition,
     modifier: Modifier = Modifier,
     runBenchmark: Boolean = false,
+    textureMode: Boolean = false,
     onMapReady: (MapController) -> Unit = {},
     onCameraChange: (CameraPosition) -> Unit = {},
 ) {
-    val mapView = rememberMapViewWithLifecycle()
+    val mapView = rememberMapViewWithLifecycle(textureMode)
 
     LaunchedEffect(mapView, style) {
         mapView.getMapAsync { map ->

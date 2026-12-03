@@ -16,6 +16,7 @@ import uniffi.stonemark_ffi.ZoneDownloadListener
 import uniffi.stonemark_ffi.ZoneFile
 import uniffi.stonemark_ffi.ZoneRequest
 import uniffi.stonemark_ffi.ZoneKind
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 
 object ZoneDownloader {
@@ -31,7 +32,13 @@ object ZoneDownloader {
         return File(directory(context, version), "search/$name").takeIf { it.exists() }
     }
 
-    suspend fun download(context: Context, client: CatalogClient, catalog: Catalog, zone: Zone): Boolean =
+    suspend fun download(
+        context: Context,
+        client: CatalogClient,
+        catalog: Catalog,
+        zone: Zone,
+        onProgress: (Long) -> Unit = {},
+    ): Boolean =
         withContext(Dispatchers.IO) {
             val files = catalog.files.map { (layer, file) ->
                 ZoneFile(layer = layer, url = client.fileUrl(file).toString(), size = file.size.toULong())
@@ -59,7 +66,7 @@ object ZoneDownloader {
                 if (cause is CancellationException) download.cancel()
             }
             try {
-                download.run(request, Listener(zone.id))
+                download.run(request, Listener(zone.id, onProgress))
                 OfflineFiles.reload()
                 val seconds = (SystemClock.elapsedRealtime() - started) / 1000.0
                 Log.i(TAG, "${zone.id}: completata in $seconds s")
@@ -73,11 +80,14 @@ object ZoneDownloader {
             }
         }
 
-    private class Listener(private val zoneId: String) : ZoneDownloadListener {
+    private class Listener(private val zoneId: String, private val onTotal: (Long) -> Unit) : ZoneDownloadListener {
+        private val doneByLayer = ConcurrentHashMap<String, Long>()
         private var lastLayer = ""
         private var lastPercent = -1L
 
         override fun onProgress(layer: String, done: ULong, total: ULong) {
+            doneByLayer[layer] = done.toLong()
+            onTotal(doneByLayer.values.sum())
             val percent = (done * 100uL / total.coerceAtLeast(1uL)).toLong()
             if (layer != lastLayer || percent != lastPercent) {
                 lastLayer = layer
@@ -86,7 +96,7 @@ object ZoneDownloader {
             }
         }
     }
-    private fun zoneKind(kind: String) = when (kind) {
+    internal fun zoneKind(kind: String) = when (kind) {
         "group" -> ZoneKind.GROUP
         "area" -> ZoneKind.AREA
         "overview" -> ZoneKind.OVERVIEW
