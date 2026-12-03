@@ -25,9 +25,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.R
-import io.github.matteosmilz.stonemark.offline.Storage
-import io.github.matteosmilz.stonemark.offline.ZoneItem
-import io.github.matteosmilz.stonemark.offline.ZoneStatus
+import io.github.matteosmilz.stonemark.offline.zones.Storage
+import io.github.matteosmilz.stonemark.offline.zones.ZoneItem
+import io.github.matteosmilz.stonemark.offline.zones.ZoneStatus
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.util.formatBytes
 import io.github.matteosmilz.stonemark.util.formatDay

@@ -1,7 +1,8 @@
-package io.github.matteosmilz.stonemark.offline
+package io.github.matteosmilz.stonemark.offline.storage
 
 import android.util.Log
 import io.github.matteosmilz.stonemark.BuildConfig
+import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol

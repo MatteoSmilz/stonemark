@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.engine
 
 import android.content.Context
 import java.io.File

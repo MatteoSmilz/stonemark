@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.offline
+package io.github.matteosmilz.stonemark.offline.download
 
 import android.content.Context
 import android.util.Log

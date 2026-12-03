@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.local
 
 import org.maplibre.android.geometry.LatLng
 

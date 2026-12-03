@@ -1,4 +1,6 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.engine
+
+import io.github.matteosmilz.stonemark.map.local.TestAreas
 
 sealed interface MapSource {
     data class Local(val area: TestAreas.Area) : MapSource

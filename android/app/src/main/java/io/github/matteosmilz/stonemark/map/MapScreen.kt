@@ -6,6 +6,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import io.github.matteosmilz.stonemark.BuildConfig
+import io.github.matteosmilz.stonemark.map.engine.MapLibreMap
+import io.github.matteosmilz.stonemark.map.engine.MapSource
+import io.github.matteosmilz.stonemark.map.engine.MapSources
+import io.github.matteosmilz.stonemark.map.engine.MapStyle
+import io.github.matteosmilz.stonemark.map.local.OfflineMaps
+import io.github.matteosmilz.stonemark.map.local.TestAreas
+import io.github.matteosmilz.stonemark.map.online.MapSession
+import io.github.matteosmilz.stonemark.map.online.OnlineMap
 import org.maplibre.android.camera.CameraPosition
 
 @Composable

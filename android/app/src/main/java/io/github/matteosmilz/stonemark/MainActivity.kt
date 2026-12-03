@@ -5,11 +5,10 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import io.github.matteosmilz.stonemark.map.MapBenchmark
+import io.github.matteosmilz.stonemark.map.local.MapBenchmark
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
-import io.github.matteosmilz.stonemark.map.MapScreen
-import io.github.matteosmilz.stonemark.map.MapSource
-import io.github.matteosmilz.stonemark.map.TestAreas
+import io.github.matteosmilz.stonemark.map.engine.MapSource
+import io.github.matteosmilz.stonemark.map.local.TestAreas
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 

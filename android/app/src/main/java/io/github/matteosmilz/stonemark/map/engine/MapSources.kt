@@ -1,7 +1,8 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.engine
 
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
+import io.github.matteosmilz.stonemark.map.local.MapAreaFiles
 
 data class MapSources(
     val osm: String,

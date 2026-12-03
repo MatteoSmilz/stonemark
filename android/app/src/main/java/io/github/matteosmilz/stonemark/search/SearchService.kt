@@ -5,7 +5,7 @@ import android.util.Log
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.Zone
-import io.github.matteosmilz.stonemark.offline.ZoneDownloader
+import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers

@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.engine
 
 import android.os.Handler
 import android.os.Looper
@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import io.github.matteosmilz.stonemark.map.local.MapBenchmark
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.maps.Style
 import org.maplibre.android.maps.MapLibreMap as MapController

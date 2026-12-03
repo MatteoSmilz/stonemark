@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.engine
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect

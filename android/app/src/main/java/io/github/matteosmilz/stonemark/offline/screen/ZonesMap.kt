@@ -17,9 +17,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import io.github.matteosmilz.stonemark.map.MapLibreMap
-import io.github.matteosmilz.stonemark.offline.ZoneItem
-import io.github.matteosmilz.stonemark.offline.ZoneStatus
+import io.github.matteosmilz.stonemark.map.engine.MapLibreMap
+import io.github.matteosmilz.stonemark.offline.zones.ZoneItem
+import io.github.matteosmilz.stonemark.offline.zones.ZoneStatus
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng

@@ -1,8 +1,9 @@
-package io.github.matteosmilz.stonemark.offline
+package io.github.matteosmilz.stonemark.offline.storage
 
 import android.content.Context
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
+import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
 import org.maplibre.android.module.http.HttpRequestUtil

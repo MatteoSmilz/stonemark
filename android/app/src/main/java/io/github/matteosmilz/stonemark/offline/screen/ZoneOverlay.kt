@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import io.github.matteosmilz.stonemark.map.layers.MapElement
 import io.github.matteosmilz.stonemark.map.layers.MapLayers
-import io.github.matteosmilz.stonemark.offline.ZoneItem
-import io.github.matteosmilz.stonemark.offline.ZoneStatus
+import io.github.matteosmilz.stonemark.offline.zones.ZoneItem
+import io.github.matteosmilz.stonemark.offline.zones.ZoneStatus
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -16,7 +16,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
-import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.style.expressions.Expression.get

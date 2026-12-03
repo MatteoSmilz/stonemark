@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.offline
+package io.github.matteosmilz.stonemark.offline.download
 
 import android.content.Context
 import android.os.SystemClock
@@ -6,6 +6,7 @@ import android.util.Log
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.Zone
+import io.github.matteosmilz.stonemark.offline.storage.OfflineFiles
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.job

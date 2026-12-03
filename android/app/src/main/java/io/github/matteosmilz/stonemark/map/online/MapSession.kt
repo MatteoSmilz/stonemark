@@ -1,10 +1,11 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.online
 
 import android.content.Context
 import android.util.Log
-import io.github.matteosmilz.stonemark.offline.Overview
-import io.github.matteosmilz.stonemark.offline.ZoneDownloader
-import io.github.matteosmilz.stonemark.offline.ZoneUpdater
+import io.github.matteosmilz.stonemark.map.engine.MapSource
+import io.github.matteosmilz.stonemark.offline.download.Overview
+import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
+import io.github.matteosmilz.stonemark.offline.download.ZoneUpdater
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

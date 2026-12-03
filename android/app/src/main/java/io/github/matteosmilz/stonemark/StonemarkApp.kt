@@ -8,8 +8,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import io.github.matteosmilz.stonemark.map.MapScreen
-import io.github.matteosmilz.stonemark.map.MapSession
-import io.github.matteosmilz.stonemark.map.MapSource
+import io.github.matteosmilz.stonemark.map.online.MapSession
+import io.github.matteosmilz.stonemark.map.engine.MapSource
 import io.github.matteosmilz.stonemark.navigation.MapRoute
 import io.github.matteosmilz.stonemark.navigation.OfflineMapsRoute
 import io.github.matteosmilz.stonemark.navigation.RegionPickerRoute

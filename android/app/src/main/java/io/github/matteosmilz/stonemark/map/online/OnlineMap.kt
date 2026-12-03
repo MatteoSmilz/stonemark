@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.online
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +12,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import io.github.matteosmilz.stonemark.map.LocalMap
+import io.github.matteosmilz.stonemark.map.local.TestAreas
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import org.maplibre.android.camera.CameraPosition
 

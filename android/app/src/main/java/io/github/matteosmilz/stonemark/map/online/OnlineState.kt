@@ -1,13 +1,16 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.online
 
 import android.content.Context
 import android.util.Log
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.CatalogStore
-import io.github.matteosmilz.stonemark.offline.OfflineFiles
-import io.github.matteosmilz.stonemark.offline.ZoneDownloader
-import io.github.matteosmilz.stonemark.offline.ZoneUpdater
+import io.github.matteosmilz.stonemark.map.engine.MapSource
+import io.github.matteosmilz.stonemark.map.engine.MapSources
+import io.github.matteosmilz.stonemark.map.engine.MapStyle
+import io.github.matteosmilz.stonemark.offline.storage.OfflineFiles
+import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
+import io.github.matteosmilz.stonemark.offline.download.ZoneUpdater
 import kotlin.coroutines.cancellation.CancellationException
 import org.maplibre.android.maps.Style
 import uniffi.stonemark_ffi.chooseMapVersion

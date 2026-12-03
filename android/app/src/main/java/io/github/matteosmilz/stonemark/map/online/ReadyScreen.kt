@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.online
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background

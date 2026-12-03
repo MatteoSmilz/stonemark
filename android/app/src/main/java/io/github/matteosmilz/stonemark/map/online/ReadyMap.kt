@@ -1,11 +1,12 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.online
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import io.github.matteosmilz.stonemark.catalog.Catalog
-import io.github.matteosmilz.stonemark.offline.Overview
+import io.github.matteosmilz.stonemark.map.engine.MapLibreMap
+import io.github.matteosmilz.stonemark.offline.download.Overview
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap as MapController

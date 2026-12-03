@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.map
+package io.github.matteosmilz.stonemark.map.engine
 
 import android.content.Context
 import android.graphics.Color
@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import io.github.matteosmilz.stonemark.R
 import org.maplibre.android.maps.Style
+import kotlin.collections.iterator
 
 object MapImages {
     private val TRAIL_NUMBERED = Color.parseColor("#C0392B")

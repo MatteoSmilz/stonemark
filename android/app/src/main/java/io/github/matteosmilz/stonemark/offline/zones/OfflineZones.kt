@@ -1,10 +1,12 @@
-package io.github.matteosmilz.stonemark.offline
+package io.github.matteosmilz.stonemark.offline.zones
 
 import android.content.Context
 import android.os.StatFs
 import android.system.Os
 import io.github.matteosmilz.stonemark.catalog.Zone
-import io.github.matteosmilz.stonemark.map.OnlineState
+import io.github.matteosmilz.stonemark.map.online.OnlineState
+import io.github.matteosmilz.stonemark.offline.download.DownloadProgress
+import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
 import org.maplibre.android.geometry.LatLng
 import uniffi.stonemark_ffi.ZoneKind
 import uniffi.stonemark_ffi.downloadedZones
