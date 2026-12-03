@@ -34,7 +34,7 @@ import org.maplibre.android.maps.MapLibreMap as MapController
 fun statusColor(status: ZoneStatus): Color = when (status) {
     ZoneStatus.DOWNLOADED -> MaterialTheme.colorScheme.primary
     ZoneStatus.NEEDS_UPDATE -> NEEDS_UPDATE_COLOR
-    ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> StonemarkTheme.colors.location
+    ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED, ZoneStatus.WAITING_WIFI -> StonemarkTheme.colors.location
     ZoneStatus.AVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 

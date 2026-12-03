@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -67,7 +68,13 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ZoneList(zones: List<ZoneItem>, onCancel: (String) -> Unit, onZoneClick: (String) -> Unit, modifier: Modifier = Modifier) {
+fun ZoneList(
+    zones: List<ZoneItem>,
+    onCancel: (String) -> Unit,
+    onStartNow: (String) -> Unit,
+    onZoneClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, modifier = modifier) {
         Column {
             zones.forEachIndexed { index, zone ->
@@ -77,16 +84,15 @@ fun ZoneList(zones: List<ZoneItem>, onCancel: (String) -> Unit, onZoneClick: (St
                         modifier = Modifier.padding(start = 40.dp),
                     )
                 }
-                ZoneRow(zone, onCancel, onZoneClick)
+                ZoneRow(zone, onCancel, onStartNow, onZoneClick)
             }
         }
     }
 }
 
 @Composable
-private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onClick: (String) -> Unit) {
+private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onStartNow: (String) -> Unit, onClick: (String) -> Unit) {
     val color = statusColor(zone.status)
-    val inProgress = zone.status == ZoneStatus.DOWNLOADING || zone.status == ZoneStatus.QUEUED
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -105,6 +111,7 @@ private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onClick: (String
                     "In corso · ${formatBytes(done)} di ${formatBytes(zone.size)}"
                 }
                 ZoneStatus.QUEUED -> "In attesa · ${formatBytes(zone.size)}"
+                ZoneStatus.WAITING_WIFI -> "In attesa del Wi-Fi · ${formatBytes(zone.size)}"
                 ZoneStatus.AVAILABLE -> formatBytes(zone.size)
             }
             val highlighted = zone.status != ZoneStatus.DOWNLOADED
@@ -123,8 +130,13 @@ private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onClick: (String
                 )
             }
         }
-        if (inProgress) {
-            TextButton(onClick = { onCancel(zone.id) }) { Text("Annulla") }
+        when (zone.status) {
+            ZoneStatus.WAITING_WIFI -> Row {
+                TextButton(onClick = { onStartNow(zone.id) }, contentPadding = COMPACT_BUTTON) { Text("Scarica ora") }
+                TextButton(onClick = { onCancel(zone.id) }, contentPadding = COMPACT_BUTTON) { Text("Annulla") }
+            }
+            ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> TextButton(onClick = { onCancel(zone.id) }) { Text("Annulla") }
+            else -> Unit
         }
     }
 }
@@ -169,3 +181,5 @@ fun AddZoneRow(icon: Int, title: String, description: String, onClick: () -> Uni
 }
 
 private val IntrinsicMinHeight = 48.dp
+
+private val COMPACT_BUTTON = PaddingValues(horizontal = Spacing.s, vertical = 0.dp)

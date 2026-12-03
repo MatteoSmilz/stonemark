@@ -19,22 +19,27 @@ data class DownloadProgress(
     val zoneId: String,
     val done: Long,
     val running: Boolean,
+    val waitingForWifi: Boolean,
 )
 
 object ZoneDownloads {
     private const val TAG = "zone-download"
     private const val ZONE_TAG = "zone:"
     private const val RETRY_SECONDS = 30L
+    private const val WIFI_TAG = "wait-wifi"
 
-    fun enqueue(context: Context, catalog: Catalog, zone: Zone) {
+    fun enqueue(context: Context, catalog: Catalog, zone: Zone, waitForWifi: Boolean, replace: Boolean = false) {
+        val network = if (waitForWifi) NetworkType.UNMETERED else NetworkType.CONNECTED
         val request = OneTimeWorkRequestBuilder<ZoneDownloadWorker>()
             .setInputData(workDataOf(ZoneDownloadWorker.KEY_ZONE to zone.id, ZoneDownloadWorker.KEY_VERSION to catalog.version))
-            .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+            .setConstraints(Constraints(requiredNetworkType = network))
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_SECONDS, TimeUnit.SECONDS)
             .addTag(TAG)
             .addTag(ZONE_TAG + zone.id)
+            .apply { if (waitForWifi) addTag(WIFI_TAG) }
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(uniqueName(zone.id), ExistingWorkPolicy.KEEP, request)
+        val policy = if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
+        WorkManager.getInstance(context).enqueueUniqueWork(uniqueName(zone.id), policy, request)
     }
 
     fun cancel(context: Context, zoneId: String) {
@@ -46,7 +51,12 @@ object ZoneDownloads {
             val zoneId = zoneOf(info) ?: return@mapNotNull null
             val running = info.state == WorkInfo.State.RUNNING &&
                 info.progress.getBoolean(ZoneDownloadWorker.KEY_RUNNING, false)
-            zoneId to DownloadProgress(zoneId, info.progress.getLong(ZoneDownloadWorker.KEY_DONE, 0L), running)
+            zoneId to DownloadProgress(
+                zoneId = zoneId,
+                done = info.progress.getLong(ZoneDownloadWorker.KEY_DONE, 0L),
+                running = running,
+                waitingForWifi = WIFI_TAG in info.tags && info.state != WorkInfo.State.RUNNING,
+            )
         }.toMap()
     }
 

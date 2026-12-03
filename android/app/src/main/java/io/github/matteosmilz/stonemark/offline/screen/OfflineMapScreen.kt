@@ -101,6 +101,11 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
                 ZoneList(
                     zones,
                     onCancel = { ZoneDownloads.cancel(context, it) },
+                    onStartNow = { id ->
+                        state.catalog.zones.find { it.id == id }?.let { zone ->
+                            ZoneDownloads.enqueue(context, state.catalog, zone, waitForWifi = false, replace = true)
+                        }
+                    },
                     onZoneClick = { id -> focus = ZoneFocus(id, (focus?.request ?: 0) + 1) },
                 )
             }

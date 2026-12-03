@@ -1,5 +1,6 @@
 package io.github.matteosmilz.stonemark.offline.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,16 +30,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.R
 import io.github.matteosmilz.stonemark.catalog.Zone
 import io.github.matteosmilz.stonemark.map.online.MapSession
 import io.github.matteosmilz.stonemark.map.online.OnlineState
+import io.github.matteosmilz.stonemark.offline.download.DownloadProgress
+import io.github.matteosmilz.stonemark.offline.download.NetworkKind
 import io.github.matteosmilz.stonemark.offline.zones.OfflineZones
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
+import io.github.matteosmilz.stonemark.offline.download.rememberNetworkKind
 import io.github.matteosmilz.stonemark.offline.download.rememberNotificationAccess
 import io.github.matteosmilz.stonemark.offline.zones.ZoneItem
 import io.github.matteosmilz.stonemark.offline.zones.ZoneStatus
 import io.github.matteosmilz.stonemark.offline.zones.labelPoint
+import io.github.matteosmilz.stonemark.ui.theme.Amber100
+import io.github.matteosmilz.stonemark.ui.theme.Amber900
+import io.github.matteosmilz.stonemark.ui.theme.BottomSheetShape
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.TouchTarget
 import io.github.matteosmilz.stonemark.util.formatBytes
@@ -48,6 +57,7 @@ import uniffi.stonemark_ffi.ZoneKind
 @Composable
 fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStarted: () -> Unit) {
     val notifications = rememberNotificationAccess()
+    val network = rememberNetworkKind()
     val state = session?.state?.collectAsState()?.value as? OnlineState.Ready ?: return
     val context = LocalContext.current
     val active by remember { ZoneDownloads.active(context) }.collectAsState(emptyMap())
@@ -62,7 +72,7 @@ fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStart
 
     val regions = remember(state) { state.catalog.zones.filter { it.kind == "region" } }
     val items = remember(regions, downloaded, active) {
-        regions.map { zone -> regionItem(zone, downloaded, active.keys) }
+        regions.map { zone -> regionItem(zone, downloaded, active) }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -99,11 +109,16 @@ fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStart
                 zone = zone,
                 status = item.status,
                 free = free,
-                onDownload = {
+                network = network,
+                onDownload = { waitForWifi ->
                     notifications.request {
-                        ZoneDownloads.enqueue(context, state.catalog, zone)
+                        ZoneDownloads.enqueue(context, state.catalog, zone, waitForWifi)
                         onDownloadStarted()
                     }
+                },
+                onStartNow = {
+                    ZoneDownloads.enqueue(context, state.catalog, zone, waitForWifi = false, replace = true)
+                    onDownloadStarted()
                 },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
@@ -111,10 +126,13 @@ fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStart
     }
 }
 
-private fun regionItem(zone: Zone, downloaded: List<ZoneItem>, active: Set<String>): ZoneItem {
+private fun regionItem(zone: Zone, downloaded: List<ZoneItem>, active: Map<String, DownloadProgress>): ZoneItem {
     val existing = downloaded.find { it.id == zone.id }
+    val download = active[zone.id]
     val status = when {
-        zone.id in active -> ZoneStatus.DOWNLOADING
+        download?.running == true -> ZoneStatus.DOWNLOADING
+        download?.waitingForWifi == true -> ZoneStatus.WAITING_WIFI
+        download != null -> ZoneStatus.QUEUED
         existing != null -> existing.status
         else -> ZoneStatus.AVAILABLE
     }
@@ -131,13 +149,18 @@ private fun regionItem(zone: Zone, downloaded: List<ZoneItem>, active: Set<Strin
 }
 
 @Composable
-private fun RegionPanel(zone: Zone, status: ZoneStatus, free: Long, onDownload: () -> Unit, modifier: Modifier) {
+private fun RegionPanel(
+    zone: Zone,
+    status: ZoneStatus,
+    free: Long,
+    network: NetworkKind,
+    onDownload: (waitForWifi: Boolean) -> Unit,
+    onStartNow: () -> Unit,
+    modifier: Modifier,
+) {
     val size = zone.downloadSize + (zone.search?.size ?: 0)
-    Surface(
-        shape = io.github.matteosmilz.stonemark.ui.theme.BottomSheetShape,
-        shadowElevation = 8.dp_,
-        modifier = modifier.fillMaxWidth(),
-    ) {
+    val required = OfflineZones.requiredSpace(size)
+    Surface(shape = BottomSheetShape, shadowElevation = 8.dp, modifier = modifier.fillMaxWidth()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
             modifier = Modifier.navigationBarsPadding().padding(Spacing.l),
@@ -154,19 +177,65 @@ private fun RegionPanel(zone: Zone, status: ZoneStatus, free: Long, onDownload: 
                 Figure(formatBytes(size), "da scaricare")
                 Figure(formatBytes(free), "liberi sul telefono")
             }
-            val (label, enabled) = when (status) {
-                ZoneStatus.AVAILABLE -> "Scarica" to true
-                ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> "In corso" to false
-                ZoneStatus.NEEDS_UPDATE -> "Già scaricata, da aggiornare" to false
-                ZoneStatus.DOWNLOADED -> "Già scaricata" to false
+            when {
+                status == ZoneStatus.WAITING_WIFI -> {
+                    Notice("Partirà da sola con il Wi-Fi. Se ti va bene la rete mobile, puoi scaricarla subito.")
+                    Button(
+                        onClick = { onStartNow() },
+                        modifier = Modifier.fillMaxWidth().height(TouchTarget.field),
+                    ) { Text("Scarica ora") }
+                }
+                status != ZoneStatus.AVAILABLE -> DisabledButton(
+                    when (status) {
+                        ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> "In corso"
+                        ZoneStatus.NEEDS_UPDATE -> "Già scaricata, da aggiornare"
+                        else -> "Già scaricata"
+                    },
+                )
+                free < required -> {
+                    Notice("Servono ${formatBytes(required)} liberi, sul telefono ne restano ${formatBytes(free)}.")
+                    DisabledButton("Spazio insufficiente")
+                }
+                network == NetworkKind.METERED -> {
+                    Notice("Sei sulla rete mobile. Puoi scaricare ora o aspettare il Wi-Fi: il download partirà da solo.")
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        OutlinedButton(onClick = { onDownload(true) }, modifier = Modifier.weight(1f).height(TouchTarget.field)) {
+                            Text("Aspetta il Wi-Fi")
+                        }
+                        Button(onClick = { onDownload(false) }, modifier = Modifier.weight(1f).height(TouchTarget.field)) {
+                            Text("Scarica ora")
+                        }
+                    }
+                }
+                network == NetworkKind.NONE -> Button(
+                    onClick = { onDownload(false) },
+                    modifier = Modifier.fillMaxWidth().height(TouchTarget.field),
+                ) { Text("Scarica quando c'è rete") }
+                else -> Button(
+                    onClick = { onDownload(false) },
+                    modifier = Modifier.fillMaxWidth().height(TouchTarget.field),
+                ) { Text("Scarica") }
             }
-            Button(
-                onClick = onDownload,
-                enabled = enabled && size < free,
-                modifier = Modifier.fillMaxWidth().height(TouchTarget.field),
-            ) { Text(if (enabled && size >= free) "Spazio insufficiente" else label) }
         }
     }
+}
+
+@Composable
+private fun DisabledButton(text: String) {
+    Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().height(TouchTarget.field)) { Text(text) }
+}
+
+@Composable
+private fun Notice(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = Amber900,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Amber100, MaterialTheme.shapes.small)
+            .padding(Spacing.m),
+    )
 }
 
 @Composable

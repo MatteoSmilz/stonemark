@@ -17,6 +17,7 @@ enum class ZoneStatus {
     NEEDS_UPDATE,
     DOWNLOADING,
     QUEUED,
+    WAITING_WIFI,
     AVAILABLE,
 }
 
@@ -63,6 +64,9 @@ object OfflineZones {
         return Storage(used = used, free = StatFs(context.filesDir.path).availableBytes)
     }
 
+    fun requiredSpace(size: Long): Long = size + size / 10 + PHONE_MARGIN
+
+    private const val PHONE_MARGIN = 200L * 1024 * 1024
     private const val BLOCK_SIZE = 512L
 }
 
@@ -79,7 +83,11 @@ fun withDownloads(zones: List<ZoneItem>, active: Collection<DownloadProgress>, c
             kind = ZoneDownloader.zoneKind(zone.kind),
             size = total,
             downloadedAt = 0,
-            status = if (download.running) ZoneStatus.DOWNLOADING else ZoneStatus.QUEUED,
+            status = when {
+                download.running -> ZoneStatus.DOWNLOADING
+                download.waitingForWifi -> ZoneStatus.WAITING_WIFI
+                else -> ZoneStatus.QUEUED
+            },
             boundary = zone.boundary.toString(),
             label = zone.labelPoint,
             progress = (download.done.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f),
