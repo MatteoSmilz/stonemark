@@ -1,10 +1,11 @@
 import numpy
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 from stonemark_tiles.osm.catalog import (
     EXPECTED_ZOOMS,
     existing_version,
     freeze,
+    label_point,
     tile_bounds,
     zoom_problems,
 )
@@ -53,3 +54,9 @@ def test_a_published_file_keeps_its_content_when_the_pipeline_replaces_it(tmp_pa
 
     assert published.read_text() == "prima"
     assert source.read_text() == "dopo"
+
+
+def test_the_label_of_an_arc_shaped_zone_is_inside_it():
+    arc = Polygon([(0, 0), (10, 0), (10, 10), (8, 10), (8, 2), (2, 2), (2, 10), (0, 10)])
+    lon, lat = label_point(arc)
+    assert arc.contains(__import__("shapely").geometry.Point(lon, lat))

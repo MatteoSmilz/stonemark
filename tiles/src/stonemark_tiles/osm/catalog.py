@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy
 import shapely
 from pmtiles.reader import MmapSource, Reader, all_tiles
+from shapely.ops import nearest_points, polylabel
 
 from stonemark_tiles.common import config, progress, zones
 from stonemark_tiles.terrain import contours, raster_tiles
@@ -33,6 +34,8 @@ EXPECTED_ZOOMS = {
     ),
 }
 KEEP_VERSIONS = 2
+LABEL_TOLERANCE_DEGREES = 0.001
+LABEL_INNER_FRACTION = 0.5
 
 
 def publish(area_name: str) -> Path:
@@ -145,6 +148,7 @@ def zone_entries(work_dir: Path, search_files: dict[str, dict]) -> list[dict]:
             "name": zone.name,
             "kind": zone.kind,
             "bounds": [round(value, ZONE_DECIMALS) for value in zone.shape.bounds],
+            "label": label_point(zone.shape),
             "boundary": rounded_geojson(zone.shape.simplify(tolerance)),
             "download_size": int(size),
         }
@@ -213,3 +217,12 @@ def existing_version(publish_dir: Path, digest: str) -> str | None:
         if path.is_dir() and path.name.endswith(f"-{digest}")
     )
     return matches[0] if matches else None
+
+
+def label_point(shape) -> list[float]:
+    largest = max(shape.geoms, key=lambda part: part.area) if hasattr(shape, "geoms") else shape
+    pole = polylabel(largest, tolerance=LABEL_TOLERANCE_DEGREES)
+    inner = largest.buffer(-largest.boundary.distance(pole) * LABEL_INNER_FRACTION)
+    centroid = largest.centroid
+    point = centroid if inner.contains(centroid) else nearest_points(inner, centroid)[0]
+    return [round(point.x, ZONE_DECIMALS), round(point.y, ZONE_DECIMALS)]
