@@ -14,7 +14,7 @@ import uniffi.stonemark_ffi.chooseMapVersion
 
 internal const val ONLINE_TAG = "StonemarkOnline"
 
-internal sealed interface OnlineState {
+sealed interface OnlineState {
     data object Loading : OnlineState
     data class Ready(
         val catalog: Catalog,

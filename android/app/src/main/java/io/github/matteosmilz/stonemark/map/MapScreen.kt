@@ -11,14 +11,15 @@ import org.maplibre.android.camera.CameraPosition
 @Composable
 fun MapScreen(
     source: MapSource,
+    session: MapSession?,
     modifier: Modifier = Modifier,
     camera: CameraPosition? = null,
     runBenchmark: Boolean = false,
     onOpenOfflineMaps: () -> Unit = {},
 ) {
-    when (source) {
-        is MapSource.Local -> LocalMap(source.area, modifier, camera, runBenchmark)
-        is MapSource.Online -> OnlineMap(source, modifier, camera, onOpenOfflineMaps)
+    when {
+        source is MapSource.Local -> LocalMap(source.area, modifier, camera, runBenchmark)
+        session != null -> OnlineMap(session, modifier, camera, onOpenOfflineMaps)
     }
 }
 

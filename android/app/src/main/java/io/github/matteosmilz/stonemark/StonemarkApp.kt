@@ -1,18 +1,31 @@
 package io.github.matteosmilz.stonemark
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import io.github.matteosmilz.stonemark.map.MapScreen
+import io.github.matteosmilz.stonemark.map.MapSession
 import io.github.matteosmilz.stonemark.map.MapSource
 import io.github.matteosmilz.stonemark.navigation.MapRoute
 import io.github.matteosmilz.stonemark.navigation.OfflineMapsRoute
 import io.github.matteosmilz.stonemark.offline.screen.OfflineMapsScreen
+import io.github.matteosmilz.stonemark.util.findActivity
 import org.maplibre.android.camera.CameraPosition
 
 @Composable
 fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boolean) {
+    val context = LocalContext.current
+    val session = remember(source) {
+        (source as? MapSource.Online)?.let { MapSession(context.applicationContext, it) }
+    }
+    LaunchedEffect(session) {
+        session?.load(onZonesUpdated = { context.findActivity()?.recreate() })
+    }
+
     val backStack = rememberNavBackStack(MapRoute)
     NavDisplay(
         backStack = backStack,
@@ -21,6 +34,7 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
             entry<MapRoute> {
                 MapScreen(
                     source = source,
+                    session = session,
                     camera = camera,
                     runBenchmark = runBenchmark,
                     onOpenOfflineMaps = { backStack.add(OfflineMapsRoute) },

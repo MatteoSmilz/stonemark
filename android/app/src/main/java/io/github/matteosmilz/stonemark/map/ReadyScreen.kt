@@ -46,7 +46,7 @@ import org.maplibre.android.maps.MapLibreMap as MapController
 @Composable
 internal fun ReadyScreen(
     state: OnlineState.Ready,
-    source: MapSource.Online,
+    session: MapSession,
     camera: CameraPosition?,
     modifier: Modifier,
     onOpenOfflineMaps: () -> Unit,
@@ -74,7 +74,15 @@ internal fun ReadyScreen(
     }
 
     Box(modifier.fillMaxSize()) {
-        ReadyMap(state, source, camera, onMapReady = { map = it }, onCameraChange = { cameraNow = it })
+        ReadyMap(
+            state = state,
+            camera = session.camera ?: camera,
+            onMapReady = { map = it },
+            onCameraChange = {
+                cameraNow = it
+                session.camera = it
+            },
+        )
         MapOverlay(
             camera = cameraNow,
             attribution = state.catalog.attribution,
