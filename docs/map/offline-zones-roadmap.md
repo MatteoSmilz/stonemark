@@ -44,13 +44,13 @@ differiscono solo per chi prepara il confine.
 - **Limite dell'area disegnata**: da decidere al passo 8 (segnaposto: 5.000 km²).
 
 ## Passi
-- [ ] 1. **Registro con tipo, confine e zoom massimo** (core): il tipo (regione, area, gruppo,
+- [x] 1. **Registro con tipo, confine e zoom massimo** (core): il tipo (regione, area, gruppo,
   panoramica), il confine in GeoJSON per le zone che non stanno nel catalogo, lo zoom massimo; il piano
   di una zona accetta uno zoom massimo. Nel catalogo, le zone hanno un tipo e uno zoom massimo facoltativi.
-- [ ] 2. **Panoramica dell'Italia**: la pipeline la mette nel catalogo (tipo panoramica, zoom 0–9, peso
+- [x] 2. **Panoramica dell'Italia**: la pipeline la mette nel catalogo (tipo panoramica, zoom 0–9, peso
   esatto); l'app la scarica in silenzio dopo il primo catalogo. Verifica: senza rete, oltre lo zoom 9 fuori
   dalle zone, MapLibre mostra i tasselli del 9 ingranditi.
-- [ ] 3. **La schermata "Mappe offline"**: la mappa delle zone per stato, lo spazio, l'elenco, la scelta
+- [x] 3. **La schermata "Mappe offline"**: la mappa delle zone per stato, lo spazio, l'elenco, la scelta
   della regione sulla mappa, il download (ancora in primo piano).
 - [ ] 4. **Download in background**: WorkManager, notifica con avanzamento, coda, annullamento, permesso
   per le notifiche.

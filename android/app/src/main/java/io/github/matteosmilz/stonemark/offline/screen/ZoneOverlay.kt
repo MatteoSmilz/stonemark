@@ -47,6 +47,7 @@ internal object ZoneOverlay {
     private const val LINE = "offline-zones-line"
     private const val LABEL = "offline-zones-label"
     private const val FONT = "barlow-condensed-medium"
+    private const val LABEL_NEAR = "offline-zones-label-near"
     const val PADDING_PX = 48
 
     fun show(
@@ -59,13 +60,13 @@ internal object ZoneOverlay {
         MapLayers(hidden = setOf(MapElement.TRAILS, MapElement.BUILDINGS)).applyTo(map)
         map.getStyle { style ->
             for (layer in style.layers) {
-                if (layer is SymbolLayer && layer.id != LABEL) {
+                if (layer is SymbolLayer && layer.id != LABEL && layer.id != LABEL_NEAR) {
                     layer.setProperties(PropertyFactory.visibility(Property.NONE))
                 }
             }
             val shapes = zones.mapNotNull { zone -> shape(zone, colors.getValue(zone.status), zone.id == selected) }
             source(style, SOURCE).setGeoJson(FeatureCollection.fromFeatures(shapes))
-            val labels = zones.map { zone -> label(zone, colors.getValue(zone.status)) }
+            val labels = zones.map { zone -> label(zone, colors.getValue(zone.status), zone.id == selected) }
             source(style, LABEL_SOURCE).setGeoJson(FeatureCollection.fromFeatures(labels))
             if (style.getLayer(FILL) == null) addLayers(style, halo)
         }
@@ -87,16 +88,36 @@ internal object ZoneOverlay {
                 PropertyFactory.lineWidth(get("width")),
             ),
         )
+        val text = arrayOf(
+            PropertyFactory.textField(get("name")),
+            PropertyFactory.textFont(arrayOf(FONT)),
+            PropertyFactory.textSize(LABEL_SIZE),
+            PropertyFactory.textColor(get("color")),
+            PropertyFactory.textHaloColor(halo),
+            PropertyFactory.textHaloWidth(LABEL_HALO),
+            PropertyFactory.textPadding(LABEL_PADDING),
+            PropertyFactory.symbolSortKey(get("rank")),
+        )
         style.addLayer(
             SymbolLayer(LABEL, LABEL_SOURCE).withProperties(
-                PropertyFactory.textField(get("name")),
-                PropertyFactory.textFont(arrayOf(FONT)),
-                PropertyFactory.textSize(LABEL_SIZE),
-                PropertyFactory.textColor(get("color")),
-                PropertyFactory.textHaloColor(halo),
-                PropertyFactory.textHaloWidth(LABEL_HALO),
-                PropertyFactory.textAllowOverlap(true),
-            ),
+                *text,
+                PropertyFactory.textVariableAnchor(
+                    arrayOf(
+                        Property.TEXT_ANCHOR_CENTER,
+                        Property.TEXT_ANCHOR_TOP,
+                        Property.TEXT_ANCHOR_BOTTOM,
+                        Property.TEXT_ANCHOR_LEFT,
+                        Property.TEXT_ANCHOR_RIGHT,
+                    ),
+                ),
+                PropertyFactory.textRadialOffset(LABEL_OFFSET),
+            ).apply { maxZoom = NEAR_ZOOM },
+        )
+        style.addLayer(
+            SymbolLayer(LABEL_NEAR, LABEL_SOURCE).withProperties(
+                *text,
+                PropertyFactory.textAnchor(Property.TEXT_ANCHOR_CENTER),
+            ).apply { minZoom = NEAR_ZOOM },
         )
     }
 
@@ -125,12 +146,20 @@ internal object ZoneOverlay {
         return Feature.fromJson("""{"type":"Feature","geometry":$boundary,"properties":$properties}""")
     }
 
-    private fun label(zone: ZoneItem, color: Int): Feature {
+    private fun label(zone: ZoneItem, color: Int, selected: Boolean): Feature {
         val point = zone.label ?: center(zone.boundary)
         val geometry = """{"type":"Point","coordinates":[${point.longitude},${point.latitude}]}"""
         val properties = buildJsonObject {
             put("name", zone.name)
             put("color", hex(color))
+            put(
+                "rank",
+                when {
+                    selected -> 0
+                    zone.status == ZoneStatus.AVAILABLE -> 2
+                    else -> 1
+                },
+            )
         }
         return Feature.fromJson("""{"type":"Feature","geometry":$geometry,"properties":$properties}""")
     }
@@ -170,4 +199,7 @@ internal object ZoneOverlay {
     private const val SELECTED_WIDTH = 3.5
     private const val LABEL_SIZE = 14f
     private const val LABEL_HALO = 1.5f
+    private const val LABEL_OFFSET = 0.8f
+    private const val LABEL_PADDING = 4f
+    private const val NEAR_ZOOM = 6f
 }
