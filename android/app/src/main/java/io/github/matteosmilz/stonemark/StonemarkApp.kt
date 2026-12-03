@@ -41,7 +41,7 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                 )
             }
             entry<OfflineMapsRoute> {
-                OfflineMapsScreen(onBack = { backStack.removeLastOrNull() })
+                OfflineMapsScreen(session = session, onBack = { backStack.removeLastOrNull() })
             }
         },
     )
