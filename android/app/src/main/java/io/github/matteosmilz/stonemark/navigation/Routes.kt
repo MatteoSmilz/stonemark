@@ -1,0 +1,10 @@
+package io.github.matteosmilz.stonemark.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object MapRoute : NavKey
+
+@Serializable
+data object OfflineMapsRoute : NavKey

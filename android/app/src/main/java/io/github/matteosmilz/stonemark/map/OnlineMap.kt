@@ -19,7 +19,12 @@ import kotlin.coroutines.cancellation.CancellationException
 import org.maplibre.android.camera.CameraPosition
 
 @Composable
-fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier, camera: CameraPosition? = null) {
+fun OnlineMap(
+    source: MapSource.Online,
+    modifier: Modifier = Modifier,
+    camera: CameraPosition? = null,
+    onOpenOfflineMaps: () -> Unit = {},
+) {
     val context = LocalContext.current
     val state by produceState<OnlineState>(OnlineState.Loading, source) {
         value = try {
@@ -36,7 +41,7 @@ fun OnlineMap(source: MapSource.Online, modifier: Modifier = Modifier, camera: C
         OnlineState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Carico il catalogo…")
         }
-        is OnlineState.Ready -> ReadyScreen(current, source, camera, modifier)
+        is OnlineState.Ready -> ReadyScreen(current, source, camera, modifier, onOpenOfflineMaps)
         is OnlineState.Failed -> Box(modifier.fillMaxSize()) {
             LocalMap(TestAreas.CURRENT, camera = camera)
             Column(Modifier.statusBarsPadding().padding(Spacing.m)) {

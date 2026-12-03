@@ -22,12 +22,14 @@ class MainActivity : ComponentActivity() {
             Log.d(MapBenchmark.TAG, "area=${source.area.name}")
         }
         setContent {
-            StonemarkTheme {
-                MapScreen(
-                    source = source,
-                    camera = requestedCamera(),
-                    runBenchmark = BuildConfig.PERFORMANCE_TEST && intent.getBooleanExtra("benchmark", false),
-                )
+            setContent {
+                StonemarkTheme {
+                    StonemarkApp(
+                        source = source,
+                        camera = requestedCamera(),
+                        runBenchmark = BuildConfig.PERFORMANCE_TEST && intent.getBooleanExtra("benchmark", false),
+                    )
+                }
             }
         }
     }

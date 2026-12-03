@@ -14,10 +14,11 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     camera: CameraPosition? = null,
     runBenchmark: Boolean = false,
+    onOpenOfflineMaps: () -> Unit = {},
 ) {
     when (source) {
         is MapSource.Local -> LocalMap(source.area, modifier, camera, runBenchmark)
-        is MapSource.Online -> OnlineMap(source, modifier, camera)
+        is MapSource.Online -> OnlineMap(source, modifier, camera, onOpenOfflineMaps)
     }
 }
 

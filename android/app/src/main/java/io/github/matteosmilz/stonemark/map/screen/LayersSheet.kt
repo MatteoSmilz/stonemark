@@ -1,5 +1,6 @@
 package io.github.matteosmilz.stonemark.map.screen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,24 +10,37 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import io.github.matteosmilz.stonemark.R
 import io.github.matteosmilz.stonemark.map.layers.LayerSection
 import io.github.matteosmilz.stonemark.map.layers.MapElement
 import io.github.matteosmilz.stonemark.map.layers.MapLayers
 import io.github.matteosmilz.stonemark.ui.theme.BottomSheetShape
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LayersSheet(layers: MapLayers, onChange: (MapLayers) -> Unit, onDismiss: () -> Unit) {
+fun LayersSheet(
+    layers: MapLayers,
+    onChange: (MapLayers) -> Unit,
+    onDismiss: () -> Unit,
+    onOpenOfflineMaps: () -> Unit,
+) {
     ModalBottomSheet(onDismissRequest = onDismiss, shape = BottomSheetShape) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = Spacing.m)) {
             Text(
@@ -54,6 +68,35 @@ fun LayersSheet(layers: MapLayers, onChange: (MapLayers) -> Unit, onDismiss: () 
                 enabled = !layers.isComplete,
                 modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s),
             ) { Text("Ripristina") }
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier.padding(vertical = Spacing.s),
+            )
+            val scope = rememberCoroutineScope()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        scope.launch {
+                            delay(PRESS_FEEDBACK_MS)
+                            onOpenOfflineMaps()
+                        }
+                    }
+                    .padding(horizontal = Spacing.l, vertical = Spacing.m),
+            ) {
+                Icon(painterResource(R.drawable.ic_download), contentDescription = null)
+                Text(
+                    "Mappe offline",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(start = Spacing.m),
+                )
+                Icon(
+                    painterResource(R.drawable.ic_chevron_left),
+                    contentDescription = null,
+                    modifier = Modifier.rotate(180f),
+                )
+            }
         }
     }
 }
@@ -78,3 +121,5 @@ private fun ElementRow(element: MapElement, checked: Boolean, onChange: (Boolean
         Switch(checked = checked, onCheckedChange = null)
     }
 }
+
+private const val PRESS_FEEDBACK_MS = 150L

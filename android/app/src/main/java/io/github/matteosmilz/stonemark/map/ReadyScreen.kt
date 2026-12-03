@@ -44,7 +44,13 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap as MapController
 
 @Composable
-internal fun ReadyScreen(state: OnlineState.Ready, source: MapSource.Online, camera: CameraPosition?, modifier: Modifier) {
+internal fun ReadyScreen(
+    state: OnlineState.Ready,
+    source: MapSource.Online,
+    camera: CameraPosition?,
+    modifier: Modifier,
+    onOpenOfflineMaps: () -> Unit,
+) {
     val context = LocalContext.current
     var map by remember(state) { mutableStateOf<MapController?>(null) }
     var cameraNow by remember { mutableStateOf<CameraPosition?>(null) }
@@ -105,6 +111,10 @@ internal fun ReadyScreen(state: OnlineState.Ready, source: MapSource.Online, cam
                 MapLayers.save(context, it)
             },
             onDismiss = { showLayers = false },
+            onOpenOfflineMaps = {
+                showLayers = false
+                onOpenOfflineMaps()
+            },
         )
     }
     BackHandler(enabled = searching) { searching = false }
