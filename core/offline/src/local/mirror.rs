@@ -4,9 +4,13 @@ use std::path::{Path, PathBuf};
 
 use crate::download::source::RangeSource;
 use crate::error::{Error, Result};
+use crate::local::punch::punch_hole;
 use crate::ranges::{ByteRange, RangeSet};
 
+const REBUILD_CHUNK: usize = 4 * 1024 * 1024;
+
 pub struct Mirror {
+    path: PathBuf,
     data: File,
     size: u64,
     index_path: PathBuf,
@@ -37,6 +41,7 @@ impl Mirror {
         let index_path = index_path(path);
         let present = load_index(&index_path);
         Ok(Mirror {
+            path: path.to_path_buf(),
             data,
             size,
             index_path,
@@ -53,6 +58,7 @@ impl Mirror {
         let index_path = index_path(path);
         let present = load_index(&index_path);
         Ok(Some(Mirror {
+            path: path.to_path_buf(),
             data,
             size,
             index_path,
@@ -93,6 +99,55 @@ impl Mirror {
         let temporary = PathBuf::from(format!("{}.tmp", self.index_path.display()));
         fs::write(&temporary, self.present.to_text())?;
         fs::rename(&temporary, &self.index_path)?;
+        Ok(())
+    }
+
+    pub fn open_for_update(path: &Path) -> Result<Option<Mirror>> {
+        if !path.exists() {
+            return Ok(None);
+        }
+        let size = fs::metadata(path)?.len();
+        Mirror::open(path, size).map(Some)
+    }
+
+    pub fn keep_only(&mut self, keep: &RangeSet) -> Result<Vec<ByteRange>> {
+        let removed = self.present.difference(keep);
+        if removed.is_empty() {
+            return Ok(removed);
+        }
+        self.present = self.present.intersection(keep);
+        self.save_index()?;
+        for range in &removed {
+            if !punch_hole(&self.data, *range)? {
+                self.rebuild()?;
+                break;
+            }
+        }
+        Ok(removed)
+    }
+
+    fn rebuild(&mut self) -> Result<()> {
+        let temporary = PathBuf::from(format!("{}.rebuild", self.path.display()));
+        let copy = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(&temporary)?;
+        copy.set_len(self.size)?;
+        let mut buffer = vec![0u8; REBUILD_CHUNK];
+        for range in self.present.iter() {
+            let mut position = range.start;
+            while position < range.end {
+                let length = (range.end - position).min(REBUILD_CHUNK as u64) as usize;
+                self.data.read_exact_at(&mut buffer[..length], position)?;
+                copy.write_all_at(&buffer[..length], position)?;
+                position += length as u64;
+            }
+        }
+        copy.sync_all()?;
+        fs::rename(&temporary, &self.path)?;
+        self.data = copy;
         Ok(())
     }
 }

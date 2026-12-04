@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use stonemark_offline::download::zone_download::{self, RemoteFile};
 use stonemark_offline::local::{
-    cleanup,
+    cleanup, compact,
     registry::{self, Registry, ZoneEntry},
     store::Store,
     version,
@@ -275,4 +275,14 @@ pub fn cleanup_offline(
         &in_use,
         &latest,
     )?)
+}
+
+#[uniffi::export]
+pub fn delete_zone(offline_root: String, zone_id: String) -> Result<u64, OfflineError> {
+    Ok(compact::delete_zone(Path::new(&offline_root), &zone_id)?)
+}
+
+#[uniffi::export]
+pub fn deletion_size(offline_root: String, zone_id: String) -> Result<u64, OfflineError> {
+    Ok(compact::deletion_size(Path::new(&offline_root), &zone_id)?)
 }

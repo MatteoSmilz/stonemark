@@ -133,6 +133,35 @@ impl RangeSet {
         }
         Some(set)
     }
+
+    pub fn difference(&self, other: &RangeSet) -> Vec<ByteRange> {
+        self.iter()
+            .flat_map(|range| other.missing(*range))
+            .collect()
+    }
+
+    pub fn intersection(&self, other: &RangeSet) -> RangeSet {
+        let mut result = RangeSet::default();
+        for range in self.iter() {
+            let mut cursor = range.start;
+            for gap in other.missing(*range) {
+                if gap.start > cursor {
+                    result.insert(ByteRange {
+                        start: cursor,
+                        end: gap.start,
+                    });
+                }
+                cursor = gap.end;
+            }
+            if cursor < range.end {
+                result.insert(ByteRange {
+                    start: cursor,
+                    end: range.end,
+                });
+            }
+        }
+        result
+    }
 }
 
 #[cfg(test)]
@@ -216,5 +245,22 @@ mod tests {
             merge(ranges, 0, 1_000),
             vec![ByteRange { start: 0, end: 70 }]
         );
+    }
+
+    #[test]
+    fn difference_and_intersection_split_a_set_in_two() {
+        let present = set(&[(0, 100), (200, 300)]);
+        let keep = set(&[(50, 250)]);
+        assert_eq!(
+            present.difference(&keep),
+            [
+                ByteRange { start: 0, end: 50 },
+                ByteRange {
+                    start: 250,
+                    end: 300
+                }
+            ]
+        );
+        assert_eq!(present.intersection(&keep), set(&[(50, 100), (200, 250)]));
     }
 }

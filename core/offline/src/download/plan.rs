@@ -16,6 +16,7 @@ const MAX_DIRECTORY_DEPTH: usize = 4;
 #[derive(Debug)]
 pub struct FilePlan {
     pub ranges: Vec<ByteRange>,
+    pub pieces: Vec<ByteRange>,
     pub tiles: usize,
     pub tile_bytes: u64,
 }
@@ -71,8 +72,10 @@ pub fn plan(
             }
         }
     }
+    let pieces = search.needed.clone();
     Ok(FilePlan {
         ranges: ranges::merge(search.needed, MAX_GAP, MAX_REQUEST),
+        pieces,
         tiles,
         tile_bytes,
     })
