@@ -118,5 +118,7 @@ object ZoneDownloader {
         else -> ZoneKind.REGION
     }
 
+    suspend fun <T> exclusive(block: suspend () -> T): T = lock.withLock { block() }
+
     private val MB = 1_048_576uL
 }

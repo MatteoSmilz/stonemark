@@ -11,14 +11,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -72,6 +79,7 @@ fun ZoneList(
     zones: List<ZoneItem>,
     onCancel: (String) -> Unit,
     onStartNow: (String) -> Unit,
+    onDelete: (ZoneItem) -> Unit,
     onZoneClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -84,14 +92,14 @@ fun ZoneList(
                         modifier = Modifier.padding(start = 40.dp),
                     )
                 }
-                ZoneRow(zone, onCancel, onStartNow, onZoneClick)
+                ZoneRow(zone, onCancel, onStartNow, onDelete, onZoneClick)
             }
         }
     }
 }
 
 @Composable
-private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onStartNow: (String) -> Unit, onClick: (String) -> Unit) {
+private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onStartNow: (String) -> Unit, onDelete: (ZoneItem) -> Unit, onClick: (String) -> Unit) {
     val color = statusColor(zone.status)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -136,6 +144,7 @@ private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onStartNow: (Str
                 TextButton(onClick = { onCancel(zone.id) }, contentPadding = COMPACT_BUTTON) { Text("Annulla") }
             }
             ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> TextButton(onClick = { onCancel(zone.id) }) { Text("Annulla") }
+            ZoneStatus.DOWNLOADED, ZoneStatus.NEEDS_UPDATE -> ZoneMenu(zone, onDelete)
             else -> Unit
         }
     }
@@ -176,6 +185,26 @@ fun AddZoneRow(icon: Int, title: String, description: String, onClick: () -> Uni
                 Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, modifier = Modifier.rotate(180f))
+        }
+    }
+}
+
+@Composable
+private fun ZoneMenu(zone: ZoneItem, onDelete: (ZoneItem) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(painterResource(R.drawable.ic_ellipsis), contentDescription = "Opzioni per ${zone.name}")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text("Elimina") },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_trash), contentDescription = null) },
+                onClick = {
+                    open = false
+                    onDelete(zone)
+                },
+            )
         }
     }
 }

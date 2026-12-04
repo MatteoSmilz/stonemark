@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,15 +33,19 @@ import io.github.matteosmilz.stonemark.map.online.MapSession
 import io.github.matteosmilz.stonemark.map.online.OnlineState
 import io.github.matteosmilz.stonemark.offline.zones.OfflineZones
 import io.github.matteosmilz.stonemark.offline.download.Overview
+import io.github.matteosmilz.stonemark.offline.download.ZoneDeletion
 import io.github.matteosmilz.stonemark.offline.zones.Storage
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
 import io.github.matteosmilz.stonemark.offline.zones.ZoneItem
 import io.github.matteosmilz.stonemark.offline.zones.withDownloads
 import io.github.matteosmilz.stonemark.ui.components.TopBar
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
+import io.github.matteosmilz.stonemark.util.formatBytes
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.geometry.LatLngBounds
+import uniffi.stonemark_ffi.OfflineException
 
 @Composable
 fun OfflineMapsScreen(session: MapSession?, onBack: () -> Unit, onAddRegion: () -> Unit) {
@@ -62,7 +69,11 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
     val context = LocalContext.current
     val active by remember { ZoneDownloads.active(context) }.collectAsState(emptyMap())
     val completed by remember { ZoneDownloads.completed(context) }.collectAsState(0)
-    val data by produceState<OfflineData?>(null, state, completed) {
+    var deleting by remember { mutableStateOf<ZoneItem?>(null) }
+    var deletions by remember { mutableStateOf(0) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val data by produceState<OfflineData?>(null, state, completed, deletions) {
         value = withContext(Dispatchers.IO) {
             OfflineData(OfflineZones.load(context, state), OfflineZones.storage(context))
         }
@@ -74,45 +85,69 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
         data?.let { loaded -> boundsOf(loaded.zones) ?: state.catalog.italyBounds() }
     }
 
-    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        ZonesMap(
-            style = state.style,
-            zones = zones,
-            home = home,
-            focus = focus,
-            zoomToZone = true,
-            modifier = Modifier
-                .padding(horizontal = Spacing.m)
-                .fillMaxWidth()
-                .height(MAP_HEIGHT)
-                .clip(MaterialTheme.shapes.large),
-        )
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.m),
-        ) {
-            data?.let { StorageRow(downloaded.size, it.storage, Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.m)) }
-            SectionTitle("Scaricate", Modifier.padding(start = Spacing.xs, top = Spacing.s, bottom = Spacing.s))
-            if (data != null && zones.isEmpty()) {
-                EmptyZones(Modifier.padding(horizontal = Spacing.xs))
-            } else {
-                ZoneList(
-                    zones,
-                    onCancel = { ZoneDownloads.cancel(context, it) },
-                    onStartNow = { id ->
-                        state.catalog.zones.find { it.id == id }?.let { zone ->
-                            ZoneDownloads.enqueue(context, state.catalog, zone, waitForWifi = false, replace = true)
-                        }
-                    },
-                    onZoneClick = { id -> focus = ZoneFocus(id, (focus?.request ?: 0) + 1) },
-                )
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+            ZonesMap(
+                style = state.style,
+                zones = zones,
+                home = home,
+                focus = focus,
+                zoomToZone = true,
+                modifier = Modifier
+                    .padding(horizontal = Spacing.m)
+                    .fillMaxWidth()
+                    .height(MAP_HEIGHT)
+                    .clip(MaterialTheme.shapes.large),
+            )
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.m),
+            ) {
+                data?.let { StorageRow(downloaded.size, it.storage, Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.m)) }
+                SectionTitle("Scaricate", Modifier.padding(start = Spacing.xs, top = Spacing.s, bottom = Spacing.s))
+                if (data != null && zones.isEmpty()) {
+                    EmptyZones(Modifier.padding(horizontal = Spacing.xs))
+                } else {
+                    ZoneList(
+                        zones,
+                        onCancel = { ZoneDownloads.cancel(context, it) },
+                        onStartNow = { id ->
+                            state.catalog.zones.find { it.id == id }?.let { zone ->
+                                ZoneDownloads.enqueue(context, state.catalog, zone, waitForWifi = false, replace = true)
+                            }
+                        },
+                        onDelete = { deleting = it },
+                        onZoneClick = { id -> focus = ZoneFocus(id, (focus?.request ?: 0) + 1) },
+                    )
+                }
+                SectionTitle("Aggiungi una zona", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))
+                AddZoneRow(R.drawable.ic_map, "Una regione", "Tocca la regione sulla mappa", onAddRegion)
+                Box(Modifier.height(Spacing.l))
             }
-            SectionTitle("Aggiungi una zona", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))
-            AddZoneRow(R.drawable.ic_map, "Una regione", "Tocca la regione sulla mappa", onAddRegion)
-            Box(Modifier.height(Spacing.l))
         }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+    }
+
+    deleting?.let { zone ->
+        DeleteZoneDialog(
+            zone = zone,
+            onConfirm = {
+                deleting = null
+                scope.launch {
+                    val message = try {
+                        val freed = ZoneDeletion.delete(context, zone.id)
+                        "${zone.name} eliminata · liberati ${formatBytes(freed)}"
+                    } catch (error: OfflineException) {
+                        "Non riesco a eliminare ${zone.name}: ${error.message}"
+                    }
+                    deletions++
+                    snackbar.showSnackbar(message)
+                }
+            },
+            onDismiss = { deleting = null },
+        )
     }
 }
 
