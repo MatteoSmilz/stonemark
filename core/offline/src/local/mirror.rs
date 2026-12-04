@@ -2,6 +2,7 @@ use std::fs::{self, File, OpenOptions};
 use std::os::unix::fs::FileExt;
 use std::path::{Path, PathBuf};
 
+use crate::download::source::RangeSource;
 use crate::error::{Error, Result};
 use crate::ranges::{ByteRange, RangeSet};
 
@@ -107,6 +108,17 @@ fn load_index(index_path: &Path) -> RangeSet {
         .unwrap_or_default()
 }
 
+impl RangeSource for Mirror {
+    fn read(&self, range: ByteRange) -> Result<Vec<u8>> {
+        Mirror::read(self, range)?.ok_or_else(|| {
+            Error::Format(format!(
+                "byte {}-{} mancanti nella copia locale",
+                range.start, range.end
+            ))
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,5 +151,19 @@ mod tests {
         let path = temporary_dir("size").join("osm.pmtiles");
         Mirror::open(&path, 1000).unwrap();
         assert!(Mirror::open(&path, 2000).is_err());
+    }
+
+    #[test]
+    fn a_copy_read_as_a_source_gives_present_bytes_and_refuses_missing_ones() {
+        let dir = temporary_dir("source");
+        let path = dir.join("osm.pmtiles");
+        let mut mirror = Mirror::open(&path, 100).unwrap();
+        mirror
+            .write(ByteRange::new(10, 5), &[1, 2, 3, 4, 5])
+            .unwrap();
+
+        let source: &dyn RangeSource = &mirror;
+        assert_eq!(source.read(ByteRange::new(10, 5)).unwrap(), [1, 2, 3, 4, 5]);
+        assert!(source.read(ByteRange::new(20, 5)).is_err());
     }
 }

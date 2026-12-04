@@ -128,6 +128,13 @@ impl ZoneDownload {
             size: file.size,
         };
         let files: Vec<RemoteFile> = request.files.into_iter().map(remote).collect();
+        let search_names: Vec<String> = request
+            .search
+            .iter()
+            .filter_map(|file| file.url.rsplit('/').next())
+            .filter(|name| !name.is_empty())
+            .map(String::from)
+            .collect();
         let search: Vec<RemoteFile> = request.search.into_iter().map(remote).collect();
         zone_download::download_zone(
             &files,
@@ -151,6 +158,7 @@ impl ZoneDownload {
             kind: request.kind.into(),
             boundary: Some(request.boundary_geojson),
             max_zoom: request.max_zoom,
+            search: search_names,
         });
         registry.save(root)?;
         Ok(())

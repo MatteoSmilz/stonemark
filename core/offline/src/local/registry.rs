@@ -34,6 +34,18 @@ pub struct ZoneEntry {
     pub boundary: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_zoom: Option<u8>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub search: Vec<String>,
+}
+
+impl ZoneEntry {
+    pub fn search_files(&self) -> Vec<String> {
+        if self.search.is_empty() {
+            vec![format!("{}.sqlite", self.id)]
+        } else {
+            self.search.clone()
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -208,5 +220,20 @@ mod tests {
             (ZoneKind::Region, None, None)
         );
         assert_eq!(registry.schema, SCHEMA);
+    }
+
+    #[test]
+    fn older_entries_use_the_search_index_named_after_the_zone() {
+        let old = ZoneEntry {
+            id: "piemonte".into(),
+            ..Default::default()
+        };
+        let new = ZoneEntry {
+            id: "grigne".into(),
+            search: vec!["lombardia.sqlite".into()],
+            ..Default::default()
+        };
+        assert_eq!(old.search_files(), ["piemonte.sqlite"]);
+        assert_eq!(new.search_files(), ["lombardia.sqlite"]);
     }
 }
