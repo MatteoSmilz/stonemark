@@ -28,10 +28,16 @@ object ZoneDownloads {
     private const val RETRY_SECONDS = 30L
     private const val WIFI_TAG = "wait-wifi"
 
-    fun enqueue(context: Context, catalog: Catalog, zone: Zone, waitForWifi: Boolean, replace: Boolean = false) {
+    fun enqueue(context: Context, catalog: Catalog, zone: Zone, waitForWifi: Boolean, replace: Boolean = false, update: Boolean = false) {
         val network = if (waitForWifi) NetworkType.UNMETERED else NetworkType.CONNECTED
         val request = OneTimeWorkRequestBuilder<ZoneDownloadWorker>()
-            .setInputData(workDataOf(ZoneDownloadWorker.KEY_ZONE to zone.id, ZoneDownloadWorker.KEY_VERSION to catalog.version))
+            .setInputData(
+                workDataOf(
+                    ZoneDownloadWorker.KEY_ZONE to zone.id,
+                    ZoneDownloadWorker.KEY_VERSION to catalog.version,
+                    ZoneDownloadWorker.KEY_UPDATE to update,
+                ),
+            )
             .setConstraints(Constraints(requiredNetworkType = network))
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_SECONDS, TimeUnit.SECONDS)
             .addTag(TAG)
@@ -39,11 +45,17 @@ object ZoneDownloads {
             .apply { if (waitForWifi) addTag(WIFI_TAG) }
             .build()
         val policy = if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
-        WorkManager.getInstance(context).enqueueUniqueWork(uniqueName(zone.id), policy, request)
+        WorkManager.getInstance(context).enqueueUniqueWork(uniqueName(zone.id, catalog.version), policy, request)
+    }
+
+    fun enqueueUpdate(context: Context, latest: Catalog, zones: List<Zone>, waitForWifi: Boolean) {
+        for (zone in zones) {
+            enqueue(context, latest, zone, waitForWifi, update = true)
+        }
     }
 
     fun cancel(context: Context, zoneId: String) {
-        WorkManager.getInstance(context).cancelUniqueWork(uniqueName(zoneId))
+        WorkManager.getInstance(context).cancelAllWorkByTag(ZONE_TAG + zoneId)
     }
 
     fun active(context: Context): Flow<Map<String, DownloadProgress>> = infos(context).map { infos ->
@@ -68,5 +80,5 @@ object ZoneDownloads {
 
     private fun zoneOf(info: WorkInfo) = info.tags.firstOrNull { it.startsWith(ZONE_TAG) }?.removePrefix(ZONE_TAG)
 
-    private fun uniqueName(zoneId: String) = "zone-download-$zoneId"
+    private fun uniqueName(zoneId: String, version: String) = "zone-download-$zoneId-$version"
 }

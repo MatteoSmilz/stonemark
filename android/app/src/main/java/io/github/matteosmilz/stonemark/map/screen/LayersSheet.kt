@@ -40,6 +40,7 @@ fun LayersSheet(
     onChange: (MapLayers) -> Unit,
     onDismiss: () -> Unit,
     onOpenOfflineMaps: () -> Unit,
+    updateAvailable: Boolean,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, shape = BottomSheetShape) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = Spacing.m)) {
@@ -86,11 +87,16 @@ fun LayersSheet(
                     .padding(horizontal = Spacing.l, vertical = Spacing.m),
             ) {
                 Icon(painterResource(R.drawable.ic_download), contentDescription = null)
-                Text(
-                    "Mappe offline",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f).padding(start = Spacing.m),
-                )
+                Column(Modifier.weight(1f).padding(start = Spacing.m)) {
+                    Text("Mappe offline", style = MaterialTheme.typography.titleMedium)
+                    if (updateAvailable) {
+                        Text(
+                            "Aggiornamento disponibile",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
                 Icon(
                     painterResource(R.drawable.ic_chevron_left),
                     contentDescription = null,

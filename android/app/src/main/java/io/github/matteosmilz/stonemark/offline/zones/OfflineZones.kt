@@ -35,6 +35,10 @@ data class ZoneItem(
 
 data class Storage(val used: Long, val free: Long)
 
+data class PendingUpdate(val version: String, val zones: List<Zone>, val size: Long) {
+    val visibleCount get() = zones.count { it.kind != "overview" }
+}
+
 object OfflineZones {
 
     fun load(context: Context, state: OnlineState.Ready): List<ZoneItem> {
@@ -62,6 +66,20 @@ object OfflineZones {
             .filter { it.isFile }
             .sumOf { Os.stat(it.path).st_blocks * BLOCK_SIZE }
         return Storage(used = used, free = StatFs(context.filesDir.path).availableBytes)
+    }
+
+    fun pendingUpdate(context: Context, state: OnlineState.Ready): PendingUpdate? {
+        if (state.catalog.version == state.latest.version) return null
+        val entries = downloadedZones(ZoneDownloader.offlineRoot(context).absolutePath)
+        val ids = entries.map { it.id }.distinct()
+        val missing = ids.filter { id -> entries.none { it.id == id && it.version == state.latest.version } }
+        val zones = missing.mapNotNull { id -> state.latest.zones.find { it.id == id } }
+        if (zones.isEmpty()) return null
+        return PendingUpdate(
+            version = state.latest.version,
+            zones = zones,
+            size = zones.sumOf { it.downloadSize + (it.search?.size ?: 0) },
+        )
     }
 
     fun requiredSpace(size: Long): Long = size + size / 10 + PHONE_MARGIN

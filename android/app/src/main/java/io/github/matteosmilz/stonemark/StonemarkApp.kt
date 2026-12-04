@@ -2,7 +2,9 @@ package io.github.matteosmilz.stonemark
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -13,6 +15,7 @@ import io.github.matteosmilz.stonemark.map.engine.MapSource
 import io.github.matteosmilz.stonemark.navigation.MapRoute
 import io.github.matteosmilz.stonemark.navigation.OfflineMapsRoute
 import io.github.matteosmilz.stonemark.navigation.RegionPickerRoute
+import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
 import io.github.matteosmilz.stonemark.offline.screen.OfflineMapsScreen
 import io.github.matteosmilz.stonemark.offline.screen.RegionPickerScreen
 import io.github.matteosmilz.stonemark.util.findActivity
@@ -26,6 +29,10 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
     }
     LaunchedEffect(session) {
         session?.load(onZonesUpdated = { context.findActivity()?.recreate() })
+    }
+    val completed by remember { ZoneDownloads.completed(context) }.collectAsState(0)
+    LaunchedEffect(session, completed) {
+        session?.refreshIfUpdated()
     }
 
     val backStack = rememberNavBackStack(MapRoute)

@@ -1,14 +1,20 @@
 package io.github.matteosmilz.stonemark.map.online
 
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,11 +22,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.R
 import io.github.matteosmilz.stonemark.location.Follow
 import io.github.matteosmilz.stonemark.location.LocationAccess
@@ -73,6 +81,20 @@ internal fun ReadyScreen(
         map?.let(layers::applyTo)
     }
 
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(state) {
+        if (!state.needsUpdate) return@LaunchedEffect
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        if (preferences.getString(NOTIFIED_VERSION, null) == state.latest.version) return@LaunchedEffect
+        preferences.edit().putString(NOTIFIED_VERSION, state.latest.version).apply()
+        val result = snackbar.showSnackbar(
+            message = "C'è una mappa più recente per le tue zone",
+            actionLabel = "Vedi",
+            duration = SnackbarDuration.Long,
+        )
+        if (result == SnackbarResult.ActionPerformed) onOpenOfflineMaps()
+    }
+
     Box(modifier.fillMaxSize()) {
         ReadyMap(
             state = state,
@@ -91,6 +113,7 @@ internal fun ReadyScreen(
                     bearing = cameraNow?.bearing ?: 0.0,
                     follow = follow,
                     location = location,
+                    updateAvailable = state.needsUpdate,
                     onNorth = { map?.animateCamera(CameraUpdateFactory.bearingTo(0.0)) },
                     onLayers = { showLayers = true },
                     onFollow = { follow = follow.next() },
@@ -109,6 +132,7 @@ internal fun ReadyScreen(
                 )
             }
         }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
     }
 
     if (showLayers) {
@@ -123,6 +147,7 @@ internal fun ReadyScreen(
                 showLayers = false
                 onOpenOfflineMaps()
             },
+            updateAvailable = state.needsUpdate
         )
     }
     BackHandler(enabled = searching) { searching = false }
@@ -133,6 +158,7 @@ private fun ColumnScope.MapButtons(
     bearing: Double,
     follow: Follow,
     location: LocationAccess,
+    updateAvailable: Boolean,
     onNorth: () -> Unit,
     onLayers: () -> Unit,
     onFollow: () -> Unit,
@@ -140,7 +166,11 @@ private fun ColumnScope.MapButtons(
     if (isRotated(bearing) && follow != Follow.Heading) {
         CompassButton(bearing, onClick = onNorth)
     }
-    MapButton(onClick = onLayers, description = "Livelli") {
+    MapButton(
+        onClick = onLayers,
+        description = if (updateAvailable) "Livelli, aggiornamento delle mappe disponibile" else "Livelli",
+        badge = updateAvailable,
+    ) {
         Icon(
             painterResource(R.drawable.ic_layers),
             contentDescription = null,
@@ -163,3 +193,6 @@ internal fun Banner(text: String, color: Color) {
             .padding(Spacing.s),
     )
 }
+
+private const val UPDATE_PREFERENCES = "updates"
+private const val NOTIFIED_VERSION = "notified_version"

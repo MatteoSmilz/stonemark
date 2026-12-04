@@ -44,7 +44,7 @@ class ZoneDownloadWorker(context: Context, params: WorkerParameters) : Coroutine
             },
         )
         if (!done) return Result.retry()
-        notifications.completed(zone.id, zone.name)
+        if (!inputData.getBoolean(KEY_UPDATE, false)) notifications.completed(zone.id, zone.name)
         return Result.success()
     }
 
@@ -53,5 +53,6 @@ class ZoneDownloadWorker(context: Context, params: WorkerParameters) : Coroutine
         const val KEY_VERSION = "version"
         const val KEY_RUNNING = "running"
         const val KEY_DONE = "done"
+        const val KEY_UPDATE = "update"
     }
 }

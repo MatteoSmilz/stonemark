@@ -1,7 +1,10 @@
 package io.github.matteosmilz.stonemark.map.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -17,15 +20,27 @@ fun MapButton(
     onClick: () -> Unit,
     description: String,
     modifier: Modifier = Modifier,
+    badge: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 6.dp,
-        modifier = modifier.size(TouchTarget.field).semantics { contentDescription = description },
-    ) {
-        Box(contentAlignment = Alignment.Center) { content() }
+    Box(modifier) {
+        Surface(
+            onClick = onClick,
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 6.dp,
+            modifier = Modifier.size(TouchTarget.field).semantics { contentDescription = description },
+        ) {
+            Box(contentAlignment = Alignment.Center) { content() }
+        }
+        if (badge) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .size(10.dp)
+                    .background(MaterialTheme.colorScheme.tertiary, CircleShape),
+            )
+        }
     }
 }

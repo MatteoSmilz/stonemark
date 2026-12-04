@@ -26,6 +26,7 @@ sealed interface OnlineState {
         val styleUrl: String,
         val style: Style.Builder,
         val saved: Boolean,
+        val needsUpdate: Boolean,
     ) : OnlineState
     data class Failed(val reason: String) : OnlineState
 }
@@ -60,5 +61,5 @@ internal suspend fun loadOnlineState(context: Context, source: MapSource.Online)
     ZoneUpdater.cleanup(context, inUse = catalog.version, latest = latest.version)
     OfflineFiles.install(context, client, catalog)
     val (styleUrl, style) = MapStyle.inFile(context, MapSources.online(client, catalog))
-    return OnlineState.Ready(catalog, latest, client, styleUrl, style, saved)
+    return OnlineState.Ready(catalog, latest, client, styleUrl, style, saved, choice.needsUpdate)
 }
