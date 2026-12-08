@@ -8,10 +8,11 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.util.concurrent.TimeUnit
 
 class CatalogClient(
     private val catalogUrl: String,
-    private val http: OkHttpClient = OkHttpClient(),
+    private val http: OkHttpClient = defaultClient,
 ) {
     suspend fun fetchText(): String = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(catalogUrl).build()
@@ -34,5 +35,11 @@ class CatalogClient(
             if (catalog.schema != SCHEMA) throw IOException("Formato del catalogo non supportato: ${catalog.schema}")
             return catalog
         }
+
+        private val defaultClient = OkHttpClient.Builder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(2, TimeUnit.MINUTES)
+            .build()
     }
 }

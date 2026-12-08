@@ -9,6 +9,7 @@ import io.github.matteosmilz.stonemark.map.local.MapBenchmark
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import io.github.matteosmilz.stonemark.map.engine.MapSource
 import io.github.matteosmilz.stonemark.map.local.TestAreas
+import io.github.matteosmilz.stonemark.util.DevServer
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 
@@ -38,7 +39,7 @@ class MainActivity : ComponentActivity() {
         return when {
             requestedArea != null -> MapSource.Local(TestAreas.byName(requestedArea))
             BuildConfig.CATALOG_URL.isNotEmpty() -> MapSource.Online(
-                BuildConfig.CATALOG_URL,
+                DevServer.url(BuildConfig.CATALOG_URL),
                 downloadZone = intent.getStringExtra("download_zone"),
                 updateZones = intent.getBooleanExtra("update_zones", false),
             )

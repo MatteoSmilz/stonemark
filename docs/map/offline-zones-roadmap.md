@@ -52,10 +52,10 @@ differiscono solo per chi prepara il confine.
   dalle zone, MapLibre mostra i tasselli del 9 ingranditi.
 - [x] 3. **La schermata "Mappe offline"**: la mappa delle zone per stato, lo spazio, l'elenco, la scelta
   della regione sulla mappa, il download (ancora in primo piano).
-- [ ] 4. **Download in background**: WorkManager, notifica con avanzamento, coda, annullamento, permesso
+- [x] 4. **Download in background**: WorkManager, notifica con avanzamento, coda, annullamento, permesso
   per le notifiche.
-- [ ] 5. **Prima di scaricare**: spazio libero, rete mobile o Wi-Fi.
-- [ ] 6. **Cancellazione** (core e app).
+- [x] 5. **Prima di scaricare**: spazio libero, rete mobile o Wi-Fi.
+- [x] 6. **Cancellazione** (core e app).
 - [ ] 7. **Aggiornamenti** dall'elenco, e automatici con il Wi-Fi.
 - [ ] 8. **Area disegnata**: il rettangolo sulla mappa, il peso esatto calcolato dal core prima di
   scaricare, il nome proposto dal luogo più importante dentro, il limite di superficie.

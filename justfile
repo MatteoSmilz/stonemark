@@ -181,8 +181,8 @@ publish name=test_area:
 [group('online')]
 serve name=test_area: emu
     adb reverse tcp:8080 tcp:8080
-    caddy file-server --root tiles/build/{{name}}/publish --listen :8080 --browse --access-log
-
+    caddy file-server --root tiles/build/{{name}}/publish --listen :8080 --browse --access-log --no-compress
+    
 # Apre l'app e scarica una zona del catalogo per l'uso offline, con il suo indice (serve just serve)
 [group('online')]
 download-zone zone: emu
