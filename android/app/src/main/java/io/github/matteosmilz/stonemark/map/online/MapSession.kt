@@ -64,6 +64,6 @@ class MapSession(private val context: Context, val source: MapSource.Online) {
         }
         if (choice.version == current.catalog.version) return
         Log.i(ONLINE_TAG, "Zone passate alla versione ${choice.version}: ricarico la mappa")
-        mutableState.value = withContext(Dispatchers.IO) { loadOnlineState(context, source) }
+        mutableState.value = loadOnlineState(context, source)
     }
 }
