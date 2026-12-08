@@ -1,10 +1,16 @@
+use geo::MultiPolygon;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use stonemark_offline::download::zone_download::{self, RemoteFile};
+use stonemark_offline::download::{
+    estimate::{self, CachedSource, Estimate, ReadCache},
+    source::HttpSource,
+    zone_download::{self, RemoteFile},
+};
 use stonemark_offline::local::{
     cleanup, compact,
+    mirror::Mirror,
     registry::{self, Registry, ZoneEntry},
     store::Store,
     version,
@@ -115,13 +121,7 @@ impl ZoneDownload {
         request: ZoneRequest,
         listener: Arc<dyn ZoneDownloadListener>,
     ) -> Result<(), OfflineError> {
-        let boundary: serde_json::Value =
-            serde_json::from_str(&request.boundary_geojson).map_err(|error| {
-                OfflineError::Data {
-                    detail: error.to_string(),
-                }
-            })?;
-        let area = zone::from_geojson(&boundary)?;
+        let area = parse_boundary(&request.boundary_geojson)?;
         let remote = |file: ZoneFile| RemoteFile {
             layer: file.layer,
             url: file.url,
@@ -285,4 +285,88 @@ pub fn delete_zone(offline_root: String, zone_id: String) -> Result<u64, Offline
 #[uniffi::export]
 pub fn deletion_size(offline_root: String, zone_id: String) -> Result<u64, OfflineError> {
     Ok(compact::deletion_size(Path::new(&offline_root), &zone_id)?)
+}
+
+#[derive(uniffi::Record)]
+pub struct AreaEstimate {
+    pub total: u64,
+    pub download: u64,
+    pub tiles: u64,
+    pub area_km2: f64,
+}
+
+#[derive(uniffi::Object)]
+pub struct AreaEstimator {
+    cache: ReadCache,
+}
+
+#[uniffi::export]
+impl AreaEstimator {
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self {
+            cache: ReadCache::default(),
+        })
+    }
+
+    pub fn estimate(
+        &self,
+        boundary_geojson: String,
+        files: Vec<ZoneFile>,
+        offline_root: String,
+        version: String,
+        max_zoom: u8,
+    ) -> Result<AreaEstimate, OfflineError> {
+        let zone = parse_boundary(&boundary_geojson)?;
+        let mut sum = Estimate::default();
+        for file in &files {
+            let source = CachedSource::new(&file.url, HttpSource::new(&file.url), &self.cache);
+            let copy = Path::new(&offline_root)
+                .join(&version)
+                .join(format!("{}.pmtiles", file.layer));
+            let mirror = Mirror::open_existing(&copy)?;
+            sum += estimate::estimate(
+                &source,
+                &zone,
+                max_zoom,
+                mirror.as_ref().map(Mirror::present),
+            )?;
+        }
+        Ok(AreaEstimate {
+            total: sum.total,
+            download: sum.download,
+            tiles: sum.tiles as u64,
+            area_km2: estimate::area_km2(&zone),
+        })
+    }
+}
+
+#[derive(uniffi::Record)]
+pub struct ZoneShape {
+    pub id: String,
+    pub boundary_geojson: String,
+}
+
+#[uniffi::export]
+pub fn touching_zones(
+    boundary_geojson: String,
+    candidates: Vec<ZoneShape>,
+) -> Result<Vec<String>, OfflineError> {
+    let zone = parse_boundary(&boundary_geojson)?;
+    let shapes = candidates
+        .into_iter()
+        .map(|shape| Ok((shape.id, parse_boundary(&shape.boundary_geojson)?)))
+        .collect::<Result<Vec<_>, OfflineError>>()?;
+    Ok(estimate::touching(&zone, &shapes)
+        .into_iter()
+        .map(String::from)
+        .collect())
+}
+
+fn parse_boundary(geojson: &str) -> Result<MultiPolygon<f64>, OfflineError> {
+    let value: serde_json::Value =
+        serde_json::from_str(geojson).map_err(|error| OfflineError::Data {
+            detail: error.to_string(),
+        })?;
+    Ok(zone::from_geojson(&value)?)
 }

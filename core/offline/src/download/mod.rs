@@ -1,3 +1,4 @@
+pub mod estimate;
 pub mod plan;
 pub mod source;
 pub mod whole_file;
