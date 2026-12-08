@@ -11,3 +11,6 @@ data object OfflineMapsRoute : NavKey
 
 @Serializable
 data object RegionPickerRoute : NavKey
+
+@Serializable
+data object DrawAreaRoute : NavKey

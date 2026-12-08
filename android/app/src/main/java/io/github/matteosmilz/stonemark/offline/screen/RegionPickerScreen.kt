@@ -177,65 +177,18 @@ private fun RegionPanel(
                 Figure(formatBytes(size), "da scaricare")
                 Figure(formatBytes(free), "liberi sul telefono")
             }
-            when {
-                status == ZoneStatus.WAITING_WIFI -> {
+            when (status) {
+                ZoneStatus.WAITING_WIFI -> {
                     Notice("Partirà da sola con il Wi-Fi. Se ti va bene la rete mobile, puoi scaricarla subito.")
-                    Button(
-                        onClick = { onStartNow() },
-                        modifier = Modifier.fillMaxWidth().height(TouchTarget.field),
-                    ) { Text("Scarica ora") }
+                    WideButton("Scarica ora", onStartNow)
                 }
-                status != ZoneStatus.AVAILABLE -> DisabledButton(
-                    when (status) {
-                        ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> "In corso"
-                        ZoneStatus.NEEDS_UPDATE -> "Già scaricata, da aggiornare"
-                        else -> "Già scaricata"
-                    },
-                )
-                free < required -> {
-                    Notice("Servono ${formatBytes(required)} liberi, sul telefono ne restano ${formatBytes(free)}.")
-                    DisabledButton("Spazio insufficiente")
-                }
-                network == NetworkKind.METERED -> {
-                    Notice("Sei sulla rete mobile. Puoi scaricare ora o aspettare il Wi-Fi: il download partirà da solo.")
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        OutlinedButton(onClick = { onDownload(true) }, modifier = Modifier.weight(1f).height(TouchTarget.field)) {
-                            Text("Aspetta il Wi-Fi")
-                        }
-                        Button(onClick = { onDownload(false) }, modifier = Modifier.weight(1f).height(TouchTarget.field)) {
-                            Text("Scarica ora")
-                        }
-                    }
-                }
-                network == NetworkKind.NONE -> Button(
-                    onClick = { onDownload(false) },
-                    modifier = Modifier.fillMaxWidth().height(TouchTarget.field),
-                ) { Text("Scarica quando c'è rete") }
-                else -> Button(
-                    onClick = { onDownload(false) },
-                    modifier = Modifier.fillMaxWidth().height(TouchTarget.field),
-                ) { Text("Scarica") }
+                ZoneStatus.AVAILABLE -> DownloadActions(size, free, network, onDownload)
+                ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> DisabledButton("In corso")
+                ZoneStatus.NEEDS_UPDATE -> DisabledButton("Già scaricata, da aggiornare")
+                else -> DisabledButton("Già scaricata")
             }
         }
     }
-}
-
-@Composable
-private fun DisabledButton(text: String) {
-    Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().height(TouchTarget.field)) { Text(text) }
-}
-
-@Composable
-private fun Notice(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = Amber900,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Amber100, MaterialTheme.shapes.small)
-            .padding(Spacing.m),
-    )
 }
 
 @Composable

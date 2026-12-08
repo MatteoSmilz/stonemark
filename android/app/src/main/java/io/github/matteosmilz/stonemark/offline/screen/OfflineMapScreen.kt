@@ -63,12 +63,12 @@ import org.maplibre.android.geometry.LatLngBounds
 import uniffi.stonemark_ffi.OfflineException
 
 @Composable
-fun OfflineMapsScreen(session: MapSession?, onBack: () -> Unit, onAddRegion: () -> Unit) {
+fun OfflineMapsScreen(session: MapSession?, onBack: () -> Unit, onAddRegion: () -> Unit, onAddArea: () -> Unit) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar("Mappe offline", onBack = onBack)
         val state = session?.state?.collectAsState()?.value
         if (state is OnlineState.Ready) {
-            Content(state, onAddRegion)
+            Content(state, onAddRegion, onAddArea)
         } else {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("Catalogo non disponibile", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -85,7 +85,7 @@ private data class OfflineData(
 )
 
 @Composable
-private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
+private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit, onAddArea: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -182,6 +182,8 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
                 }
                 SectionTitle("Aggiungi una zona", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))
                 AddZoneRow(R.drawable.ic_map, "Una regione", "Tocca la regione sulla mappa", onAddRegion)
+                Box(Modifier.height(Spacing.s))
+                AddZoneRow(R.drawable.ic_square, "Un'area", "Inquadra sulla mappa la zona che ti serve", onAddArea)
                 SectionTitle("Aggiornamenti", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))
                 Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
                     Row(

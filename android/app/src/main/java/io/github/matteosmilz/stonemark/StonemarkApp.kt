@@ -12,11 +12,13 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.matteosmilz.stonemark.map.MapScreen
 import io.github.matteosmilz.stonemark.map.online.MapSession
 import io.github.matteosmilz.stonemark.map.engine.MapSource
+import io.github.matteosmilz.stonemark.navigation.DrawAreaRoute
 import io.github.matteosmilz.stonemark.navigation.MapRoute
 import io.github.matteosmilz.stonemark.navigation.OfflineMapsRoute
 import io.github.matteosmilz.stonemark.navigation.RegionPickerRoute
 import io.github.matteosmilz.stonemark.offline.download.AutoUpdates
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
+import io.github.matteosmilz.stonemark.offline.screen.DrawAreaScreen
 import io.github.matteosmilz.stonemark.offline.screen.OfflineMapsScreen
 import io.github.matteosmilz.stonemark.offline.screen.RegionPickerScreen
 import io.github.matteosmilz.stonemark.util.findActivity
@@ -58,6 +60,14 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                     session = session,
                     onBack = { backStack.removeLastOrNull() },
                     onAddRegion = { backStack.add(RegionPickerRoute) },
+                    onAddArea = { backStack.add(DrawAreaRoute) },
+                )
+            }
+            entry<DrawAreaRoute> {
+                DrawAreaScreen(
+                    session = session,
+                    onBack = { backStack.removeLastOrNull() },
+                    onDownloadStarted = { backStack.removeLastOrNull() },
                 )
             }
             entry<RegionPickerRoute> {
