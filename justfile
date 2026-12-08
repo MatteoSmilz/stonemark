@@ -182,7 +182,7 @@ publish name=test_area:
 serve name=test_area: emu
     adb reverse tcp:8080 tcp:8080
     caddy file-server --root tiles/build/{{name}}/publish --listen :8080 --browse --access-log --no-compress
-    
+
 # Apre l'app e scarica una zona del catalogo per l'uso offline, con il suo indice (serve just serve)
 [group('online')]
 download-zone zone: emu
@@ -192,6 +192,19 @@ download-zone zone: emu
 [group('online')]
 update-zones: emu
     adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --ez update_zones true
+
+# Riporta l'app a zero per le prove: niente zone, niente cataloghi salvati, niente download in coda
+[group('online')]
+reset-offline: emu stop-app
+    adb shell cmd jobscheduler cancel {{app_id}}
+    adb shell run-as {{app_id}} rm -rf files/offline files/catalogs cache/search
+    adb shell run-as {{app_id}} rm -f shared_prefs/updates.xml
+    @echo "App senza zone: alla prossima apertura riscarica solo la panoramica"
+
+# Fa partire subito il controllo degli aggiornamenti automatici, invece di aspettare quello giornaliero
+[group('online')]
+check-updates: emu
+    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --ez check_updates true
 
 # Formatta il codice di core e tiles, senza controlli
 [group('controlli')]

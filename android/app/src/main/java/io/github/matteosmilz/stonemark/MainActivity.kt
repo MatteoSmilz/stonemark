@@ -22,14 +22,12 @@ class MainActivity : ComponentActivity() {
             Log.d(MapBenchmark.TAG, "area=${source.area.name}")
         }
         setContent {
-            setContent {
-                StonemarkTheme {
-                    StonemarkApp(
-                        source = source,
-                        camera = requestedCamera(),
-                        runBenchmark = BuildConfig.PERFORMANCE_TEST && intent.getBooleanExtra("benchmark", false),
-                    )
-                }
+            StonemarkTheme {
+                StonemarkApp(
+                    source = source,
+                    camera = requestedCamera(),
+                    runBenchmark = BuildConfig.PERFORMANCE_TEST && intent.getBooleanExtra("benchmark", false),
+                )
             }
         }
     }
@@ -42,6 +40,7 @@ class MainActivity : ComponentActivity() {
                 DevServer.url(BuildConfig.CATALOG_URL),
                 downloadZone = intent.getStringExtra("download_zone"),
                 updateZones = intent.getBooleanExtra("update_zones", false),
+                checkUpdates = intent.getBooleanExtra("check_updates", false),
             )
             else -> MapSource.Local(TestAreas.CURRENT)
         }

@@ -60,6 +60,22 @@ class DownloadNotifications(private val context: Context) {
         }
     }
 
+    fun updated(versionDate: String) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        val notification = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_download)
+            .setContentTitle("Mappe aggiornate al $versionDate")
+            .setContentText("Le tue zone offline hanno i dati più recenti")
+            .setAutoCancel(true)
+            .setContentIntent(openApp())
+            .build()
+        try {
+            manager.notify(UPDATED_ID, notification)
+        } catch (_: SecurityException) {
+        }
+    }
+
     private fun openApp(): PendingIntent = PendingIntent.getActivity(
         context,
         0,
@@ -73,5 +89,6 @@ class DownloadNotifications(private val context: Context) {
         const val CHANNEL = "zone-downloads"
         const val NOTIFICATION_BASE = 1_000_000
         const val DONE_OFFSET = 100_000
+        const val UPDATED_ID = 999_999
     }
 }

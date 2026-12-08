@@ -9,5 +9,6 @@ sealed interface MapSource {
         val catalogUrl: String,
         val downloadZone: String? = null,
         val updateZones: Boolean = false,
+        val checkUpdates: Boolean = false,
     ) : MapSource
 }

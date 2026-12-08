@@ -3,16 +3,20 @@ package io.github.matteosmilz.stonemark.offline.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,11 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.R
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.map.online.MapSession
 import io.github.matteosmilz.stonemark.map.online.OnlineState
+import io.github.matteosmilz.stonemark.offline.download.AutoUpdates
 import io.github.matteosmilz.stonemark.offline.download.NetworkKind
 import io.github.matteosmilz.stonemark.offline.download.Overview
 import io.github.matteosmilz.stonemark.offline.download.ZoneDeletion
@@ -76,6 +82,7 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val notifications = rememberNotificationAccess()
     val network = rememberNetworkKind()
+    var autoUpdates by remember { mutableStateOf(AutoUpdates.isEnabled(context)) }
 
     val active by remember { ZoneDownloads.active(context) }.collectAsState(emptyMap())
     val completed by remember { ZoneDownloads.completed(context) }.collectAsState(0)
@@ -159,6 +166,29 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
                 }
                 SectionTitle("Aggiungi una zona", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))
                 AddZoneRow(R.drawable.ic_map, "Una regione", "Tocca la regione sulla mappa", onAddRegion)
+                SectionTitle("Aggiornamenti", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(value = autoUpdates, role = Role.Switch) { enabled ->
+                                autoUpdates = enabled
+                                AutoUpdates.setEnabled(context, enabled)
+                            }
+                            .padding(Spacing.m),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Aggiorna automaticamente con il Wi-Fi", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Una volta al giorno controlla se c'è una mappa più recente per le tue zone",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(checked = autoUpdates, onCheckedChange = null)
+                    }
+                }
                 Box(Modifier.height(Spacing.l))
             }
         }

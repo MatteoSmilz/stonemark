@@ -15,6 +15,7 @@ import io.github.matteosmilz.stonemark.map.engine.MapSource
 import io.github.matteosmilz.stonemark.navigation.MapRoute
 import io.github.matteosmilz.stonemark.navigation.OfflineMapsRoute
 import io.github.matteosmilz.stonemark.navigation.RegionPickerRoute
+import io.github.matteosmilz.stonemark.offline.download.AutoUpdates
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
 import io.github.matteosmilz.stonemark.offline.screen.OfflineMapsScreen
 import io.github.matteosmilz.stonemark.offline.screen.RegionPickerScreen
@@ -33,6 +34,9 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
     val completed by remember { ZoneDownloads.completed(context) }.collectAsState(0)
     LaunchedEffect(session, completed) {
         session?.refreshIfUpdated()
+    }
+    LaunchedEffect(Unit) {
+        AutoUpdates.scheduleIfEnabled(context)
     }
 
     val backStack = rememberNavBackStack(MapRoute)

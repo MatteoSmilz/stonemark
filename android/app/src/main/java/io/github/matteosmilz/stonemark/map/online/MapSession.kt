@@ -3,6 +3,7 @@ package io.github.matteosmilz.stonemark.map.online
 import android.content.Context
 import android.util.Log
 import io.github.matteosmilz.stonemark.map.engine.MapSource
+import io.github.matteosmilz.stonemark.offline.download.AutoUpdates
 import io.github.matteosmilz.stonemark.offline.download.Overview
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
 import io.github.matteosmilz.stonemark.offline.download.ZoneUpdater
@@ -37,6 +38,7 @@ class MapSession(private val context: Context, val source: MapSource.Online) {
 
     private suspend fun startupTasks(state: OnlineState.Ready, onZonesUpdated: () -> Unit) {
         Overview.ensure(context, state.client, state.catalog)
+        if (source.checkUpdates) AutoUpdates.checkNow(context)
         val zoneId = source.downloadZone
         if (zoneId != null) {
             val zone = state.catalog.zones.find { it.id == zoneId }

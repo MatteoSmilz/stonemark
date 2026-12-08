@@ -68,18 +68,25 @@ object OfflineZones {
         return Storage(used = used, free = StatFs(context.filesDir.path).availableBytes)
     }
 
-    fun pendingUpdate(context: Context, state: OnlineState.Ready): PendingUpdate? {
-        if (state.catalog.version == state.latest.version) return null
+    fun pendingUpdate(context: Context, state: OnlineState.Ready): PendingUpdate? =
+        if (state.catalog.version == state.latest.version) null else pendingUpdate(context, state.latest)
+
+    fun pendingUpdate(context: Context, latest: Catalog): PendingUpdate? {
         val entries = downloadedZones(ZoneDownloader.offlineRoot(context).absolutePath)
         val ids = entries.map { it.id }.distinct()
-        val missing = ids.filter { id -> entries.none { it.id == id && it.version == state.latest.version } }
-        val zones = missing.mapNotNull { id -> state.latest.zones.find { it.id == id } }
+        val missing = ids.filter { id -> entries.none { it.id == id && it.version == latest.version } }
+        val zones = missing.mapNotNull { id -> latest.zones.find { it.id == id } }
         if (zones.isEmpty()) return null
         return PendingUpdate(
-            version = state.latest.version,
+            version = latest.version,
             zones = zones,
             size = zones.sumOf { it.downloadSize + (it.search?.size ?: 0) },
         )
+    }
+
+    fun allZonesIn(context: Context, version: String): Boolean {
+        val entries = downloadedZones(ZoneDownloader.offlineRoot(context).absolutePath)
+        return entries.map { it.id }.distinct().all { id -> entries.any { it.id == id && it.version == version } }
     }
 
     fun requiredSpace(size: Long): Long = size + size / 10 + PHONE_MARGIN

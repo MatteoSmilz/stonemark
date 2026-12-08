@@ -8,6 +8,8 @@ import androidx.work.workDataOf
 import io.github.matteosmilz.stonemark.BuildConfig
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.CatalogStore
+import io.github.matteosmilz.stonemark.offline.zones.OfflineZones
+import io.github.matteosmilz.stonemark.util.formatVersionDate
 
 class ZoneDownloadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -44,7 +46,11 @@ class ZoneDownloadWorker(context: Context, params: WorkerParameters) : Coroutine
             },
         )
         if (!done) return Result.retry()
-        if (!inputData.getBoolean(KEY_UPDATE, false)) notifications.completed(zone.id, zone.name)
+        if (!inputData.getBoolean(KEY_UPDATE, false)) {
+            notifications.completed(zone.id, zone.name)
+        } else if (OfflineZones.allZonesIn(applicationContext, version)) {
+            notifications.updated(formatVersionDate(version))
+        }
         return Result.success()
     }
 
