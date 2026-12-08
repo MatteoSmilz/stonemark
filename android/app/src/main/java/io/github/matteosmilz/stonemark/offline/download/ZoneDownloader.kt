@@ -5,11 +5,15 @@ import android.os.SystemClock
 import android.util.Log
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
+import io.github.matteosmilz.stonemark.catalog.CatalogFile
 import io.github.matteosmilz.stonemark.catalog.Zone
 import io.github.matteosmilz.stonemark.offline.storage.OfflineFiles
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -42,6 +46,7 @@ object ZoneDownloader {
         client: CatalogClient,
         catalog: Catalog,
         zone: Zone,
+        search: List<CatalogFile> = listOfNotNull(zone.search),
         onStarted: () -> Unit = {},
         onProgress: (Long) -> Unit = {},
     ): Boolean = lock.withLock {
@@ -61,15 +66,10 @@ object ZoneDownloader {
                 version = catalog.version,
                 downloadSize = zone.downloadSize.toULong(),
                 files = files,
-                search = listOfNotNull(
-                    zone.search?.let { file ->
-                        ZoneFile(
-                            layer = SEARCH_LAYER,
-                            url = client.fileUrl(file).toString(),
-                            size = file.size.toULong()
-                        )
-                    },
-                ),
+                search = search.map { file ->
+                    val name = file.url.substringAfterLast('/')
+                    ZoneFile(layer = "$SEARCH_LAYER:$name", url = client.fileUrl(file).toString(), size = file.size.toULong())
+                },
                 boundaryGeojson = zone.boundary.toString(),
                 maxZoom = zone.maxZoom?.toUByte(),
                 offlineRoot = offlineRoot(context).absolutePath,
@@ -77,20 +77,32 @@ object ZoneDownloader {
             val download = ZoneDownload()
             val started = SystemClock.elapsedRealtime()
             Log.i(TAG, "${zone.id}: inizio")
-            val cancelOnClose = coroutineContext.job.invokeOnCompletion { cause ->
-                if (cause is CancellationException) download.cancel()
-            }
             try {
-                download.run(request, Listener(zone.id, onProgress))
+                coroutineScope {
+                    val watcher = launch {
+                        try {
+                            awaitCancellation()
+                        } finally {
+                            download.cancel()
+                        }
+                    }
+                    try {
+                        download.run(request, Listener(zone.id, onProgress))
+                    } finally {
+                        watcher.cancel()
+                    }
+                }
                 OfflineFiles.reload()
                 val seconds = (SystemClock.elapsedRealtime() - started) / 1000.0
                 Log.i(TAG, "${zone.id}: completata in $seconds s")
                 true
+            } catch (error: OfflineException.Cancelled) {
+                Log.i(TAG, "${zone.id}: annullata")
+                throw CancellationException("download annullato")
             } catch (error: OfflineException) {
                 Log.e(TAG, "${zone.id}: ${error.message}", error)
                 false
             } finally {
-                cancelOnClose.dispose()
                 download.destroy()
             }
         }

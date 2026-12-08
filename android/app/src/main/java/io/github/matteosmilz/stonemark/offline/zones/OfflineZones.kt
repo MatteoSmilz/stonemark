@@ -56,7 +56,8 @@ object OfflineZones {
                 downloadedAt = current.downloadedAt.toLong(),
                 status = if (upToDate) ZoneStatus.DOWNLOADED else ZoneStatus.NEEDS_UPDATE,
                 boundary = current.boundaryGeojson ?: state.catalog.zones.find { it.id == id }?.boundary?.toString(),
-                label = (state.catalog.zones + state.latest.zones).firstOrNull { it.id == id }?.labelPoint,
+                label = (state.catalog.zones + state.latest.zones).firstOrNull { it.id == id }?.labelPoint
+                    ?: DrawnAreas.find(context, id)?.toZone()?.labelPoint,
             )
         }.sortedBy { it.name }
     }
@@ -75,7 +76,7 @@ object OfflineZones {
         val entries = downloadedZones(ZoneDownloader.offlineRoot(context).absolutePath)
         val ids = entries.map { it.id }.distinct()
         val missing = ids.filter { id -> entries.none { it.id == id && it.version == latest.version } }
-        val zones = missing.mapNotNull { id -> latest.zones.find { it.id == id } }
+        val zones = missing.mapNotNull { id -> ZoneLookup.find(context, latest, id)?.zone }
         if (zones.isEmpty()) return null
         return PendingUpdate(
             version = latest.version,
@@ -98,9 +99,9 @@ object OfflineZones {
 val Zone.labelPoint: LatLng?
     get() = label?.let { (lon, lat) -> LatLng(lat, lon) }
 
-fun withDownloads(zones: List<ZoneItem>, active: Collection<DownloadProgress>, catalog: Catalog): List<ZoneItem> {
+fun withDownloads(zones: List<ZoneItem>, active: Collection<DownloadProgress>, known: List<Zone>): List<ZoneItem> {
     val running = active.mapNotNull { download ->
-        val zone = catalog.zones.find { it.id == download.zoneId } ?: return@mapNotNull null
+        val zone = known.find { it.id == download.zoneId } ?: return@mapNotNull null
         val total = zone.downloadSize + (zone.search?.size ?: 0)
         ZoneItem(
             id = zone.id,

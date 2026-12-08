@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.R
 import io.github.matteosmilz.stonemark.catalog.Catalog
+import io.github.matteosmilz.stonemark.catalog.Zone
 import io.github.matteosmilz.stonemark.map.online.MapSession
 import io.github.matteosmilz.stonemark.map.online.OnlineState
 import io.github.matteosmilz.stonemark.offline.download.AutoUpdates
@@ -44,10 +45,13 @@ import io.github.matteosmilz.stonemark.offline.download.ZoneDeletion
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
 import io.github.matteosmilz.stonemark.offline.download.rememberNetworkKind
 import io.github.matteosmilz.stonemark.offline.download.rememberNotificationAccess
+import io.github.matteosmilz.stonemark.offline.zones.DrawnArea
+import io.github.matteosmilz.stonemark.offline.zones.DrawnAreas
 import io.github.matteosmilz.stonemark.offline.zones.OfflineZones
 import io.github.matteosmilz.stonemark.offline.zones.PendingUpdate
 import io.github.matteosmilz.stonemark.offline.zones.Storage
 import io.github.matteosmilz.stonemark.offline.zones.ZoneItem
+import io.github.matteosmilz.stonemark.offline.zones.ZoneLookup
 import io.github.matteosmilz.stonemark.offline.zones.withDownloads
 import io.github.matteosmilz.stonemark.ui.components.TopBar
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
@@ -73,7 +77,12 @@ fun OfflineMapsScreen(session: MapSession?, onBack: () -> Unit, onAddRegion: () 
     }
 }
 
-private data class OfflineData(val zones: List<ZoneItem>, val storage: Storage, val update: PendingUpdate?)
+private data class OfflineData(
+    val zones: List<ZoneItem>,
+    val storage: Storage,
+    val update: PendingUpdate?,
+    val known: List<Zone>,
+)
 
 @Composable
 private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
@@ -93,12 +102,14 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
                 zones = OfflineZones.load(context, state),
                 storage = OfflineZones.storage(context),
                 update = OfflineZones.pendingUpdate(context, state),
+                known = ZoneLookup.all(context, state.catalog),
             )
         }
     }
 
     val downloaded = data?.zones.orEmpty()
-    val zones = remember(downloaded, active) { withDownloads(downloaded, active.values, state.catalog) }
+    val known = data?.known ?: state.catalog.zones
+    val zones = remember(downloaded, active, known) { withDownloads(downloaded, active.values, known) }
     val home = remember(data) { data?.let { boundsOf(it.zones) ?: state.catalog.italyBounds() } }
     var focus by remember { mutableStateOf<ZoneFocus?>(null) }
     var deleting by remember { mutableStateOf<ZoneItem?>(null) }
@@ -154,10 +165,15 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit) {
                 } else {
                     ZoneList(
                         zones,
-                        onCancel = { ZoneDownloads.cancel(context, it) },
+                        onCancel = { id ->
+                            ZoneDownloads.cancel(context, id)
+                            if (id.startsWith(DrawnArea.ID_PREFIX) && downloaded.none { it.id == id }) {
+                                DrawnAreas.remove(context, id)
+                            }
+                        },
                         onStartNow = { id ->
-                            state.catalog.zones.find { it.id == id }?.let { zone ->
-                                ZoneDownloads.enqueue(context, state.catalog, zone, waitForWifi = false, replace = true)
+                            ZoneLookup.find(context, state.catalog, id)?.let { resolved ->
+                                ZoneDownloads.enqueue(context, state.catalog, resolved.zone, waitForWifi = false, replace = true)
                             }
                         },
                         onDelete = { deleting = it },

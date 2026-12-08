@@ -9,6 +9,7 @@ import io.github.matteosmilz.stonemark.BuildConfig
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
 import io.github.matteosmilz.stonemark.catalog.CatalogStore
 import io.github.matteosmilz.stonemark.offline.zones.OfflineZones
+import io.github.matteosmilz.stonemark.offline.zones.ZoneLookup
 import io.github.matteosmilz.stonemark.util.formatVersionDate
 
 class ZoneDownloadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -17,8 +18,9 @@ class ZoneDownloadWorker(context: Context, params: WorkerParameters) : Coroutine
         val zoneId = inputData.getString(KEY_ZONE) ?: return Result.failure()
         val version = inputData.getString(KEY_VERSION) ?: return Result.failure()
         val catalog = CatalogStore(applicationContext).load(version)?.let(CatalogClient::parse) ?: return Result.failure()
-        val zone = catalog.zones.find { it.id == zoneId } ?: return Result.failure()
-        val total = zone.downloadSize + (zone.search?.size ?: 0)
+        val resolved = ZoneLookup.find(applicationContext, catalog, zoneId) ?: return Result.failure()
+        val zone = resolved.zone
+        val total = zone.downloadSize + resolved.search.sumOf { it.size }
 
         val notifications = DownloadNotifications(applicationContext)
         val cancel = WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
@@ -31,6 +33,7 @@ class ZoneDownloadWorker(context: Context, params: WorkerParameters) : Coroutine
             CatalogClient(BuildConfig.CATALOG_URL),
             catalog,
             zone,
+            search = resolved.search,
             onStarted = {
                 setProgressAsync(workDataOf(KEY_RUNNING to true, KEY_DONE to 0L))
                 setForegroundAsync(notifications.foregroundInfo(zone.id, zone.name, 0f, cancel))
