@@ -82,7 +82,7 @@ La schermata:
 - [x] Scala, rotazione con ritorno al nord, selettore dei livelli (ombreggiatura, curve)
 
 Zone offline ([`map/offline-zones-roadmap.md`](map/offline-zones-roadmap.md)):
-- [ ] Panoramica dell'Italia sempre disponibile, schermata delle mappe offline, download in background,
+- [x] Panoramica dell'Italia sempre disponibile, schermata delle mappe offline, download in background,
       cancellazione, aggiornamenti, area disegnata, gruppi montuosi
 
 Ricerca e luoghi:

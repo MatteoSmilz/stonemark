@@ -42,6 +42,7 @@ def publish(area_name: str) -> Path:
     work_dir = config.BUILD_DIR / area_name
     publish_dir = work_dir / "publish"
     search_paths = sorted((work_dir / "search").glob("*.sqlite"))
+    national_path = work_dir / "search-national.idx"
 
     progress.phase("catalogo: controllo dei file")
     check_zooms(work_dir)
@@ -54,6 +55,9 @@ def publish(area_name: str) -> Path:
         progress.phase("catalogo: impronta degli indici di ricerca")
     for path in search_paths:
         digests[f"search/{path.name}"] = sha256(path)
+    if national_path.exists():
+        progress.phase("catalogo: impronta dell'indice nazionale")
+        digests[national_path.name] = sha256(national_path)
     combined = hashlib.sha256("".join(digests[key] for key in sorted(digests)).encode()).hexdigest()
     digest = combined[:VERSION_HASH_LENGTH]
     version = existing_version(publish_dir, digest) or f"{date.today().isoformat()}-{digest}"
@@ -78,6 +82,15 @@ def publish(area_name: str) -> Path:
             "sha256": digests[f"search/{path.name}"],
         }
 
+    national = None
+    if national_path.exists():
+        freeze(national_path, version_dir / national_path.name)
+        national = {
+            "url": f"{version}/{national_path.name}",
+            "size": national_path.stat().st_size,
+            "sha256": digests[national_path.name],
+        }
+
     progress.phase("catalogo: zone")
     versions = published_versions(publish_dir, version)
     catalog = {
@@ -85,6 +98,7 @@ def publish(area_name: str) -> Path:
         "version": version,
         "versions": versions,
         "files": files,
+        **({"search_national": national} if national else {}),
         "zones": zone_entries(work_dir, search_files),
         "attribution": ATTRIBUTION,
     }

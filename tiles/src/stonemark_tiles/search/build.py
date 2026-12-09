@@ -3,7 +3,7 @@ from pathlib import Path
 import geopandas
 
 from stonemark_tiles.common import config, progress, zones
-from stonemark_tiles.search import database, names
+from stonemark_tiles.search import database, names, national
 
 METRIC_CRS = "EPSG:32632"
 ZONE_MARGIN_M = 1000
@@ -22,6 +22,13 @@ def build(name: str) -> list[Path]:
         rows = assigned[assigned["zone_id"] == zone.id]
         outputs.append(database.write(rows, zone.id, work_dir / "search" / f"{zone.id}.sqlite"))
         progress.note(f"ricerca: {zone.name}, {len(rows)} elementi")
+    national_path = work_dir / "search-national.idx"
+    stats = national.write(features, national_path)
+    progress.note(
+        f"ricerca: indice nazionale, {stats['rows']} elementi in {stats['shards']} pezzi, "
+        f"il più grande {stats['largest'] // 1024} KB, {stats['bytes'] // (1024 * 1024)} MB in tutto"
+    )
+    outputs.append(national_path)
     return outputs
 
 

@@ -77,6 +77,7 @@ Il catalogo è compatto, senza spazi: per leggerlo, `jq . catalog.json`.
 | `zones[].download_size` | il peso esatto dei tasselli della zona nei tre file, a tutti gli zoom |
 | `zones[].search` | l'indice di ricerca della zona, se c'è |
 | `attribution` | le attribuzioni delle sorgenti, da mostrare nell'app |
+| `search_national` | l'indice di ricerca di tutta l'area, letto a pezzi con richieste a intervallo: `url`, `size`, `sha256`; formato in `docs/map/search.md` |
 
 Gli indirizzi sono **relativi al catalogo**: lo stesso catalogo funziona su qualsiasi hosting, e sul
 server locale di sviluppo.
