@@ -243,6 +243,8 @@ fix-core:
 # Corregge da solo quello che può nella pipeline (formattazione e suggerimenti di ruff), poi controlla
 [group('controlli')]
 fix-tiles:
+    uv run --project tiles ruff format --config tiles/pyproject.toml scripts
+    uv run --project tiles ruff check --fix --config tiles/pyproject.toml scripts
     cd tiles && uv run ruff format
     cd tiles && uv run ruff check --fix
     cd tiles && uv run pytest

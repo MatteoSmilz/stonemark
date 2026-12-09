@@ -24,14 +24,19 @@ BUILT_AREA = "#e8590c"
 GLACIER = "#d6e8f2"
 
 
-def web_bounds(west: float, south: float, east: float, north: float) -> tuple[float, float, float, float]:
+def web_bounds(
+    west: float, south: float, east: float, north: float
+) -> tuple[float, float, float, float]:
     x0, y0 = TO_WEB.transform(west, south)
     x1, y1 = TO_WEB.transform(east, north)
     return x0, y0, x1, y1
 
 
 def read_raster(path: Path, bounds: tuple, bands) -> numpy.ndarray:
-    with rasterio.open(path) as source, WarpedVRT(source, crs=WEB, resampling=Resampling.bilinear) as vrt:
+    with (
+        rasterio.open(path) as source,
+        WarpedVRT(source, crs=WEB, resampling=Resampling.bilinear) as vrt,
+    ):
         window = from_bounds(*bounds, transform=vrt.transform)
         return vrt.read(bands, window=window)
 
@@ -64,7 +69,9 @@ def built_areas() -> None:
     area = BUILD / "apuane"
     buildings = read_shapes(area / "buildings.gpkg", lonlat)
     lines = (area / "built-areas.wkt").read_text().splitlines()
-    built = geopandas.GeoSeries([wkt.loads(line) for line in lines if line.strip()], crs="EPSG:4326").to_crs(WEB)
+    built = geopandas.GeoSeries(
+        [wkt.loads(line) for line in lines if line.strip()], crs="EPSG:4326"
+    ).to_crs(WEB)
 
     fig, ax = plt.subplots(figsize=(10, 8))
     frame(ax, bounds)
@@ -73,7 +80,11 @@ def built_areas() -> None:
     ax.legend(
         handles=[
             Patch(color=BUILDING, label="edifici (OSM)"),
-            Patch(color=BUILT_AREA, alpha=0.35, label="aree costruite: per la pipeline, qui è \"in paese\""),
+            Patch(
+                color=BUILT_AREA,
+                alpha=0.35,
+                label='aree costruite: per la pipeline, qui è "in paese"',
+            ),
         ],
         loc="lower left",
         fontsize=11,
@@ -90,7 +101,9 @@ def hillshade_steps() -> None:
     dem = read_raster(area / "dem.tif", bounds, 1).astype(float)
     dem[dem < -1000] = numpy.nan
     shade = read_raster(area / "hillshade.tif", bounds, 1)
-    shadows = numpy.moveaxis(read_raster(area / "hillshade-shadows.tif", bounds, [1, 2, 3, 4]), 0, -1)
+    shadows = numpy.moveaxis(
+        read_raster(area / "hillshade-shadows.tif", bounds, [1, 2, 3, 4]), 0, -1
+    )
     glaciers = read_shapes(area / "glaciers.gpkg", lonlat)
 
     fig, axes = plt.subplots(1, 3, figsize=(18, 7))

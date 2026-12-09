@@ -72,6 +72,7 @@ Il catalogo è compatto, senza spazi: per leggerlo, `jq . catalog.json`.
 | `zones` | le zone già pronte: le regioni di `regions.toml` con `zone = true` |
 | `zones[].bounds` | ovest, sud, est, nord, in gradi |
 | `zones[].label` | longitudine e latitudine del punto dove scrivere il nome: il più lontano dai bordi della parte più grande |
+| `zones[].parent` | per un gruppo montuoso dentro un altro, l'identificativo del gruppo che lo contiene |
 | `zones[].boundary` | il confine in GeoJSON (Polygon o MultiPolygon), semplificato a circa 200 m e con quattro decimali |
 | `zones[].download_size` | il peso esatto dei tasselli della zona nei tre file, a tutti gli zoom |
 | `zones[].search` | l'indice di ricerca della zona, se c'è |

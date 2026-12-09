@@ -1,0 +1,891 @@
+[alpi-retiche-meridionali]
+name = "Alpi Retiche meridionali"
+wikidata = "Q3613005"
+
+[dolomiti]
+name = "Dolomiti"
+wikidata = "Q3712706"
+
+[alpi-cozie]
+name = "Alpi Cozie"
+wikidata = "Q1251"
+
+[alpi-pennine]
+name = "Alpi Pennine"
+wikidata = "Q1270"
+
+[alpi-lepontine]
+name = "Alpi Lepontine"
+wikidata = "Q1274"
+
+[alpi-retiche-occidentali]
+name = "Alpi Retiche occidentali"
+wikidata = "Q664049"
+
+[alpi-graie]
+name = "Alpi Graie"
+wikidata = "Q1262"
+
+[alpi-carniche-e-della-gail]
+name = "Alpi Carniche e della Gail"
+wikidata = "Q679358"
+
+[alpi-retiche-orientali]
+name = "Alpi Retiche orientali"
+wikidata = "Q1446495"
+
+[alpi-liguri]
+name = "Alpi Liguri"
+wikidata = "Q1134424"
+
+[gruppo-del-tambo]
+name = "gruppo del Tambò"
+wikidata = "Q18923187"
+parent = "alpi-lepontine"
+
+[alpi-e-prealpi-bergamasche]
+name = "Alpi e Prealpi Bergamasche"
+wikidata = "Q5107612"
+
+[alpi-dell-ortles]
+name = "Alpi dell'Ortles"
+wikidata = "Q689164"
+parent = "alpi-retiche-meridionali"
+
+[prealpi-vicentine]
+name = "Prealpi Vicentine"
+wikidata = "Q937540"
+
+[alpi-del-marguareis]
+name = "Alpi del Marguareis"
+wikidata = "Q3613013"
+parent = "alpi-liguri"
+
+[prealpi-bresciane-e-gardesane]
+name = "Prealpi Bresciane e Gardesane"
+wikidata = "Q2277349"
+
+[prealpi-bergamasche]
+name = "Prealpi Bergamasche"
+wikidata = "Q2325858"
+parent = "alpi-e-prealpi-bergamasche"
+
+[gruppo-ortles-cevedale]
+name = "Gruppo Ortles-Cevedale"
+wikidata = "Q63521967"
+parent = "alpi-dell-ortles"
+
+[alpi-carniche]
+name = "Alpi Carniche"
+wikidata = "Q660390"
+parent = "alpi-carniche-e-della-gail"
+
+[prealpi-luganesi]
+name = "Prealpi Luganesi"
+wikidata = "Q677220"
+parent = "gruppo-del-tambo"
+
+[appennino-sannita]
+name = "Appennino sannita"
+wikidata = "Q3620882"
+
+[alpi-marittime-e-prealpi-di-nizza]
+name = "Alpi Marittime e Prealpi di Nizza"
+wikidata = "Q949459"
+
+[dolomiti-di-fiemme]
+name = "Dolomiti di Fiemme"
+wikidata = "Q1427787"
+parent = "dolomiti"
+
+[alpi-del-monviso]
+name = "Alpi del Monviso"
+wikidata = "Q3613014"
+parent = "alpi-cozie"
+
+[alpi-dei-tauri-occidentali]
+name = "Alpi dei Tauri occidentali"
+wikidata = "Q1446484"
+
+[colline-metallifere]
+name = "Colline Metallifere"
+wikidata = "Q478146"
+
+[prealpi-bellunesi]
+name = "Prealpi Bellunesi"
+wikidata = "Q816059"
+
+[alpi-e-prealpi-giulie]
+name = "Alpi e Prealpi Giulie"
+wikidata = "Q197896"
+
+[appennino-bolognese]
+name = "Appennino bolognese"
+wikidata = "Q3620864"
+
+[alpi-di-lanzo-e-dell-alta-moriana]
+name = "Alpi di Lanzo e dell'Alta Moriana"
+wikidata = "Q3613027"
+parent = "alpi-graie"
+
+[alpi-del-monginevro]
+name = "Alpi del Monginevro"
+wikidata = "Q7984315"
+parent = "alpi-cozie"
+
+[gruppo-del-chambeyron]
+name = "Gruppo del Chambeyron"
+wikidata = "Q3297623"
+parent = "alpi-del-monviso"
+
+[catena-del-saccarello]
+name = "Catena del Saccarello"
+wikidata = "Q3663441"
+parent = "alpi-del-marguareis"
+
+[catena-bucie-grand-queyron-orsiera]
+name = "Catena Bucie-Grand Queyron-Orsiera"
+wikidata = "Q3663375"
+parent = "alpi-del-monginevro"
+
+[alpi-biellesi-e-cusiane]
+name = "Alpi Biellesi e Cusiane"
+wikidata = "Q3612993"
+parent = "alpi-pennine"
+
+[alpi-venoste]
+name = "Alpi Venoste"
+wikidata = "Q307518"
+parent = "alpi-retiche-orientali"
+
+[monti-picentini]
+name = "Monti Picentini"
+wikidata = "Q723327"
+
+[prealpi-gardesane]
+name = "Prealpi Gardesane"
+wikidata = "Q1494024"
+parent = "prealpi-bresciane-e-gardesane"
+
+[prealpi-comasche]
+name = "Prealpi Comasche"
+wikidata = "Q664091"
+parent = "prealpi-luganesi"
+
+[alpi-marittime]
+name = "Alpi Marittime"
+wikidata = "Q2451856"
+parent = "alpi-marittime-e-prealpi-di-nizza"
+
+[massiccio-del-mercantour-argentera]
+name = "massiccio del Mercantour-Argentera"
+wikidata = "Q3297688"
+parent = "alpi-marittime"
+
+[appennino-reggiano]
+name = "Appennino reggiano"
+wikidata = "Q3620881"
+
+[gruppo-degli-altipiani]
+name = "Gruppo degli Altipiani"
+wikidata = "Q3777473"
+parent = "prealpi-vicentine"
+
+[dolomiti-di-sesto-di-braies-e-d-ampezzo]
+name = "Dolomiti di Sesto, di Braies e d'Ampezzo"
+wikidata = "Q3712722"
+
+[alpi-orobie]
+name = "Alpi Orobie"
+wikidata = "Q819347"
+parent = "alpi-e-prealpi-bergamasche"
+
+[catena-cavallo-visentin]
+name = "Catena Cavallo-Visentin"
+wikidata = "Q3663380"
+parent = "prealpi-bellunesi"
+
+[subappennino-abruzzese-molisano]
+name = "Subappennino abruzzese-molisano"
+wikidata = "Q130611827"
+
+[dolomiti-meridionali-di-fiemme]
+name = "Dolomiti Meridionali di Fiemme"
+wikidata = "Q3712704"
+parent = "dolomiti-di-fiemme"
+
+[prealpi-carniche]
+name = "Prealpi Carniche"
+wikidata = "Q152928"
+parent = "alpi-carniche-e-della-gail"
+
+[gruppo-del-monte-antola]
+name = "Gruppo del Monte Antola"
+wikidata = "Q3777495"
+
+[sila]
+name = "Sila"
+wikidata = "Q1088296"
+
+[catena-carnica-principale]
+name = "Catena carnica principale"
+wikidata = "Q3663379"
+parent = "alpi-carniche"
+
+[prealpi-bergamasche-orientali]
+name = "Prealpi Bergamasche Orientali"
+wikidata = "Q3910000"
+parent = "prealpi-bergamasche"
+
+[monti-marsicani]
+name = "Monti Marsicani"
+wikidata = "Q3862452"
+
+[prealpi-liguri]
+name = "Prealpi Liguri"
+wikidata = "Q3910009"
+parent = "alpi-liguri"
+
+[alpi-di-tolmezzo]
+name = "Alpi di Tolmezzo"
+wikidata = "Q3613024"
+parent = "alpi-carniche"
+
+[alpi-del-bernina]
+name = "Alpi del Bernina"
+wikidata = "Q3613012"
+parent = "alpi-retiche-occidentali"
+
+[alpi-del-monte-rosa]
+name = "Alpi del Monte Rosa"
+wikidata = "Q3613016"
+parent = "alpi-pennine"
+
+[alpi-sarentine]
+name = "Alpi Sarentine"
+wikidata = "Q1757258"
+parent = "alpi-retiche-orientali"
+
+[alpi-della-zillertal]
+name = "Alpi della Zillertal"
+wikidata = "Q203151"
+parent = "alpi-dei-tauri-occidentali"
+
+[lessinia]
+name = "Lessinia"
+wikidata = "Q3830938"
+parent = "prealpi-vicentine"
+
+[gran-sasso]
+name = "Gran Sasso"
+wikidata = "Q216869"
+
+[alpi-graie-settentrionali]
+name = "Alpi Graie settentrionali"
+wikidata = "Q137767313"
+parent = "alpi-graie"
+
+[alpi-venoste-orientali]
+name = "Alpi Venoste Orientali"
+wikidata = "Q3613007"
+parent = "alpi-venoste"
+
+[alpi-ticinesi-e-del-verbano]
+name = "Alpi Ticinesi e del Verbano"
+wikidata = "Q692858"
+parent = "alpi-lepontine"
+
+[prealpi-bresciane]
+name = "Prealpi Bresciane"
+wikidata = "Q3910002"
+parent = "prealpi-bresciane-e-gardesane"
+
+[monti-della-laga]
+name = "Monti della Laga"
+wikidata = "Q838391"
+
+[alpi-della-val-di-non]
+name = "Alpi della Val di Non"
+wikidata = "Q605818"
+parent = "alpi-retiche-meridionali"
+
+[gruppo-dell-orsiera]
+name = "Gruppo dell'Orsiera"
+wikidata = "Q3777531"
+parent = "catena-bucie-grand-queyron-orsiera"
+
+[catena-marguareis-mongioie]
+name = "Catena Marguareis-Mongioie"
+wikidata = "Q3663408"
+parent = "alpi-del-marguareis"
+
+[nodo-del-monte-zatta]
+name = "Nodo del Monte Zatta"
+wikidata = "Q130641524"
+
+[alti-tauri]
+name = "Alti Tauri"
+wikidata = "Q679359"
+parent = "alpi-dei-tauri-occidentali"
+
+[frignano]
+name = "Frignano"
+wikidata = "Q3753325"
+
+[prealpi-giulie]
+name = "Prealpi Giulie"
+wikidata = "Q197947"
+parent = "alpi-e-prealpi-giulie"
+
+[monti-lepini]
+name = "Monti Lepini"
+wikidata = "Q686611"
+
+[monti-aurunci]
+name = "Monti Aurunci"
+wikidata = "Q661926"
+
+[appennino-piacentino]
+name = "Appennino piacentino"
+wikidata = "Q3620879"
+
+[nodo-della-scoffera]
+name = "Nodo della Scoffera"
+wikidata = "Q130641514"
+
+[appennino-cesenate]
+name = "Appennino cesenate"
+wikidata = "Q3620867"
+
+[alpi-di-livigno]
+name = "Alpi di Livigno"
+wikidata = "Q869528"
+parent = "alpi-retiche-occidentali"
+
+[dolomiti-settentrionali-di-fiemme]
+name = "Dolomiti Settentrionali di Fiemme"
+wikidata = "Q3712711"
+parent = "dolomiti-di-fiemme"
+
+[appennino-parmense]
+name = "Appennino parmense"
+wikidata = "Q3620876"
+
+[serre-calabresi]
+name = "Serre calabresi"
+wikidata = "Q117670"
+
+[altopiano-dei-sette-comuni]
+name = "altopiano dei Sette Comuni"
+wikidata = "Q223019"
+parent = "gruppo-degli-altipiani"
+
+[contrafforti-valsesiani-del-monte-rosa]
+name = "Contrafforti valsesiani del Monte Rosa"
+wikidata = "Q3689093"
+parent = "alpi-del-monte-rosa"
+
+[dolomiti-di-feltre-e-delle-pale-di-san-martino]
+name = "Dolomiti di Feltre e delle Pale di San Martino"
+wikidata = "Q3712715"
+parent = "dolomiti"
+
+[catena-del-lagorai]
+name = "Catena del Lagorai"
+wikidata = "Q1781077"
+parent = "dolomiti-meridionali-di-fiemme"
+
+[alpi-biellesi]
+name = "Alpi Biellesi"
+wikidata = "Q56890"
+parent = "alpi-biellesi-e-cusiane"
+
+[prealpi-bergamasche-occidentali]
+name = "Prealpi Bergamasche Occidentali"
+wikidata = "Q3909999"
+parent = "prealpi-bergamasche"
+
+[maiella]
+name = "Maiella"
+wikidata = "Q1079434"
+
+[monti-ernici]
+name = "Monti Ernici"
+wikidata = "Q957717"
+
+[catena-rocciamelone-charbonnel]
+name = "Catena Rocciamelone-Charbonnel"
+wikidata = "Q3663422"
+parent = "alpi-di-lanzo-e-dell-alta-moriana"
+
+[gruppo-del-rocciamelone]
+name = "Gruppo del Rocciamelone"
+wikidata = "Q3777502"
+parent = "catena-rocciamelone-charbonnel"
+
+[massiccio-del-gran-paradiso]
+name = "Massiccio del Gran Paradiso"
+wikidata = "Q2280216"
+
+[alpi-giulie]
+name = "Alpi Giulie"
+wikidata = "Q119206"
+parent = "alpi-e-prealpi-giulie"
+
+[alpi-dell-adamello-e-della-presanella]
+name = "Alpi dell'Adamello e della Presanella"
+wikidata = "Q351585"
+parent = "alpi-retiche-meridionali"
+
+[massiccio-savonese]
+name = "Massiccio Savonese"
+wikidata = "Q130641495"
+
+[catena-mesolcina]
+name = "Catena Mesolcina"
+wikidata = "Q3663411"
+parent = "gruppo-del-tambo"
+
+[appennino-faentino]
+name = "Appennino faentino"
+wikidata = "Q3620870"
+
+[alpi-orobie-orientali]
+name = "Alpi Orobie Orientali"
+wikidata = "Q3612999"
+parent = "alpi-orobie"
+
+[alpi-pusteresi]
+name = "Alpi Pusteresi"
+wikidata = "Q6402116"
+parent = "alti-tauri"
+
+[piccolo-carso]
+name = "Piccolo Carso"
+wikidata = "Q114060841"
+
+[piccole-dolomiti]
+name = "Piccole Dolomiti"
+wikidata = "Q3902583"
+parent = "prealpi-vicentine"
+
+[alpi-tolmezzine-occidentali]
+name = "Alpi Tolmezzine Occidentali"
+wikidata = "Q3613003"
+parent = "alpi-di-tolmezzo"
+
+[monti-sabini]
+name = "Monti Sabini"
+wikidata = "Q905515"
+
+[alpi-del-moncenisio]
+name = "Alpi del Moncenisio"
+wikidata = "Q7984158"
+parent = "alpi-cozie"
+
+[prealpi-varesine]
+name = "Prealpi Varesine"
+wikidata = "Q663312"
+parent = "prealpi-luganesi"
+
+[monti-reatini]
+name = "Monti Reatini"
+wikidata = "Q3862457"
+
+[alpi-marittime-orientali]
+name = "Alpi Marittime Orientali"
+wikidata = "Q127691529"
+parent = "massiccio-del-mercantour-argentera"
+
+[gruppo-del-monte-figne]
+name = "Gruppo del Monte Figne"
+wikidata = "Q130641502"
+
+[catena-arnas-ciamarella]
+name = "Catena Arnas-Ciamarella"
+wikidata = "Q3663364"
+parent = "alpi-di-lanzo-e-dell-alta-moriana"
+
+[alpi-giulie-occidentali]
+name = "Alpi Giulie Occidentali"
+wikidata = "Q19937859"
+parent = "alpi-giulie"
+
+[dolomiti-brenta]
+name = "Dolomiti di Brenta"
+wikidata = "Q909889"
+parent = "alpi-retiche-meridionali"
+
+[dolomiti-di-zoldo]
+name = "Dolomiti di Zoldo"
+wikidata = "Q3712719"
+parent = "dolomiti"
+
+[alpi-dello-stubai]
+name = "Alpi dello Stubai"
+wikidata = "Q679261"
+parent = "alpi-retiche-orientali"
+
+[gruppo-del-monviso]
+name = "Gruppo del Monviso"
+wikidata = "Q3777496"
+parent = "alpi-del-monviso"
+
+[appennino-spezzino]
+name = "Appennino spezzino"
+wikidata = "Q130641526"
+
+[monti-volsini]
+name = "Monti Volsini"
+wikidata = "Q1082965"
+
+[triangolo-lariano]
+name = "Triangolo Lariano"
+wikidata = "Q3998557"
+parent = "prealpi-comasche"
+
+[monti-della-val-bregaglia]
+name = "Monti della Val Bregaglia"
+wikidata = "Q1753859"
+parent = "alpi-del-bernina"
+
+[gruppo-dell-adamello]
+name = "Gruppo dell'Adamello"
+wikidata = "Q351592"
+parent = "alpi-dell-adamello-e-della-presanella"
+
+[alpi-orobie-occidentali]
+name = "Alpi Orobie Occidentali"
+wikidata = "Q3612998"
+parent = "alpi-orobie"
+
+[altopiano-di-folgaria]
+name = "Altopiano di Folgaria"
+wikidata = "Q17620441"
+parent = "gruppo-degli-altipiani"
+
+[sibillini]
+name = "Monti Sibillini"
+wikidata = "Q691073"
+
+[massiccio-del-bernina]
+name = "Massiccio del Bernina"
+wikidata = "Q427415"
+parent = "alpi-del-bernina"
+
+[matese]
+name = "Matese"
+wikidata = "Q898150"
+parent = "appennino-sannita"
+
+[catena-carnica-occidentale]
+name = "Catena Carnica Occidentale"
+wikidata = "Q3663377"
+parent = "catena-carnica-principale"
+
+[prealpi-bergamasche-centrali]
+name = "Prealpi Bergamasche Centrali"
+wikidata = "Q3909998"
+parent = "prealpi-bergamasche"
+
+[sirente-velino]
+name = "Sirente-Velino"
+wikidata = "Q3962028"
+
+[gruppo-del-monte-carmo]
+name = "Gruppo del Monte Carmo"
+wikidata = "Q110456627"
+parent = "prealpi-liguri"
+
+[gruppo-del-monte-maggiorasca]
+name = "Gruppo del Monte Maggiorasca"
+wikidata = "Q130641521"
+
+[catena-carnica-orientale]
+name = "Catena Carnica Orientale"
+wikidata = "Q1121855"
+parent = "catena-carnica-principale"
+
+[catena-levanne-aiguille-rousse]
+name = "Catena Levanne-Aiguille Rousse"
+wikidata = "Q3663405"
+parent = "alpi-di-lanzo-e-dell-alta-moriana"
+
+[alpi-apuane]
+name = "Alpi Apuane"
+wikidata = "Q622309"
+
+[catena-bernauda-pierre-menue-ambin]
+name = "Catena Bernauda-Pierre Menue-Ambin"
+wikidata = "Q3663366"
+parent = "alpi-del-moncenisio"
+
+[gruppo-del-monte-settepani]
+name = "Gruppo del Monte Settepani"
+wikidata = "Q104804199"
+parent = "prealpi-liguri"
+
+[carso-triestino]
+name = "Carso Triestino"
+wikidata = "Q114060878"
+parent = "piccolo-carso"
+
+[monti-ausoni]
+name = "Monti Ausoni"
+wikidata = "Q595477"
+
+[alpi-cusiane]
+name = "Alpi Cusiane"
+wikidata = "Q521731"
+parent = "alpi-biellesi-e-cusiane"
+
+[prealpi-giulie-settentrionali]
+name = "Prealpi Giulie Settentrionali"
+wikidata = "Q3910008"
+parent = "prealpi-giulie"
+
+[prealpi-giulie-meridionali]
+name = "Prealpi Giulie Meridionali"
+wikidata = "Q3910007"
+parent = "prealpi-giulie"
+
+[dolomiti-ampezzane]
+name = "Dolomiti Ampezzane"
+wikidata = "Q3712700"
+parent = "dolomiti-di-sesto-di-braies-e-d-ampezzo"
+
+[catena-piambello-campo-dei-fiori-nudo]
+name = "Catena Piambello-Campo dei Fiori-Nudo"
+wikidata = "Q3663418"
+parent = "prealpi-varesine"
+
+[catena-casina-umbrail-pizzo-della-forcola]
+name = "Catena Casina-Umbrail-Pizzo della Forcola"
+wikidata = "Q1343354"
+
+[gruppo-queyron-albergian-sestriere]
+name = "Gruppo Queyron-Albergian-Sestrière"
+wikidata = "Q113083521"
+parent = "catena-bucie-grand-queyron-orsiera"
+
+[alpi-del-monte-leone-e-del-san-gottardo]
+name = "Alpi del Monte Leone e del San Gottardo"
+wikidata = "Q661439"
+parent = "alpi-lepontine"
+
+[catena-tremezzo-generoso-gordona]
+name = "Catena Tremezzo-Generoso-Gordona"
+wikidata = "Q3663432"
+parent = "prealpi-comasche"
+
+[monti-del-cicolano]
+name = "Monti del Cicolano"
+wikidata = "Q28669897"
+
+[gruppo-galero-armetta]
+name = "Gruppo Galero-Armetta"
+wikidata = "Q99937747"
+parent = "prealpi-liguri"
+
+[monti-simbruini]
+name = "Monti Simbruini"
+wikidata = "Q838788"
+
+[gruppo-delle-levanne]
+name = "Gruppo delle Levanne"
+wikidata = "Q3777875"
+parent = "catena-levanne-aiguille-rousse"
+
+[catena-delle-maddalene]
+name = "Catena delle Maddalene"
+wikidata = "Q3663450"
+parent = "alpi-della-val-di-non"
+
+[gruppo-del-monte-calvi]
+name = "Gruppo del Monte Calvi"
+wikidata = "Q139386878"
+
+[catena-gino-camoghe-fiorina]
+name = "Catena Gino-Camoghè-Fiorina"
+wikidata = "Q3663394"
+parent = "prealpi-comasche"
+
+[monti-lucretili]
+name = "Monti Lucretili"
+wikidata = "Q3323082"
+
+[massiccio-del-monte-bianco]
+name = "Massiccio del Monte Bianco"
+wikidata = "Q671343"
+parent = "alpi-graie-settentrionali"
+
+[monti-del-villgraten]
+name = "Monti del Villgraten"
+wikidata = "Q682619"
+parent = "alpi-pusteresi"
+
+[colli-euganei]
+name = "Colli Euganei"
+wikidata = "Q241136"
+
+[monti-di-fundres]
+name = "Monti di Fundres"
+wikidata = "Q3862472"
+parent = "alpi-della-zillertal"
+
+[gruppo-bucie-cornour]
+name = "Gruppo Bucie-Cornour"
+wikidata = "Q16562093"
+parent = "catena-bucie-grand-queyron-orsiera"
+
+[catena-monte-leone-blinnenhorn]
+name = "Catena Monte Leone-Blinnenhorn"
+wikidata = "Q19289099"
+parent = "alpi-del-monte-leone-e-del-san-gottardo"
+
+[monti-lattari]
+name = "Monti Lattari"
+wikidata = "Q929453"
+
+[gruppo-autaret-ovarda]
+name = "Gruppo Autaret-Ovarda"
+wikidata = "Q3777326"
+parent = "catena-arnas-ciamarella"
+
+[pale-di-san-martino]
+name = "Pale di San Martino"
+wikidata = "Q381662"
+parent = "dolomiti-di-feltre-e-delle-pale-di-san-martino"
+
+[catena-del-canin]
+name = "Catena del Canin"
+wikidata = "Q3663438"
+parent = "alpi-giulie-occidentali"
+
+[catena-argentera-pepoiri-matto]
+name = "Catena Argentera-Pépoiri-Matto"
+wikidata = "Q3663361"
+parent = "alpi-marittime-orientali"
+
+[catena-sesvenna-tavru]
+name = "Catena Sesvenna-Tavrü"
+wikidata = "Q666965"
+
+[gruppo-d-ambin]
+name = "Gruppo d'Ambin"
+wikidata = "Q3777468"
+parent = "catena-bernauda-pierre-menue-ambin"
+
+[vedrette-di-ries]
+name = "Vedrette di Ries"
+wikidata = "Q456137"
+parent = "alpi-pusteresi"
+
+[pasubio]
+name = "Pasubio"
+wikidata = "Q699575"
+parent = "piccole-dolomiti"
+
+[gruppo-mia-joanaz]
+name = "Gruppo Mia-Joanaz"
+wikidata = "Q30899313"
+parent = "prealpi-giulie-meridionali"
+
+[colline-livornesi]
+name = "Colline Livornesi"
+wikidata = "Q3683249"
+
+[gruppo-tessa]
+name = "Gruppo Tessa"
+wikidata = "Q2012019"
+parent = "alpi-venoste"
+
+[grigne]
+name = "Gruppo delle Grigne"
+wikidata = "Q1060445"
+parent = "prealpi-bergamasche-occidentali"
+
+[colline-pisane]
+name = "Colline Pisane"
+wikidata = "Q3683262"
+
+[colli-albani]
+name = "Colli Albani"
+wikidata = "Q1129380"
+
+[taburno-camposauro]
+name = "Taburno Camposauro"
+wikidata = "Q1088931"
+
+[dolomiti-di-sesto]
+name = "Dolomiti di Sesto"
+wikidata = "Q380246"
+parent = "dolomiti-di-sesto-di-braies-e-d-ampezzo"
+
+[catena-bric-froid-rochebrune-beal-traversier]
+name = "catena Bric Froid-Rochebrune-Beal Traversier"
+wikidata = "Q726916"
+parent = "alpi-del-monginevro"
+
+[catena-corborant-tenibres-enciastraia]
+name = "Catena Corborant-Tenibres-Enciastraia"
+wikidata = "Q3663384"
+parent = "massiccio-del-mercantour-argentera"
+
+[massiccio-del-monte-cairo]
+name = "Massiccio del Monte Cairo"
+wikidata = "Q16576896"
+
+[dolomiti-di-gardena]
+name = "Dolomiti di Gardena"
+wikidata = "Q1551627"
+parent = "dolomiti"
+
+[dolomiti-orientali-di-badia]
+name = "Dolomiti Orientali di Badia"
+wikidata = "Q3712707"
+parent = "dolomiti-di-sesto-di-braies-e-d-ampezzo"
+
+[gruppo-saldura-mastaun]
+name = "Gruppo Saldura-Mastaun"
+wikidata = "Q2504859"
+parent = "alpi-venoste-orientali"
+
+[gruppo-del-gran-pilastro]
+name = "Gruppo del Gran Pilastro"
+wikidata = "Q3777491"
+parent = "alpi-della-zillertal"
+
+[gruppo-di-fanis]
+name = "Gruppo di Fanis"
+wikidata = "Q595212"
+parent = "dolomiti-orientali-di-badia"
+
+[gruppo-del-venediger]
+name = "Gruppo del Venediger"
+wikidata = "Q668584"
+parent = "alti-tauri"
+
+[gruppo-del-mongioia]
+name = "Gruppo del Mongioia"
+wikidata = "Q113135002"
+parent = "gruppo-del-chambeyron"
+
+[monti-prenestini]
+name = "Monti Prenestini"
+wikidata = "Q687617"
+
+[gruppo-ciamarella-mondrone]
+name = "Gruppo Ciamarella-Mondrone"
+wikidata = "Q3777338"
+parent = "catena-arnas-ciamarella"
+
+[crinale-di-gurgl]
+name = "Crinale di Gurgl"
+wikidata = "Q875654"
+parent = "alpi-venoste"
+
+[monte-rosa]
+name = "Monte Rosa"
+wikidata = "Q14668"
+parent = "alpi-pennine"

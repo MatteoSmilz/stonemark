@@ -19,10 +19,10 @@ __pycache__/
 tiles/.pytest_cache
 tiles/.ruff_cache
 
+tiles/groups.draft.toml
 /.idea
 
 # Profilo Planetiler
 tiles/profile/.gradle/
 tiles/profile/build/
 tiles/profile/.idea/
-tiles/profile/.kotlin/

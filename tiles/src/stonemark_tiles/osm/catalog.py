@@ -147,6 +147,7 @@ def zone_entries(work_dir: Path, search_files: dict[str, dict]) -> list[dict]:
             "id": zone.id,
             "name": zone.name,
             "kind": zone.kind,
+            **({"parent": zone.parent} if zone.parent else {}),
             "bounds": [round(value, ZONE_DECIMALS) for value in zone.shape.bounds],
             "label": label_point(zone.shape),
             "boundary": rounded_geojson(zone.shape.simplify(tolerance)),

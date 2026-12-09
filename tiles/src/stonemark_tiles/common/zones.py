@@ -5,6 +5,7 @@ import geopandas
 from shapely.geometry.base import BaseGeometry
 
 from stonemark_tiles.common import boundaries, regions
+from stonemark_tiles.groups import build as groups
 
 OVERVIEW_ID = "overview"
 OVERVIEW_MAX_ZOOM = 9
@@ -17,6 +18,7 @@ class Zone:
     shape: BaseGeometry
     kind: str = "region"
     max_zoom: int | None = None
+    parent: str | None = None
 
 
 def load(work_dir: Path) -> list[Zone]:
@@ -33,6 +35,9 @@ def load(work_dir: Path) -> list[Zone]:
         parts = shapes[codes.isin(zone_codes)]
         if not parts.empty:
             zones.append(Zone(zone_id, values["name"], parts.geometry.union_all()))
+    area = shapes.geometry.union_all()
+    for group, shape in groups.build(work_dir, area):
+        zones.append(Zone(group.id, group.name, shape, kind="group", parent=group.parent))
     return zones
 
 
