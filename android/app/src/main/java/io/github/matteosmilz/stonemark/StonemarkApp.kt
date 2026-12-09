@@ -13,6 +13,7 @@ import io.github.matteosmilz.stonemark.map.MapScreen
 import io.github.matteosmilz.stonemark.map.online.MapSession
 import io.github.matteosmilz.stonemark.map.engine.MapSource
 import io.github.matteosmilz.stonemark.navigation.DrawAreaRoute
+import io.github.matteosmilz.stonemark.navigation.GroupPickerRoute
 import io.github.matteosmilz.stonemark.navigation.MapRoute
 import io.github.matteosmilz.stonemark.navigation.OfflineMapsRoute
 import io.github.matteosmilz.stonemark.navigation.RegionPickerRoute
@@ -20,7 +21,8 @@ import io.github.matteosmilz.stonemark.offline.download.AutoUpdates
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
 import io.github.matteosmilz.stonemark.offline.screen.DrawAreaScreen
 import io.github.matteosmilz.stonemark.offline.screen.OfflineMapsScreen
-import io.github.matteosmilz.stonemark.offline.screen.RegionPickerScreen
+import io.github.matteosmilz.stonemark.offline.screen.PickerKind
+import io.github.matteosmilz.stonemark.offline.screen.ZonePickerScreen
 import io.github.matteosmilz.stonemark.util.findActivity
 import org.maplibre.android.camera.CameraPosition
 
@@ -61,6 +63,7 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                     onBack = { backStack.removeLastOrNull() },
                     onAddRegion = { backStack.add(RegionPickerRoute) },
                     onAddArea = { backStack.add(DrawAreaRoute) },
+                    onAddGroup = { backStack.add(GroupPickerRoute) },
                 )
             }
             entry<DrawAreaRoute> {
@@ -71,8 +74,17 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                 )
             }
             entry<RegionPickerRoute> {
-                RegionPickerScreen(
+                ZonePickerScreen(
                     session = session,
+                    kind = PickerKind.REGIONS,
+                    onBack = { backStack.removeLastOrNull() },
+                    onDownloadStarted = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<GroupPickerRoute> {
+                ZonePickerScreen(
+                    session = session,
+                    kind = PickerKind.GROUPS,
                     onBack = { backStack.removeLastOrNull() },
                     onDownloadStarted = { backStack.removeLastOrNull() },
                 )

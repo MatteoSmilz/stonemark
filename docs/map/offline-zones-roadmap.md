@@ -59,7 +59,7 @@ differiscono solo per chi prepara il confine.
 - [x] 7. **Aggiornamenti** dall'elenco, e automatici con il Wi-Fi.
 - [x] 8. **Area disegnata**: il rettangolo sulla mappa, il peso esatto calcolato dal core prima di
   scaricare, il nome proposto dal luogo più importante dentro, il limite di superficie.
-- [ ] 9. **Gruppi montuosi in Italia**: un elenco nella pipeline (contorni e nomi), nel catalogo con il
+- [x] 9. **Gruppi montuosi in Italia**: un elenco nella pipeline (contorni e nomi), nel catalogo con il
   loro indice di ricerca, una sezione nella schermata.
 
 Dopo il passo 5 l'app si può dare a qualcuno per la prova sul campo.

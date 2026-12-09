@@ -142,6 +142,7 @@ internal object ZoneOverlay {
                     else -> LINE_WIDTH
                 },
             )
+            put("area", bounds(zone)?.let { it.latitudeSpan * it.longitudeSpan } ?: Double.MAX_VALUE)
         }
         return Feature.fromJson("""{"type":"Feature","geometry":$boundary,"properties":$properties}""")
     }

@@ -27,7 +27,7 @@ import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.Style
 import org.maplibre.android.maps.MapLibreMap as MapController
 
-data class ZoneFocus(val zoneId: String, val request: Int)
+data class ZoneFocus(val zoneId: String, val request: Int, val bounds: LatLngBounds? = null)
 
 @Composable
 fun ZonesMap(
@@ -61,8 +61,9 @@ fun ZonesMap(
     }
     LaunchedEffect(map, focus) {
         val current = map ?: return@LaunchedEffect
-        val zone = focus?.let { request -> zones.find { it.id == request.zoneId } } ?: return@LaunchedEffect
-        ZoneOverlay.bounds(zone)?.let { current.animateCamera(CameraUpdateFactory.newLatLngBounds(it, ZoneOverlay.PADDING_PX)) }
+        val request = focus ?: return@LaunchedEffect
+        val target = request.bounds ?: zones.find { it.id == request.zoneId }?.let(ZoneOverlay::bounds) ?: return@LaunchedEffect
+        current.animateCamera(CameraUpdateFactory.newLatLngBounds(target, ZoneOverlay.PADDING_PX))
     }
 
     Box(modifier) {
@@ -76,7 +77,9 @@ fun ZonesMap(
                 ready.uiSettings.isTiltGesturesEnabled = false
                 ready.addOnMapClickListener { point ->
                     val screen = ready.projection.toScreenLocation(point)
-                    val id = ready.queryRenderedFeatures(screen, ZoneOverlay.FILL).firstOrNull()?.getStringProperty("id")
+                    val id = ready.queryRenderedFeatures(screen, ZoneOverlay.FILL)
+                        .minByOrNull { it.getNumberProperty("area")?.toDouble() ?: Double.MAX_VALUE }
+                        ?.getStringProperty("id")
                     if (zoomToZone && id != null) {
                         currentZones.find { it.id == id }?.let(ZoneOverlay::bounds)?.let { bounds ->
                             ready.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, ZoneOverlay.PADDING_PX))

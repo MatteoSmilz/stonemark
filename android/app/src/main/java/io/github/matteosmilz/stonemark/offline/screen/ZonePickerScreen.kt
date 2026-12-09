@@ -1,21 +1,16 @@
 package io.github.matteosmilz.stonemark.offline.screen
 
-import androidx.compose.foundation.background
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,36 +25,38 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.R
 import io.github.matteosmilz.stonemark.catalog.Zone
 import io.github.matteosmilz.stonemark.map.online.MapSession
 import io.github.matteosmilz.stonemark.map.online.OnlineState
 import io.github.matteosmilz.stonemark.offline.download.DownloadProgress
-import io.github.matteosmilz.stonemark.offline.download.NetworkKind
-import io.github.matteosmilz.stonemark.offline.zones.OfflineZones
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
 import io.github.matteosmilz.stonemark.offline.download.rememberNetworkKind
 import io.github.matteosmilz.stonemark.offline.download.rememberNotificationAccess
+import io.github.matteosmilz.stonemark.offline.zones.OfflineZones
 import io.github.matteosmilz.stonemark.offline.zones.ZoneItem
 import io.github.matteosmilz.stonemark.offline.zones.ZoneStatus
 import io.github.matteosmilz.stonemark.offline.zones.labelPoint
-import io.github.matteosmilz.stonemark.ui.theme.Amber100
-import io.github.matteosmilz.stonemark.ui.theme.Amber900
-import io.github.matteosmilz.stonemark.ui.theme.BottomSheetShape
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.TouchTarget
-import io.github.matteosmilz.stonemark.util.formatBytes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.maplibre.android.geometry.LatLngBounds
 import uniffi.stonemark_ffi.ZoneKind
 
+enum class PickerKind(val catalogKind: String, val prompt: String, val zoneKind: ZoneKind, val label: String) {
+    REGIONS("region", "Tocca una regione", ZoneKind.REGION, "Regione"),
+    GROUPS("group", "Tocca un gruppo montuoso", ZoneKind.GROUP, "Gruppo montuoso"),
+}
+
 @Composable
-fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStarted: () -> Unit) {
-    val notifications = rememberNotificationAccess()
-    val network = rememberNetworkKind()
+fun ZonePickerScreen(session: MapSession?, kind: PickerKind, onBack: () -> Unit, onDownloadStarted: () -> Unit) {
     val state = session?.state?.collectAsState()?.value as? OnlineState.Ready ?: return
     val context = LocalContext.current
+    val network = rememberNetworkKind()
+    val notifications = rememberNotificationAccess()
     val active by remember { ZoneDownloads.active(context) }.collectAsState(emptyMap())
     val completed by remember { ZoneDownloads.completed(context) }.collectAsState(0)
     val downloaded by produceState(emptyList<ZoneItem>(), state, completed) {
@@ -68,12 +65,35 @@ fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStart
     val free by produceState(0L, completed) {
         value = withContext(Dispatchers.IO) { OfflineZones.storage(context).free }
     }
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val regions = remember(state) { state.catalog.zones.filter { it.kind == "region" } }
-    val items = remember(regions, downloaded, active) {
-        regions.map { zone -> regionItem(zone, downloaded, active) }
+    val all = remember(state) { state.catalog.zones.filter { it.kind == kind.catalogKind } }
+    val byId = remember(all) { all.associateBy { it.id } }
+    val children = remember(all) { all.groupBy { it.parent } }
+    var level by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var focus by remember { mutableStateOf<ZoneFocus?>(null) }
+
+    val shown = children[level].orEmpty()
+    val items = remember(shown, downloaded, active) { shown.map { zoneItem(it, kind.zoneKind, downloaded, active) } }
+
+    fun frame(id: String, bounds: LatLngBounds?) {
+        focus = ZoneFocus(id, (focus?.request ?: 0) + 1, bounds)
     }
+
+    fun enter(zone: Zone) {
+        level = zone.id
+        selected = null
+        frame(zone.id, zone.latLngBounds())
+    }
+
+    fun goUp() {
+        val current = level?.let(byId::get) ?: return
+        level = current.parent
+        selected = current.id
+        frame(current.id, current.parent?.let(byId::get)?.latLngBounds() ?: state.catalog.italyBounds())
+    }
+
+    BackHandler(enabled = level != null) { goUp() }
 
     Box(Modifier.fillMaxSize()) {
         ZonesMap(
@@ -81,35 +101,54 @@ fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStart
             zones = items,
             home = state.catalog.italyBounds(),
             selected = selected,
+            focus = focus,
             onZoneClick = { selected = it },
             modifier = Modifier.fillMaxSize(),
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
             modifier = Modifier.statusBarsPadding().padding(Spacing.m),
         ) {
-            Surface(onClick = onBack, shape = MaterialTheme.shapes.medium, shadowElevation = 6.dp_) {
-                Box(Modifier.size(TouchTarget.field), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = "Indietro")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Surface(
+                    onClick = { if (level != null) goUp() else onBack() },
+                    shape = MaterialTheme.shapes.medium,
+                    shadowElevation = 6.dp,
+                ) {
+                    Box(Modifier.size(TouchTarget.field), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = "Indietro")
+                    }
+                }
+                Surface(shape = MaterialTheme.shapes.extraLarge, shadowElevation = 6.dp, modifier = Modifier.weight(1f)) {
+                    Text(
+                        level?.let(byId::get)?.name ?: kind.prompt,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+                    )
                 }
             }
-            Surface(shape = MaterialTheme.shapes.extraLarge, shadowElevation = 6.dp_, modifier = Modifier.weight(1f)) {
-                Text(
-                    "Tocca una regione",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
-                )
+            if (kind == PickerKind.GROUPS) {
+                ZoneSearchField(all) { zone ->
+                    level = zone.parent
+                    selected = zone.id
+                    frame(zone.id, zone.latLngBounds())
+                }
             }
         }
-        val zone = regions.find { it.id == selected }
+
+        val zone = selected?.let(byId::get)
         val item = items.find { it.id == selected }
         if (zone != null && item != null) {
-            RegionPanel(
+            ZonePanel(
                 zone = zone,
+                label = kind.label,
                 status = item.status,
                 free = free,
                 network = network,
+                inner = children[zone.id].orEmpty().size,
+                onEnter = { enter(zone) },
                 onDownload = { waitForWifi ->
                     notifications.request {
                         ZoneDownloads.enqueue(context, state.catalog, zone, waitForWifi)
@@ -126,7 +165,7 @@ fun RegionPickerScreen(session: MapSession?, onBack: () -> Unit, onDownloadStart
     }
 }
 
-private fun regionItem(zone: Zone, downloaded: List<ZoneItem>, active: Map<String, DownloadProgress>): ZoneItem {
+private fun zoneItem(zone: Zone, kind: ZoneKind, downloaded: List<ZoneItem>, active: Map<String, DownloadProgress>): ZoneItem {
     val existing = downloaded.find { it.id == zone.id }
     val download = active[zone.id]
     val status = when {
@@ -139,7 +178,7 @@ private fun regionItem(zone: Zone, downloaded: List<ZoneItem>, active: Map<Strin
     return ZoneItem(
         id = zone.id,
         name = zone.name,
-        kind = ZoneKind.REGION,
+        kind = kind,
         size = zone.downloadSize + (zone.search?.size ?: 0),
         downloadedAt = existing?.downloadedAt ?: 0,
         status = status,
@@ -148,55 +187,7 @@ private fun regionItem(zone: Zone, downloaded: List<ZoneItem>, active: Map<Strin
     )
 }
 
-@Composable
-private fun RegionPanel(
-    zone: Zone,
-    status: ZoneStatus,
-    free: Long,
-    network: NetworkKind,
-    onDownload: (waitForWifi: Boolean) -> Unit,
-    onStartNow: () -> Unit,
-    modifier: Modifier,
-) {
-    val size = zone.downloadSize + (zone.search?.size ?: 0)
-    val required = OfflineZones.requiredSpace(size)
-    Surface(shape = BottomSheetShape, shadowElevation = 8.dp, modifier = modifier.fillMaxWidth()) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
-            modifier = Modifier.navigationBarsPadding().padding(Spacing.l),
-        ) {
-            Column {
-                Text(zone.name, style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    "Regione · mappa, rilievo, curve e ricerca",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
-                Figure(formatBytes(size), "da scaricare")
-                Figure(formatBytes(free), "liberi sul telefono")
-            }
-            when (status) {
-                ZoneStatus.WAITING_WIFI -> {
-                    Notice("Partirà da sola con il Wi-Fi. Se ti va bene la rete mobile, puoi scaricarla subito.")
-                    WideButton("Scarica ora", onStartNow)
-                }
-                ZoneStatus.AVAILABLE -> DownloadActions(size, free, network, onDownload)
-                ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> DisabledButton("In corso")
-                ZoneStatus.NEEDS_UPDATE -> DisabledButton("Già scaricata, da aggiornare")
-                else -> DisabledButton("Già scaricata")
-            }
-        }
-    }
+private fun Zone.latLngBounds(): LatLngBounds {
+    val (west, south, east, north) = bounds
+    return LatLngBounds.from(north, east, south, west)
 }
-
-@Composable
-private fun Figure(value: String, caption: String) {
-    Column {
-        Text(value, style = io.github.matteosmilz.stonemark.ui.theme.StatTextStyles.medium)
-        Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-private val Int.dp_ get() = androidx.compose.ui.unit.Dp(this.toFloat())

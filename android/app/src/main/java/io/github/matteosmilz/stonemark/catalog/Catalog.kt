@@ -32,4 +32,5 @@ data class Zone(
     val search: CatalogFile? = null,
     val kind: String = "region",
     @SerialName("max_zoom") val maxZoom: Int? = null,
+    val parent: String? = null,
 )
