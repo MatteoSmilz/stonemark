@@ -1,6 +1,5 @@
 import gzip
 import json
-import math
 import struct
 import unicodedata
 from collections import defaultdict
@@ -15,14 +14,28 @@ FORMAT_VERSION = 1
 HEADER = struct.Struct("<4sIQ")
 MIN_PREFIX = 3
 MAX_SHARD_BYTES = 200 * 1024
-COLUMNS = ["osm_type", "osm_id", "name", "layer", "class", "lon", "lat", "ele"]
+COLUMNS = [
+    "osm_type",
+    "osm_id",
+    "layer",
+    "class",
+    "name",
+    "other_names",
+    "lon",
+    "lat",
+    "ele",
+    "population",
+    "weight",
+    "importance",
+]
+NAME, OTHER_NAMES, LAYER, IMPORTANCE = 3, 4, 1, 10
 
 Row = list
 
 
 def words(text: str) -> list[str]:
     plain = "".join(
-        char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char)
+        char for char in unicodedata.normalize("NFD", text) if not unicodedata.combining(char)
     )
     result, current = [], []
     for char in plain.lower():
@@ -45,13 +58,18 @@ def write(features: pandas.DataFrame, path: Path, max_shard_bytes: int = MAX_SHA
     for prefix in sorted(shards):
         positions[prefix] = [len(data), len(shards[prefix])]
         data += shards[prefix]
-    directory = _gzip(json.dumps({"classes": classes.LABELS, "shards": positions}, sort_keys=True))
+    directory = {
+        "classes": classes.LABELS,
+        "importance": _importance_ranges(rows),
+        "shards": positions,
+    }
+    encoded = _gzip(json.dumps(directory, sort_keys=True, ensure_ascii=False))
 
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp.idx")
     with temporary.open("wb") as out:
-        out.write(HEADER.pack(MAGIC, FORMAT_VERSION, len(directory)))
-        out.write(directory)
+        out.write(HEADER.pack(MAGIC, FORMAT_VERSION, len(encoded)))
+        out.write(encoded)
         out.write(data)
     temporary.replace(path)
     sizes = [length for _, length in positions.values()]
@@ -65,14 +83,24 @@ def write(features: pandas.DataFrame, path: Path, max_shard_bytes: int = MAX_SHA
 
 def lookup(path: Path, word: str) -> list[Row]:
     data = path.read_bytes()
-    _, _, directory_length = HEADER.unpack_from(data, 0)
-    directory = json.loads(gzip.decompress(data[HEADER.size : HEADER.size + directory_length]))
-    start = HEADER.size + directory_length
+    directory = _directory(data)
+    start = HEADER.size + HEADER.unpack_from(data, 0)[2]
     for length in range(len(word), MIN_PREFIX - 1, -1):
         if (position := directory["shards"].get(word[:length])) is not None:
             offset, size = position
             return json.loads(gzip.decompress(data[start + offset : start + offset + size]))
     return []
+
+
+def directory(path: Path) -> dict:
+    return _directory(path.read_bytes())
+
+
+def _directory(data: bytes) -> dict:
+    magic, version, length = HEADER.unpack_from(data, 0)
+    if magic != MAGIC or version != FORMAT_VERSION:
+        raise ValueError(f"indice nazionale: formato {magic!r} {version} non riconosciuto")
+    return json.loads(gzip.decompress(data[HEADER.size : HEADER.size + length]))
 
 
 def _rows(features: pandas.DataFrame) -> list[Row]:
@@ -82,31 +110,57 @@ def _rows(features: pandas.DataFrame) -> list[Row]:
             f"indice nazionale: mancano le colonne {missing}; ci sono {list(features.columns)}"
         )
     rows = []
-    for item in features[COLUMNS].itertuples(index=False):
-        ele = (
-            None
-            if item.ele is None or (isinstance(item.ele, float) and math.isnan(item.ele))
-            else round(float(item.ele))
-        )
+    for item in features[COLUMNS].itertuples(index=False, name=None):
+        (
+            osm_type,
+            osm_id,
+            layer,
+            kind,
+            name,
+            other_names,
+            lon,
+            lat,
+            ele,
+            population,
+            weight,
+            importance,
+        ) = item
         rows.append(
             [
-                item.name,
-                item[4],
-                classes.WEIGHTS.get((item.layer, item[4]), 0),
-                round(float(item.lon), 5),
-                round(float(item.lat), 5),
-                ele,
-                f"{str(item.osm_type)[0].lower()}{item.osm_id}",
+                f"{osm_type}{osm_id}",
+                layer,
+                kind,
+                name,
+                [other for other in str(other_names or "").split("|") if other],
+                round(float(lon), 5),
+                round(float(lat), 5),
+                None if pandas.isna(ele) else int(ele),
+                None if pandas.isna(population) else int(population),
+                int(weight),
+                int(importance),
             ]
         )
-    rows.sort(key=lambda row: (row[6], row[0]))
+    rows.sort(key=lambda row: (row[0], row[NAME]))
     return rows
+
+
+def _importance_ranges(rows: list[Row]) -> dict[str, list[int]]:
+    ranges: dict[str, list[int]] = {}
+    for row in rows:
+        low, high = ranges.setdefault(row[LAYER], [row[IMPORTANCE], row[IMPORTANCE]])
+        ranges[row[LAYER]] = [min(low, row[IMPORTANCE]), max(high, row[IMPORTANCE])]
+    return ranges
+
+
+def _row_words(row: Row) -> set[str]:
+    names = [row[NAME], *row[OTHER_NAMES]]
+    return {word for name in names for word in words(name) if len(word) >= MIN_PREFIX}
 
 
 def _shards(rows: list[Row], max_bytes: int) -> dict[str, bytes]:
     entries: dict[str, list[tuple[str, int]]] = defaultdict(list)
     for index, row in enumerate(rows):
-        for word in {word for word in words(row[0]) if len(word) >= MIN_PREFIX}:
+        for word in _row_words(row):
             entries[word[:MIN_PREFIX]].append((word, index))
 
     shards: dict[str, bytes] = {}
@@ -114,8 +168,7 @@ def _shards(rows: list[Row], max_bytes: int) -> dict[str, bytes]:
     while pending:
         prefix, items = pending.pop()
         encoded = _encode(rows, items)
-        longer = [item for item in items if len(item[0]) > len(prefix)]
-        if len(encoded) <= max_bytes or not longer:
+        if len(encoded) <= max_bytes or all(len(word) == len(prefix) for word, _ in items):
             shards[prefix] = encoded
             continue
         children: dict[str, list[tuple[str, int]]] = defaultdict(list)

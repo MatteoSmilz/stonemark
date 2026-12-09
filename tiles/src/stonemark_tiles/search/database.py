@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pandas
 
+from stonemark_tiles.search import classes
+
 SCHEMA = 1
 
 DDL = """
@@ -30,6 +32,7 @@ CREATE VIRTUAL TABLE feature_search USING fts5(
     tokenize = 'unicode61 remove_diacritics 2',
     prefix = '2 3 4'
 );
+CREATE TABLE classes (class TEXT PRIMARY KEY, label TEXT NOT NULL);
 """
 
 INSERT = """
@@ -47,6 +50,7 @@ def write(frame: pandas.DataFrame, zone_id: str, output: Path) -> Path:
         db.executemany(
             "INSERT INTO metadata VALUES (?, ?)", [("schema", str(SCHEMA)), ("zone", zone_id)]
         )
+        db.executemany("INSERT INTO classes VALUES (?, ?)", sorted(classes.LABELS.items()))
         db.executemany(INSERT, rows(frame))
         db.execute("INSERT INTO feature_search (feature_search) VALUES ('rebuild')")
         db.execute("INSERT INTO feature_search (feature_search) VALUES ('optimize')")
