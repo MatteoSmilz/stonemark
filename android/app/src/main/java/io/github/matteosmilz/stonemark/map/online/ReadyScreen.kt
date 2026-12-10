@@ -53,6 +53,7 @@ import io.github.matteosmilz.stonemark.search.SearchMarker
 import io.github.matteosmilz.stonemark.search.SearchService
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
+import kotlinx.coroutines.delay
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap as MapController
@@ -135,6 +136,18 @@ internal fun ReadyScreen(
         if (result == SnackbarResult.ActionPerformed) onOpenOfflineMaps()
     }
 
+    LaunchedEffect(place, map) {
+        val current = map ?: return@LaunchedEffect
+        val shown = place?.takeIf { it.incomplete } ?: return@LaunchedEffect
+        repeat(DETAIL_ATTEMPTS) {
+            PlaceFinder.details(current, shown)?.let {
+                place = it
+                return@LaunchedEffect
+            }
+            delay(DETAIL_WAIT_MS)
+        }
+    }
+
     Box(modifier.fillMaxSize()) {
         ReadyMap(
             state = state,
@@ -161,7 +174,7 @@ internal fun ReadyScreen(
             },
         ) {
             if (searching) {
-                SearchBox(service, map, onClose = { searching = false })
+                SearchBox(service, map, onPick = { place = Place.from(it) }, onClose = { searching = false })
             } else {
                 SearchBar(onClick = {
                     place = null
@@ -251,3 +264,5 @@ internal fun Banner(text: String, color: Color) {
 private const val UPDATE_PREFERENCES = "updates"
 private const val NOTIFIED_VERSION = "notified_version"
 private val TAP_RADIUS = 22.dp
+private const val DETAIL_ATTEMPTS = 8
+private const val DETAIL_WAIT_MS = 250L

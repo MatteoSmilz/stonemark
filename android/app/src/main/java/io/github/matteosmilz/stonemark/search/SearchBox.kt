@@ -33,6 +33,7 @@ import io.github.matteosmilz.stonemark.ui.components.SearchShell
 import kotlinx.coroutines.delay
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import uniffi.stonemark_ffi.SearchHit
 import org.maplibre.android.maps.MapLibreMap as MapController
 
 private data class Shown(val results: SearchResults, val origin: LatLng?, val fromYou: Boolean)
@@ -42,7 +43,13 @@ private class LastShown {
 }
 
 @Composable
-fun SearchBox(service: SearchService, map: MapController?, modifier: Modifier = Modifier, onClose: () -> Unit = {}) {
+fun SearchBox(
+    service: SearchService,
+    map: MapController?,
+    modifier: Modifier = Modifier,
+    onPick: (SearchHit) -> Unit = {},
+    onClose: () -> Unit = {},
+) {
     var text by remember { mutableStateOf("") }
     var shown by remember { mutableStateOf<Shown?>(null) }
     val last = remember { LastShown() }
@@ -82,12 +89,13 @@ fun SearchBox(service: SearchService, map: MapController?, modifier: Modifier = 
                         itemsIndexed(hits, key = { _, hit -> hit.osm }) { index, hit ->
                             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             ResultRow(hit, content.origin) {
-                                map?.let { current ->
-                                    current.animateCamera(
-                                        CameraUpdateFactory.newLatLngZoom(LatLng(hit.lat, hit.lon), SearchService.zoomFor(hit)),
-                                    )
-                                    SearchMarker.show(current, hit.lat, hit.lon, hit.name, markerColor, halo)
-                                }
+                                map?.animateCamera(
+                                    CameraUpdateFactory.newLatLngZoom(LatLng(hit.lat, hit.lon), SearchService.zoomFor(hit)),
+                                    object : MapController.CancelableCallback {
+                                        override fun onFinish() = onPick(hit)
+                                        override fun onCancel() = onPick(hit)
+                                    },
+                                )
                                 text = ""
                                 shown = null
                                 focus.clearFocus()

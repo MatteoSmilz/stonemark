@@ -3,9 +3,17 @@ package io.github.matteosmilz.stonemark.map.details
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.Point
+import uniffi.stonemark_ffi.SearchHit
 
 data class OsmRef(val type: String, val id: Long) {
     val url: String get() = "https://www.openstreetmap.org/$type/$id"
+
+    val tileId: Long
+        get() = id * 10 + when (type) {
+            "node" -> 1
+            "way" -> 2
+            else -> 3
+        }
 
     companion object {
         fun fromTileId(value: String?): OsmRef? {
@@ -17,6 +25,17 @@ data class OsmRef(val type: String, val id: Long) {
                 else -> return null
             }
             return OsmRef(type, number / 10)
+        }
+
+        fun fromSearch(value: String): OsmRef? {
+            val type = when (value.firstOrNull()) {
+                'n' -> "node"
+                'w' -> "way"
+                'r' -> "relation"
+                else -> return null
+            }
+            val id = value.dropWhile { it.isLetter() }.toLongOrNull() ?: return null
+            return OsmRef(type, id)
         }
     }
 }
@@ -34,11 +53,22 @@ data class Place(
     val openingHours: String? = null,
     val drinkable: Boolean? = null,
     val osm: OsmRef? = null,
+    val incomplete: Boolean = false,
 ) {
     val isPoint: Boolean get() = featureClass == null
 
     companion object {
         fun point(position: LatLng) = Place(position)
+
+        fun from(hit: SearchHit) = Place(
+            position = LatLng(hit.lat, hit.lon),
+            name = hit.name,
+            featureClass = hit.featureClass,
+            layer = hit.layer,
+            ele = hit.ele?.toInt(),
+            osm = OsmRef.fromSearch(hit.osm),
+            incomplete = true,
+        )
 
         fun from(feature: Feature): Place? {
             val point = feature.geometry() as? Point ?: return null

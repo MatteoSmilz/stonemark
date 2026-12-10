@@ -4,10 +4,14 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.util.Log
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.sources.VectorSource
 import org.maplibre.android.maps.MapLibreMap as MapController
 
 object PlaceFinder {
     private const val TAG = "StonemarkPlace"
+    private const val SOURCE = "osm"
+    private val SOURCE_LAYERS = arrayOf("poi", "peak", "place", "natural_label", "park")
 
     private val LAYERS = arrayOf(
         "poi", "poi-detail", "poi-hut", "poi-lift", "peak", "peak-famous",
@@ -23,6 +27,16 @@ object PlaceFinder {
             ?: return null
         Log.d(TAG, "toccato ${nearest.second.name} (${nearest.second.featureClass}), id del tassello ${nearest.first.id()}")
         return nearest.second
+    }
+
+    fun details(map: MapController, place: Place): Place? {
+        val osm = place.osm ?: return null
+        val name = place.name ?: return null
+        val source = map.style?.getSourceAs<VectorSource>(SOURCE) ?: return null
+        val filter = Expression.eq(Expression.get("name"), Expression.literal(name))
+        val tileId = osm.tileId.toString()
+        val feature = source.querySourceFeatures(SOURCE_LAYERS, filter).firstOrNull { it.id() == tileId } ?: return null
+        return Place.from(feature)
     }
 
     private fun distance(a: PointF, b: PointF): Float = PointF.length(a.x - b.x, a.y - b.y)
