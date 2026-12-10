@@ -4,66 +4,105 @@ import android.content.Context
 import android.util.Log
 import io.github.matteosmilz.stonemark.catalog.Catalog
 import io.github.matteosmilz.stonemark.catalog.CatalogClient
-import io.github.matteosmilz.stonemark.catalog.Zone
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
 import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.geometry.LatLngBounds
+import uniffi.stonemark_ffi.NationalIndexFile
+import uniffi.stonemark_ffi.NationalSearch
 import uniffi.stonemark_ffi.SearchEngine
 import uniffi.stonemark_ffi.SearchException
 import uniffi.stonemark_ffi.SearchHit
+import uniffi.stonemark_ffi.ZoneKind
+import uniffi.stonemark_ffi.downloadedZones
+
+sealed interface SearchScope {
+    data object Everywhere : SearchScope
+
+    data class Zones(val names: List<String>, val reason: Reason) : SearchScope
+
+    enum class Reason {
+        SEARCHING_EVERYWHERE,
+        OFFLINE,
+        NEEDS_MORE_LETTERS,
+        UNAVAILABLE,
+    }
+}
+
+data class SearchResults(val hits: List<SearchHit>, val scope: SearchScope)
 
 class SearchService(
     private val context: Context,
     private val client: CatalogClient,
     private val catalog: Catalog,
     private val offline: Boolean,
-    private val http: OkHttpClient = OkHttpClient(),
 ) {
     private val lock = Mutex()
     private var engine: SearchEngine? = null
-    private var enginePaths: List<String> = emptyList()
+    private var enginePaths: List<String>? = null
 
-    suspend fun search(text: String, center: LatLng, visible: LatLngBounds): List<SearchHit> =
-        withContext(Dispatchers.IO) {
-            if (text.isBlank()) return@withContext emptyList()
-            lock.withLock {
-                val current = engineFor(indexes(visible)) ?: return@withLock emptyList()
-                try {
-                    current.search(text, center.longitude, center.latitude, LIMIT.toUInt())
-                } catch (error: SearchException) {
-                    Log.w(TAG, "Ricerca non riuscita", error)
-                    emptyList()
-                }
-            }
-        }
-
-    private fun indexes(visible: LatLngBounds): List<File> {
-        val downloaded = catalog.zones.mapNotNull { ZoneDownloader.searchIndex(context, catalog.version, it) }
-        if (offline) return downloaded
-        val online = catalog.zones
-            .filter { it.search != null && ZoneDownloader.searchIndex(context, catalog.version, it) == null }
-            .filter { overlaps(it, visible) }
-            .mapNotNull { cachedIndex(it) }
-        return downloaded + online
+    init {
+        File(context.cacheDir, "search").deleteRecursively()
     }
 
-    private fun engineFor(files: List<File>): SearchEngine? {
-        val paths = files.map { it.absolutePath }.sorted()
-        if (paths == enginePaths && engine != null) return engine
-        engine?.destroy()
+    private val national: NationalIndexFile? =
+        catalog.searchNational?.takeIf { !offline }?.let { file ->
+            NationalIndexFile(
+                url = client.fileUrl(file).toString(),
+                cacheDir = File(context.cacheDir, "search-national/${catalog.version}").absolutePath,
+            )
+        }
+
+    suspend fun searchLocal(text: String, near: LatLng?): SearchResults =
+        run(text, near) { engine, lon, lat -> engine.search(text, lon, lat, LIMIT.toUInt()) }
+
+    suspend fun search(text: String, near: LatLng?): SearchResults =
+        run(text, near) { engine, lon, lat -> engine.searchAll(text, lon, lat, LIMIT.toUInt()) }
+
+    private suspend fun run(
+        text: String,
+        near: LatLng?,
+        call: (SearchEngine, Double?, Double?) -> uniffi.stonemark_ffi.SearchResults,
+    ): SearchResults = withContext(Dispatchers.IO) {
+        if (text.isBlank()) return@withContext SearchResults(emptyList(), SearchScope.Everywhere)
+        lock.withLock {
+            val current = engine() ?: return@withLock SearchResults(emptyList(), scope(NationalSearch.NotUsed))
+            try {
+                val results = call(current, near?.longitude, near?.latitude)
+                SearchResults(results.hits, scope(results.national))
+            } catch (error: SearchException) {
+                Log.w(TAG, "Ricerca non riuscita", error)
+                SearchResults(emptyList(), scope(NationalSearch.NotUsed))
+            }
+        }
+    }
+
+    private fun scope(national: NationalSearch): SearchScope {
+        if (national is NationalSearch.Searched) return SearchScope.Everywhere
+        val reason = when {
+            national is NationalSearch.NeedsMoreLetters -> SearchScope.Reason.NEEDS_MORE_LETTERS
+            national is NationalSearch.Unavailable -> SearchScope.Reason.UNAVAILABLE
+            this.national == null -> SearchScope.Reason.OFFLINE
+            else -> SearchScope.Reason.SEARCHING_EVERYWHERE
+        }
+        return SearchScope.Zones(zoneNames(), reason)
+    }
+
+    private fun engine(): SearchEngine? {
+        val paths = searchDir().listFiles { file -> file.extension == "sqlite" }
+            .orEmpty()
+            .map { it.absolutePath }
+            .sorted()
+        if (paths == enginePaths) return engine
+        engine?.close()
         engine = null
         enginePaths = paths
-        if (paths.isEmpty()) return null
+        if (paths.isEmpty() && national == null) return null
         engine = try {
-            SearchEngine(paths)
+            SearchEngine(paths, national)
         } catch (error: SearchException) {
             Log.w(TAG, "Indici di ricerca illeggibili: $paths", error)
             null
@@ -71,39 +110,14 @@ class SearchService(
         return engine
     }
 
-    private fun cachedIndex(zone: Zone): File? {
-        val file = zone.search ?: return null
-        val target = File(context.cacheDir, "search/${catalog.version}/${file.url.substringAfterLast('/')}")
-        if (target.exists() && target.length() == file.size) return target
-        return try {
-            download(client.fileUrl(file).toString(), file.size, target)
-            target
-        } catch (error: IOException) {
-            Log.w(TAG, "Indice di ricerca di ${zone.id} non scaricato", error)
-            null
-        }
-    }
+    private fun searchDir() = File(ZoneDownloader.offlineRoot(context), "${catalog.version}/search")
 
-    private fun download(url: String, size: Long, target: File) {
-        target.parentFile?.mkdirs()
-        val temporary = File(target.parentFile, "${target.name}.tmp")
-        http.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-            val body = response.body ?: throw IOException("risposta vuota")
-            temporary.outputStream().use { output -> body.byteStream().copyTo(output) }
-        }
-        if (temporary.length() != size) {
-            temporary.delete()
-            throw IOException("${temporary.length()} byte invece di $size")
-        }
-        temporary.renameTo(target)
-    }
-
-    private fun overlaps(zone: Zone, visible: LatLngBounds): Boolean {
-        val (west, south, east, north) = zone.bounds
-        return west <= visible.longitudeEast && east >= visible.longitudeWest &&
-            south <= visible.latitudeNorth && north >= visible.latitudeSouth
-    }
+    private fun zoneNames(): List<String> =
+        downloadedZones(ZoneDownloader.offlineRoot(context).absolutePath)
+            .filter { it.version == catalog.version && it.kind != ZoneKind.OVERVIEW }
+            .map { it.name }
+            .distinct()
+            .sorted()
 
     companion object {
         private const val TAG = "StonemarkSearch"

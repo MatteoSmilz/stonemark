@@ -6,4 +6,4 @@ pub mod searcher;
 
 pub use error::{Error, Result};
 pub use ranking::SearchResult;
-pub use searcher::Searcher;
+pub use searcher::{NationalStatus, SearchOutcome, Searcher};

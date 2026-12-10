@@ -61,7 +61,7 @@ fun SearchBox(service: SearchService, map: MapController?, modifier: Modifier = 
         }
         delay(TYPING_PAUSE_MS)
         val center = current.cameraPosition.target ?: return@LaunchedEffect
-        results = service.search(text, center, current.projection.visibleRegion.latLngBounds)
+        results = service.search(text, center).hits
     }
 
     SearchShell(
@@ -123,7 +123,7 @@ private fun ResultRow(hit: SearchHit, center: LatLng?, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.m, vertical = Spacing.s)) {
         Text(hit.name, style = MaterialTheme.typography.bodyLarge)
         val details = listOfNotNull(
-            hit.featureClass,
+            hit.classLabel ?: hit.featureClass,
             hit.ele?.let { "$it m" },
             center?.let { "%.1f km".format(distanceKm(it, hit)) },
             if (hit.similar > 0u) "+${hit.similar} con lo stesso nome" else null,

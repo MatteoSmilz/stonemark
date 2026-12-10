@@ -10,6 +10,7 @@ data class Catalog(
     val version: String,
     val versions: List<String> = emptyList(),
     val files: Map<String, CatalogFile>,
+    @SerialName("search_national") val searchNational: CatalogFile? = null,
     val zones: List<Zone>,
     val attribution: List<String>,
 )
