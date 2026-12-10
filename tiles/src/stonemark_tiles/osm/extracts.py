@@ -28,6 +28,10 @@ def build(name: str) -> Path:
     progress.note(f"estratto {name}: unione di {len(sources)} estratti")
     merged = work_dir / f"{name}-merged.osm.pbf"
     osmium(["merge", *map(str, sources), "-o", str(merged), "--overwrite"])
+    progress.note(f"estratto {name}: versioni più recenti")
+    latest = work_dir / f"{name}-latest.osm.pbf"
+    osmium(["time-filter", str(merged), "-o", str(latest), "--overwrite"])
+    merged.unlink()
     progress.note(f"estratto {name}: ritaglio")
     with cache.completed(output) as temporary:
         osmium(
@@ -37,7 +41,7 @@ def build(name: str) -> Path:
                 str(clip),
                 "--strategy",
                 "smart",
-                str(merged),
+                str(latest),
                 "-o",
                 str(temporary),
                 "-f",
@@ -45,7 +49,7 @@ def build(name: str) -> Path:
                 "--overwrite",
             ]
         )
-    merged.unlink()
+    latest.unlink()
     return output
 
 
