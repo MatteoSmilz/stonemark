@@ -1,3 +1,4 @@
+pub mod coordinates;
 mod distance;
 mod elevation;
 mod point;

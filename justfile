@@ -280,3 +280,8 @@ benchmark-quick label area="apuane":
 [group('misure')]
 performance:
     column -s, -t < docs/map/performance.csv
+
+# Quanti rifugi e bivacchi hanno telefono, sito, posti, gestore, orari e quota
+[group('misure')]
+hut-coverage pbf="<percorso>/italia.osm.pbf":
+    uv run --project tiles python scripts/hut_coverage.py {{pbf}}
