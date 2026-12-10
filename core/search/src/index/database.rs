@@ -21,6 +21,7 @@ LIMIT ?2";
 pub struct Index {
     connection: Connection,
     importance_ranges: HashMap<String, (i64, i64)>,
+    labels: HashMap<String, String>,
 }
 
 impl Index {
@@ -50,9 +51,25 @@ impl Index {
                 importance_ranges.insert(layer, range);
             }
         }
+        let has_labels: i64 = connection.query_row(
+            "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'classes'",
+            [],
+            |row| row.get(0),
+        )?;
+        let mut labels = HashMap::new();
+        if has_labels > 0 {
+            let mut statement = connection.prepare("SELECT class, label FROM classes")?;
+            for row in statement.query_map([], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })? {
+                let (class, label) = row?;
+                labels.insert(class, label);
+            }
+        }
         Ok(Index {
             connection,
             importance_ranges,
+            labels,
         })
     }
 
@@ -69,6 +86,10 @@ impl Index {
             }
             _ => 0.5,
         }
+    }
+
+    pub fn class_label(&self, class: &str) -> Option<String> {
+        self.labels.get(class).cloned()
     }
 }
 

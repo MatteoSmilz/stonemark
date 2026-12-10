@@ -3,13 +3,28 @@ use std::path::Path;
 
 use crate::error::Result;
 use crate::index::Index;
+use crate::index::feature::Feature;
+use crate::index::national::{Lookup, NationalIndex};
 use crate::query::Query;
 use crate::ranking::name_match::name_score;
 use crate::ranking::score::{distance_km, score};
 use crate::ranking::{SearchResult, grouping};
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum NationalStatus {
+    Searched,
+    NeedsMoreLetters,
+    Unavailable(String),
+}
+
+pub struct SearchOutcome {
+    pub results: Vec<SearchResult>,
+    pub national: Option<NationalStatus>,
+}
+
 pub struct Searcher {
     indexes: Vec<Index>,
+    national: Option<NationalIndex>,
 }
 
 impl Searcher {
@@ -18,7 +33,15 @@ impl Searcher {
             .iter()
             .map(|path| Index::open(path.as_ref()))
             .collect::<Result<_>>()?;
-        Ok(Searcher { indexes })
+        Ok(Searcher {
+            indexes,
+            national: None,
+        })
+    }
+
+    pub fn with_national(mut self, national: NationalIndex) -> Searcher {
+        self.national = Some(national);
+        self
     }
 
     pub fn search(
@@ -27,44 +50,112 @@ impl Searcher {
         near: Option<(f64, f64)>,
         limit: usize,
     ) -> Result<Vec<SearchResult>> {
+        Ok(self.run(text, near, limit, false)?.results)
+    }
+
+    pub fn search_all(
+        &self,
+        text: &str,
+        near: Option<(f64, f64)>,
+        limit: usize,
+    ) -> Result<SearchOutcome> {
+        self.run(text, near, limit, true)
+    }
+
+    pub fn class_label(&self, class: &str) -> Option<String> {
+        self.national
+            .as_ref()
+            .and_then(|national| national.class_label(class))
+            .or_else(|| {
+                self.indexes
+                    .iter()
+                    .find_map(|index| index.class_label(class))
+            })
+    }
+
+    fn run(
+        &self,
+        text: &str,
+        near: Option<(f64, f64)>,
+        limit: usize,
+        national: bool,
+    ) -> Result<SearchOutcome> {
         let Some(query) = Query::parse(text) else {
-            return Ok(Vec::new());
+            return Ok(SearchOutcome {
+                results: Vec::new(),
+                national: None,
+            });
         };
-        let mut best: HashMap<String, SearchResult> = HashMap::new();
+        let mut ranking = Ranking {
+            query: &query,
+            near,
+            best: HashMap::new(),
+        };
         for index in &self.indexes {
             for feature in index.candidates(&query)? {
-                let name = name_score(&feature.names(), &query.words);
-                if name == 0.0 {
-                    continue;
-                }
-                let distance =
-                    near.map(|(lon, lat)| distance_km(lon, lat, feature.lon, feature.lat));
-                let score = score(
-                    name,
-                    feature.weight,
-                    index.relative_importance(&feature),
-                    distance,
-                );
-                let better = best
-                    .get(&feature.osm)
-                    .is_none_or(|current| score.total > current.score.total);
-                if better {
-                    best.insert(
-                        feature.osm.clone(),
-                        SearchResult {
-                            feature,
-                            score,
-                            similar: 0,
-                        },
-                    );
-                }
+                let importance = index.relative_importance(&feature);
+                ranking.add(feature, importance);
             }
         }
-        let mut results: Vec<SearchResult> = best.into_values().collect();
+        let status = match (&self.national, national) {
+            (Some(index), true) => Some(match index.candidates(&query) {
+                Ok(Lookup::Found(features)) => {
+                    for feature in features {
+                        let importance = index.relative_importance(&feature);
+                        ranking.add(feature, importance);
+                    }
+                    NationalStatus::Searched
+                }
+                Ok(Lookup::NeedsMoreLetters) => NationalStatus::NeedsMoreLetters,
+                Err(error) => NationalStatus::Unavailable(error.to_string()),
+            }),
+            _ => None,
+        };
+        Ok(SearchOutcome {
+            results: ranking.finish(limit),
+            national: status,
+        })
+    }
+}
+
+struct Ranking<'a> {
+    query: &'a Query,
+    near: Option<(f64, f64)>,
+    best: HashMap<String, SearchResult>,
+}
+
+impl Ranking<'_> {
+    fn add(&mut self, feature: Feature, importance: f64) {
+        let name = name_score(&feature.names(), &self.query.words);
+        if name == 0.0 {
+            return;
+        }
+        let distance = self
+            .near
+            .map(|(lon, lat)| distance_km(lon, lat, feature.lon, feature.lat));
+        let score = score(name, feature.weight, importance, distance);
+        let better = self
+            .best
+            .get(&feature.osm)
+            .is_none_or(|current| score.total > current.score.total);
+        if better {
+            self.best.insert(
+                feature.osm.clone(),
+                SearchResult {
+                    feature,
+                    score,
+                    similar: 0,
+                },
+            );
+        }
+    }
+
+    fn finish(self, limit: usize) -> Vec<SearchResult> {
+        let mut results: Vec<SearchResult> = self.best.into_values().collect();
         results.sort_by(|a, b| b.score.total.total_cmp(&a.score.total));
         let mut grouped = grouping::group(results);
         grouped.truncate(limit);
-        Ok(grouped)
+        grouped
     }
 }
 
@@ -168,5 +259,56 @@ mod tests {
                 "Rifugio Monte Bianco"
             ]
         );
+    }
+
+    #[test]
+    fn national_results_join_local_ones_and_a_place_in_both_comes_once() {
+        use std::path::PathBuf;
+        use std::sync::Arc;
+        use std::sync::atomic::AtomicUsize;
+
+        use crate::index::national::tests::{Memory, build, row};
+
+        let dir =
+            std::env::temp_dir().join(format!("stonemark-search-national-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let hut = Row {
+            osm: "n2",
+            layer: "poi",
+            class: "alpine_hut",
+            name: "Rifugio Brioschi",
+            other_names: "",
+            lon: 9.4,
+            lat: 45.9,
+            weight: 78,
+            importance: 10,
+        };
+        index(&dir.join("zone.sqlite"), &[hut]);
+
+        let source = Memory {
+            bytes: build(&[
+                ("brio", vec![row("n2", "Rifugio Brioschi", &[])]),
+                ("bios", vec![row("n9", "Bivacco Brioschi", &["Biosch"])]),
+                ("rif", vec![row("n2", "Rifugio Brioschi", &[])]),
+            ]),
+            reads: Arc::new(AtomicUsize::new(0)),
+        };
+        let searcher = Searcher::open(&[dir.join("zone.sqlite")])
+            .unwrap()
+            .with_national(NationalIndex::new(Box::new(source), None::<PathBuf>));
+
+        let local = searcher.search("rifugio brio", None, 10).unwrap();
+        assert_eq!(local.len(), 1);
+
+        let all = searcher.search_all("rifugio brio", None, 10).unwrap();
+        assert_eq!(all.national, Some(NationalStatus::Searched));
+        assert_eq!(all.results.len(), 1);
+        assert_eq!(
+            searcher.class_label("alpine_hut").as_deref(),
+            Some("Rifugio")
+        );
+
+        let short = searcher.search_all("ri", None, 10).unwrap();
+        assert_eq!(short.national, Some(NationalStatus::NeedsMoreLetters));
     }
 }

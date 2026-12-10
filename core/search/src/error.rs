@@ -6,6 +6,8 @@ pub enum Error {
     Database(#[from] rusqlite::Error),
     #[error("indice di ricerca non valido: {0}")]
     Format(String),
+    #[error("rete: {0}")]
+    Network(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

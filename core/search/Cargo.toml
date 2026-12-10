@@ -13,6 +13,9 @@ path = "src/bin/search.rs"
 required-features = ["cli"]
 
 [dependencies]
+flate2 = "1.1.11"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 thiserror = "2.0.21"
 unicode-normalization = "0.1.26"
