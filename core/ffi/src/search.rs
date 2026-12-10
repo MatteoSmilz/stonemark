@@ -125,6 +125,11 @@ impl SearchEngine {
             national,
         })
     }
+
+    pub fn class_label(&self, class: String) -> Option<String> {
+        let searcher = self.searcher.lock().unwrap_or_else(PoisonError::into_inner);
+        searcher.describe_class(&class)
+    }
 }
 
 fn hits(searcher: &Searcher, results: Vec<SearchResult>) -> Vec<SearchHit> {

@@ -9,7 +9,6 @@ import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
-import uniffi.stonemark_ffi.SearchHit
 import org.maplibre.android.maps.MapLibreMap as MapController
 
 object SearchMarker {
@@ -18,9 +17,9 @@ object SearchMarker {
     private const val LABEL = "search-pick-label"
     private const val FONT = "barlow-condensed-semibold"
 
-    fun show(map: MapController, hit: SearchHit, color: Int, halo: Int) {
+    fun show(map: MapController, lat: Double, lon: Double, name: String?, color: Int, halo: Int) {
         map.getStyle { style ->
-            val feature = Feature.fromGeometry(Point.fromLngLat(hit.lon, hit.lat)).apply { addStringProperty("name", hit.name) }
+            val feature = Feature.fromGeometry(Point.fromLngLat(lon, lat)).apply { addStringProperty("name", name.orEmpty()) }
             val source = style.getSourceAs<GeoJsonSource>(SOURCE) ?: GeoJsonSource(SOURCE).also(style::addSource)
             source.setGeoJson(feature)
             if (style.getLayer(DOT) != null) return@getStyle

@@ -179,6 +179,10 @@ impl NationalIndex {
         pieces.insert(prefix.to_owned(), features.clone());
         Ok(features)
     }
+
+    pub fn load_class_label(&self, class: &str) -> Option<String> {
+        self.load().ok()?.directory.classes.get(class).cloned()
+    }
 }
 
 fn shards_for(

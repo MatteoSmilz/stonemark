@@ -63,6 +63,10 @@ class SearchService(
     suspend fun search(text: String, near: LatLng?): SearchResults =
         run(text, near) { engine, lon, lat -> engine.searchAll(text, lon, lat, LIMIT.toUInt()) }
 
+    suspend fun classLabel(featureClass: String): String? = withContext(Dispatchers.IO) {
+        lock.withLock { engine()?.classLabel(featureClass) }
+    }
+
     private suspend fun run(
         text: String,
         near: LatLng?,

@@ -17,6 +17,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.R
@@ -35,6 +37,9 @@ import io.github.matteosmilz.stonemark.location.LocationAccess
 import io.github.matteosmilz.stonemark.location.LocationTracking
 import io.github.matteosmilz.stonemark.location.LocationUpdates
 import io.github.matteosmilz.stonemark.location.rememberLocationAccess
+import io.github.matteosmilz.stonemark.map.details.Place
+import io.github.matteosmilz.stonemark.map.details.PlaceFinder
+import io.github.matteosmilz.stonemark.map.details.PlacePanel
 import io.github.matteosmilz.stonemark.map.layers.MapLayers
 import io.github.matteosmilz.stonemark.map.screen.CompassButton
 import io.github.matteosmilz.stonemark.map.screen.LayersSheet
@@ -67,7 +72,11 @@ internal fun ReadyScreen(
     var showLayers by remember { mutableStateOf(false) }
     var layers by remember { mutableStateOf(MapLayers.load(context)) }
     var follow by remember { mutableStateOf(Follow.Off) }
+    var place by remember { mutableStateOf<Place?>(null) }
     val locationColor = StonemarkTheme.colors.location.toArgb()
+    val markerColor = MaterialTheme.colorScheme.tertiary.toArgb()
+    val markerHalo = MaterialTheme.colorScheme.surface.toArgb()
+    val tapRadius = with(LocalDensity.current) { TAP_RADIUS.toPx() }
     val location = rememberLocationAccess(onGranted = { follow = Follow.Position })
     val service = remember(state) { SearchService(context, state.client, state.catalog, offline = state.saved) }
 
@@ -80,6 +89,36 @@ internal fun ReadyScreen(
     LocationUpdates(map, location.granted)
     LaunchedEffect(map, layers) {
         map?.let(layers::applyTo)
+    }
+
+    DisposableEffect(map) {
+        val current = map ?: return@DisposableEffect onDispose {}
+        val click = MapController.OnMapClickListener { point ->
+            val found = PlaceFinder.at(current, point, tapRadius)
+            val wasOpen = place != null
+            place = found
+            found != null || wasOpen
+        }
+        val longClick = MapController.OnMapLongClickListener { point ->
+            place = Place.point(point)
+            true
+        }
+        current.addOnMapClickListener(click)
+        current.addOnMapLongClickListener(longClick)
+        onDispose {
+            current.removeOnMapClickListener(click)
+            current.removeOnMapLongClickListener(longClick)
+        }
+    }
+
+    LaunchedEffect(place, map) {
+        val current = map ?: return@LaunchedEffect
+        val shown = place
+        if (shown == null) {
+            SearchMarker.clear(current)
+        } else {
+            SearchMarker.show(current, shown.position.latitude, shown.position.longitude, shown.name, markerColor, markerHalo)
+        }
     }
 
     val snackbar = remember { SnackbarHostState() }
@@ -125,6 +164,7 @@ internal fun ReadyScreen(
                 SearchBox(service, map, onClose = { searching = false })
             } else {
                 SearchBar(onClick = {
+                    place = null
                     map?.let(SearchMarker::clear)
                     searching = true
                 })
@@ -135,6 +175,15 @@ internal fun ReadyScreen(
                     MaterialTheme.colorScheme.secondaryContainer,
                 )
             }
+        }
+        place?.let { shown ->
+            PlacePanel(
+                place = shown,
+                map = map,
+                service = service,
+                onClose = { place = null },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
     }
@@ -151,10 +200,11 @@ internal fun ReadyScreen(
                 showLayers = false
                 onOpenOfflineMaps()
             },
-            updateAvailable = state.needsUpdate
+            updateAvailable = state.needsUpdate,
         )
     }
     BackHandler(enabled = searching) { searching = false }
+    BackHandler(enabled = place != null) { place = null }
 }
 
 @Composable
@@ -200,3 +250,4 @@ internal fun Banner(text: String, color: Color) {
 
 private const val UPDATE_PREFERENCES = "updates"
 private const val NOTIFIED_VERSION = "notified_version"
+private val TAP_RADIUS = 22.dp

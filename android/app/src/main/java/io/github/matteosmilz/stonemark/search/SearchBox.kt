@@ -86,7 +86,7 @@ fun SearchBox(service: SearchService, map: MapController?, modifier: Modifier = 
                                     current.animateCamera(
                                         CameraUpdateFactory.newLatLngZoom(LatLng(hit.lat, hit.lon), SearchService.zoomFor(hit)),
                                     )
-                                    SearchMarker.show(current, hit, markerColor, halo)
+                                    SearchMarker.show(current, hit.lat, hit.lon, hit.name, markerColor, halo)
                                 }
                                 text = ""
                                 shown = null

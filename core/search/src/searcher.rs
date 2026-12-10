@@ -116,6 +116,14 @@ impl Searcher {
             national: status,
         })
     }
+
+    pub fn describe_class(&self, class: &str) -> Option<String> {
+        self.class_label(class).or_else(|| {
+            self.national
+                .as_ref()
+                .and_then(|national| national.load_class_label(class))
+        })
+    }
 }
 
 struct Ranking<'a> {
