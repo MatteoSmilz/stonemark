@@ -38,7 +38,7 @@ class PoiLayer(
             .setAttr("operator", source.getString("operator"))
             .setAttr("phone", Tags.firstOf(source, "phone", "contact:phone", "contact:mobile"))
             .setAttr("website", Tags.firstOf(source, "website", "contact:website", "url"))
-            .setAttr("capacity", Tags.digits(source.getString("capacity")))
+            .setAttr("capacity", Tags.digits(Tags.firstOf(source, "capacity", "beds")))
             .setAttr("opening_hours", source.getString("opening_hours"))
             .setAttr("drinkable", drinkable(source, poi))
             .setAttr("notable", if (poi == CAVE && isNotable(source)) true else null)

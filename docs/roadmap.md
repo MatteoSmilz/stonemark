@@ -86,7 +86,7 @@ Zone offline ([`map/offline-zones-roadmap.md`](map/offline-zones-roadmap.md)):
       cancellazione, aggiornamenti, area disegnata, gruppi montuosi
 
 Ricerca e luoghi:
-- [ ] Ricerca: l'interfaccia vera, nomi delle classi tradotti, ordine per distanza quando i risultati
+- [x] Ricerca: l'interfaccia vera, nomi delle classi tradotti, ordine per distanza quando i risultati
       sono dello stesso tipo, avviso mentre si scarica un indice, e l'indicazione di dove si cerca
       (le regioni visibili e quelle scaricate; su tutta l'Italia con l'indice nazionale, più avanti)
 - [ ] Pannello di dettaglio: tocco su un simbolo o pressione lunga sulla mappa; nome, tipo, quota,
