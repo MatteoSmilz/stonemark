@@ -92,6 +92,10 @@ Ricerca e luoghi:
 - [ ] Pannello di dettaglio: tocco su un simbolo o pressione lunga sulla mappa; nome, tipo, quota,
       contatti dei rifugi, distanza, coordinate in più formati
 
+Pronta per gli altri ([`app/release-roadmap.md`](app/release-roadmap.md)):
+- [ ] Versione di rilascio, prima apertura senza rete, ordine per distanza, prova sul telefono,
+      server per la prova, mappa da lontano, documentazione
+
 Verifica: una persona che non conosce l'app la installa, scarica una regione e fa un'escursione in
 modalità aereo usandola come unica mappa. È anche la verifica della fase 3.
 
