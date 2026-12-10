@@ -15,3 +15,9 @@ pencil
 sliders-horizontal
 undo-2
 image
+house
+droplet
+building
+train-front
+trees
+map-pin

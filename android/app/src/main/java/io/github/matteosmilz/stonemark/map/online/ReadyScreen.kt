@@ -44,6 +44,7 @@ import io.github.matteosmilz.stonemark.map.screen.MapOverlay
 import io.github.matteosmilz.stonemark.map.screen.SearchBar
 import io.github.matteosmilz.stonemark.map.screen.isRotated
 import io.github.matteosmilz.stonemark.search.SearchBox
+import io.github.matteosmilz.stonemark.search.SearchMarker
 import io.github.matteosmilz.stonemark.search.SearchService
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
@@ -123,7 +124,10 @@ internal fun ReadyScreen(
             if (searching) {
                 SearchBox(service, map, onClose = { searching = false })
             } else {
-                SearchBar(onClick = { searching = true })
+                SearchBar(onClick = {
+                    map?.let(SearchMarker::clear)
+                    searching = true
+                })
             }
             if (state.saved) {
                 Banner(

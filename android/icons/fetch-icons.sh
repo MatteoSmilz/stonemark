@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Scarica da Lucide le icone elencate in icons.txt, alla versione indicata qui sotto.
-# Gli SVG finiscono in svg/, con i nomi già pronti per le risorse Android (ic_nome.svg).
 set -euo pipefail
 cd "$(dirname "$0")"
 

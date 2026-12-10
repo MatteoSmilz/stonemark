@@ -43,6 +43,7 @@ class SearchService(
     private val lock = Mutex()
     private var engine: SearchEngine? = null
     private var enginePaths: List<String>? = null
+    val areaName: String = catalog.zones.find { it.kind == "overview" }?.name ?: "l'area"
 
     init {
         File(context.cacheDir, "search").deleteRecursively()
