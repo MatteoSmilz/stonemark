@@ -2,12 +2,13 @@
 set -euo pipefail
 
 AREA="${1:?Uso: scripts/measure-map.sh <area>}"
-APP=io.github.matteosmilz.stonemark
+APP=io.github.matteosmilz.stonemark.dev
+ACTIVITY=io.github.matteosmilz.stonemark.MainActivity
 TIMEOUT_S=40
 
 adb logcat -c
 
-started=$(adb shell am start -n "$APP/.MainActivity" --activity-clear-task --es area "$AREA" --ez benchmark true)
+started=$(adb shell am start -n "$APP/$ACTIVITY" --activity-clear-task --es area "$AREA" --ez benchmark true)
 if echo "$started" | grep -q "Error"; then
     echo "Impossibile aprire l'app: $started" >&2
     exit 1

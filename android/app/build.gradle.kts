@@ -8,6 +8,14 @@ val coreDir = rootProject.file("../core")
 val rustJniLibsDir = layout.buildDirectory.dir("rustJniLibs")
 val uniffiBindingsDir = layout.buildDirectory.dir("generated/uniffi")
 
+val abis = listOf("arm64-v8a", "x86_64")
+
+val releaseKeystore = providers.gradleProperty("stonemark.release.storeFile").orNull?.let { file(it) }
+val releasePassword = providers.gradleProperty("stonemark.release.password").orNull
+
+val releaseCatalogUrl = providers.gradleProperty("stonemark.catalogUrl")
+    .getOrElse("http://localhost:8080/catalog.json")
+
 android {
     namespace = "io.github.matteosmilz.stonemark"
     compileSdk {
@@ -19,21 +27,41 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "CATALOG_URL", "\"\"")
         buildConfigField("boolean", "PERFORMANCE_TEST", "false")
+
+        ndk {
+            abiFilters += abis
+        }
+    }
+
+    signingConfigs {
+        val keystore = releaseKeystore
+        val password = releasePassword
+        if (keystore != null && password != null) {
+            create("release") {
+                storeFile = keystore
+                storePassword = password
+                keyAlias = "stonemark"
+                keyPassword = password
+            }
+        }
     }
 
     buildTypes {
         getByName("debug") {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
             buildConfigField("String", "CATALOG_URL", "\"http://localhost:8080/catalog.json\"")
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
+            buildConfigField("String", "CATALOG_URL", "\"$releaseCatalogUrl\"")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
         create("profile") {
@@ -88,6 +116,7 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.work.runtime.ktx)
 }
+
 val cargoBuild = tasks.register<Exec>("cargoBuild") {
     group = "rust"
     description = "Compila il core Rust per le architetture Android"
@@ -97,12 +126,9 @@ val cargoBuild = tasks.register<Exec>("cargoBuild") {
         androidComponents.sdkComponents.ndkDirectory.get().asFile.absolutePath,
     )
     commandLine(
-        "cargo", "ndk",
-        "-t", "arm64-v8a",
-        "-t", "armeabi-v7a",
-        "-t", "x86_64",
-        "-o", rustJniLibsDir.get().asFile.absolutePath,
-        "build", "--release", "-p", "stonemark-ffi",
+        listOf("cargo", "ndk") +
+            abis.flatMap { listOf("-t", it) } +
+            listOf("-o", rustJniLibsDir.get().asFile.absolutePath, "build", "--release", "-p", "stonemark-ffi"),
     )
 }
 
@@ -128,4 +154,26 @@ val generateUniffiBindings = tasks.register<Exec>("generateUniffiBindings") {
 
 tasks.named("preBuild") {
     dependsOn(cargoBuild, generateUniffiBindings)
+}
+
+val checkReleaseSigning = tasks.register("checkReleaseSigning") {
+    group = "verification"
+    description = "Controlla che la chiave di firma del rilascio sia configurata"
+    val keystorePath = releaseKeystore?.absolutePath
+    val hasPassword = releasePassword != null
+    doLast {
+        if (keystorePath == null || !hasPassword) {
+            throw GradleException(
+                "Firma del rilascio non configurata: servono stonemark.release.storeFile " +
+                    "e stonemark.release.password in ~/.gradle/gradle.properties",
+            )
+        }
+        if (!File(keystorePath).isFile) {
+            throw GradleException("Chiave di firma non trovata: $keystorePath")
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(checkReleaseSigning)
 }

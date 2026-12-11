@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Temporaneo, fino al server vero (passo 5 della release-roadmap): permette alla release
+     di scaricare da just serve attraverso adb reverse. Solo localhost, nient'altro in chiaro. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

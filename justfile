@@ -1,14 +1,11 @@
-# Comandi di sviluppo di Stonemark.
-# Elenco delle ricette, per gruppi: just --list
-
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-app_id := "io.github.matteosmilz.stonemark"
+app_id := "io.github.matteosmilz.stonemark.dev"
+release_id := "io.github.matteosmilz.stonemark"
+main_activity := "io.github.matteosmilz.stonemark.MainActivity"
 avd := "Medium_Phone_API_37.0"
 device_maps := "/sdcard/Android/data/" + app_id + "/files/maps"
 test_area := "gran-paradiso"
-# Le generazioni girano in una scatola con un limite di memoria: se lo superano viene chiusa solo
-# lei, e il resto del PC non se ne accorge.
 memory_limit := "systemd-run --user --scope --quiet -p MemoryMax=24G"
 
 # Accende l'emulatore se è spento e aspetta che Android sia pronto
@@ -28,23 +25,36 @@ emu:
 run: emu
     cd android && ./gradlew installDebug
     adb shell am force-stop {{app_id}}
-    adb shell am start -n {{app_id}}/.MainActivity
+    adb shell am start -n {{app_id}}/{{main_activity}}
 
 # Installa la build per le prove di velocità (non di debug) e la riavvia
 [group('app')]
 run-profile: emu
     cd android && ./gradlew installProfile
     adb shell am force-stop {{app_id}}
-    adb shell am start -n {{app_id}}/.MainActivity
+    adb shell am start -n {{app_id}}/{{main_activity}}
 
-# Messaggi dell'app (compresi quelli di MapLibre). L'app deve essere aperta.
+# Installa la versione di rilascio, firmata con la chiave vera, e la riavvia
 [group('app')]
-logs:
+run-release: emu
+    cd android && ./gradlew installRelease
+    adb shell am force-stop {{release_id}}
+    adb shell am start -n {{release_id}}/{{main_activity}}
+
+# Messaggi dell'app di sviluppo (compresi quelli di MapLibre). L'app deve essere aperta.
+[group('app')]
+logs: (_logs app_id "just run")
+
+# Messaggi della versione di rilascio. L'app deve essere aperta.
+[group('app')]
+logs-release: (_logs release_id "just run-release")
+
+_logs id run:
     #!/usr/bin/env bash
     set -euo pipefail
-    pid=$(adb shell pidof -s {{app_id}} || true)
+    pid=$(adb shell pidof -s {{id}} || true)
     if [ -z "$pid" ]; then
-        echo "L'app non è in esecuzione: avviala con 'just run'."
+        echo "L'app non è in esecuzione: avviala con '{{run}}'."
         echo "Se si chiude da sola, guarda gli arresti anomali: adb logcat -b crash -d | tail -40"
         exit 1
     fi
@@ -58,7 +68,7 @@ screenshot name lat lon zoom area="": emu
     set -euo pipefail
     extras="--ef lat {{lat}} --ef lon {{lon}} --ef zoom {{zoom}}"
     if [ -n "{{area}}" ]; then extras="$extras --es area {{area}}"; fi
-    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task $extras > /dev/null
+    adb shell am start -n {{app_id}}/{{main_activity}} --activity-clear-task $extras > /dev/null
     sleep 10
     mkdir -p docs/map/img
     adb exec-out screencap -p > /tmp/stonemark-screenshot.png
@@ -170,7 +180,7 @@ push-area name=test_area: emu stop-app
 # Apre l'app su un'area di prova, senza catalogo (deve essere già installata e con i dati copiati)
 [group('aree di prova')]
 open name=test_area: emu
-    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --es area {{name}} > /dev/null
+    adb shell am start -n {{app_id}}/{{main_activity}} --activity-clear-task --es area {{name}} > /dev/null
 
 # Prepara la cartella da pubblicare di un'area: controlli, catalogo, versione (build/<area>/publish)
 [group('online')]
@@ -186,12 +196,12 @@ serve name=test_area: emu
 # Apre l'app e scarica una zona del catalogo per l'uso offline, con il suo indice (serve just serve)
 [group('online')]
 download-zone zone: emu
-    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --es download_zone {{zone}}
+    adb shell am start -n {{app_id}}/{{main_activity}} --activity-clear-task --es download_zone {{zone}}
 
 # Apre l'app e aggiorna le zone scaricate alla versione nuova del catalogo (serve just serve)
 [group('online')]
 update-zones: emu
-    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --ez update_zones true
+    adb shell am start -n {{app_id}}/{{main_activity}} --activity-clear-task --ez update_zones true
 
 # Riporta l'app a zero per le prove: niente zone, niente cataloghi salvati, niente download in coda
 [group('online')]
@@ -204,7 +214,7 @@ reset-offline: emu stop-app
 # Fa partire subito il controllo degli aggiornamenti automatici, invece di aspettare quello giornaliero
 [group('online')]
 check-updates: emu
-    adb shell am start -n {{app_id}}/.MainActivity --activity-clear-task --ez check_updates true
+    adb shell am start -n {{app_id}}/{{main_activity}} --activity-clear-task --ez check_updates true
 
 # Formatta il codice di core e tiles, senza controlli
 [group('controlli')]
