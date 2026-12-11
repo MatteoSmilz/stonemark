@@ -15,9 +15,9 @@ computer di chi la sviluppa: versione di rilascio, server, prima apertura, prova
 - **Ogni passo aggiorna i propri documenti**; il passo 7 recupera l'arretrato.
 
 ## Passi
-- [ ] 1. **Versione di rilascio**: R8 con le regole per JNA e UniFFI, firma, versione 0.1.0, ricetta
+- [x] 1. **Versione di rilascio**: R8 con le regole per JNA e UniFFI, firma, versione 0.1.0, ricetta
   `just`. Verifica: l'APK di rilascio cerca, scarica, cancella e apre il pannello senza errori.
-- [ ] 2. **Prima apertura senza rete**: una schermata che lo spiega e riprova da sola quando torna la
+- [x] 2. **Prima apertura senza rete**: una schermata che lo spiega e riprova da sola quando torna la
   rete; l'area di prova solo nelle build di sviluppo.
 - [ ] 3. **Ordine per distanza nella ricerca**: a parità di nome e tipo vince il più vicino. Casi di
   prova veri nei test del core.

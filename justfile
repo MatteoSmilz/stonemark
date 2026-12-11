@@ -87,6 +87,16 @@ stop-app:
 geo lat lon:
     adb emu geo fix {{lon}} {{lat}}
 
+# Accende o spegne la modalità aereo dell'emulatore (on oppure off)
+[group('app')]
+airplane state:
+    adb shell cmd connectivity airplane-mode {{ if state == "on" { "enable" } else { "disable" } }}
+
+# Cancella i dati della versione di rilascio, come se fosse appena installata
+[group('app')]
+reset-release: emu
+    adb shell pm clear {{release_id}}
+
 # Elenca le aree di prova e le regioni
 [group('mappe')]
 areas:

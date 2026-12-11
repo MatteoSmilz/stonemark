@@ -32,6 +32,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "CATALOG_URL", "\"\"")
         buildConfigField("boolean", "PERFORMANCE_TEST", "false")
+        buildConfigField("boolean", "TEST_AREAS", "false")
 
         ndk {
             abiFilters += abis
@@ -56,6 +57,7 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             buildConfigField("String", "CATALOG_URL", "\"http://localhost:8080/catalog.json\"")
+            buildConfigField("boolean", "TEST_AREAS", "true")
         }
         release {
             signingConfig = signingConfigs.findByName("release")

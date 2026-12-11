@@ -28,7 +28,7 @@ sealed interface OnlineState {
         val saved: Boolean,
         val needsUpdate: Boolean,
     ) : OnlineState
-    data class Failed(val reason: String) : OnlineState
+    data class Failed(val reason: String, val noNetwork: Boolean) : OnlineState
 }
 
 internal suspend fun loadOnlineState(context: Context, source: MapSource.Online): OnlineState.Ready {

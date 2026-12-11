@@ -7,33 +7,75 @@ import io.github.matteosmilz.stonemark.offline.download.AutoUpdates
 import io.github.matteosmilz.stonemark.offline.download.Overview
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
 import io.github.matteosmilz.stonemark.offline.download.ZoneUpdater
+import io.github.matteosmilz.stonemark.util.Connectivity
 import kotlinx.coroutines.Dispatchers
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import org.maplibre.android.camera.CameraPosition
 import uniffi.stonemark_ffi.chooseMapVersion
+import uniffi.stonemark_ffi.downloadedZones
 
 class MapSession(private val context: Context, val source: MapSource.Online) {
     private val mutableState = MutableStateFlow<OnlineState>(OnlineState.Loading)
     val state: StateFlow<OnlineState> = mutableState.asStateFlow()
 
+    private val mutableRetrying = MutableStateFlow(false)
+    val retrying: StateFlow<Boolean> = mutableRetrying.asStateFlow()
+
     var camera: CameraPosition? = null
 
+    private var onZonesUpdated: () -> Unit = {}
+    private val attempts = Mutex()
+
     suspend fun load(onZonesUpdated: () -> Unit) {
-        val ready = try {
-            loadOnlineState(context, source)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Log.w(ONLINE_TAG, "Catalogo non disponibile da ${source.catalogUrl}", error)
-            mutableState.value = OnlineState.Failed(error.message ?: error.javaClass.simpleName)
-            return
+        this.onZonesUpdated = onZonesUpdated
+        attempt()
+    }
+
+    suspend fun retry() {
+        if (state.value !is OnlineState.Failed) return
+        mutableRetrying.value = true
+        try {
+            attempt()
+        } finally {
+            mutableRetrying.value = false
         }
-        mutableState.value = ready
-        if (!ready.saved) startupTasks(ready, onZonesUpdated)
+    }
+
+    private suspend fun attempt() {
+        if (!attempts.tryLock()) return
+        try {
+            val ready = try {
+                loadOnlineState(context, source)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w(ONLINE_TAG, "Catalogo non disponibile da ${source.catalogUrl}", error)
+                fail(error.message ?: error.javaClass.simpleName)
+                return
+            }
+            if (ready.saved && !hasOfflineMaps()) {
+                Log.w(ONLINE_TAG, "Catalogo salvato ma nessuna mappa scaricata, e il server non risponde")
+                fail("nessuna mappa scaricata")
+                return
+            }
+            mutableState.value = ready
+            if (!ready.saved) startupTasks(ready, onZonesUpdated)
+        } finally {
+            attempts.unlock()
+        }
+    }
+
+    private fun fail(reason: String) {
+        mutableState.value = OnlineState.Failed(reason, noNetwork = !Connectivity.isAvailable(context))
+    }
+
+    private suspend fun hasOfflineMaps(): Boolean = withContext(Dispatchers.IO) {
+        downloadedZones(ZoneDownloader.offlineRoot(context).absolutePath).isNotEmpty()
     }
 
     private suspend fun startupTasks(state: OnlineState.Ready, onZonesUpdated: () -> Unit) {

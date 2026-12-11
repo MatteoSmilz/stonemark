@@ -34,16 +34,15 @@ class MainActivity : ComponentActivity() {
 
     private fun mapSource(): MapSource {
         val requestedArea = intent.getStringExtra("area")
-        return when {
-            requestedArea != null -> MapSource.Local(TestAreas.byName(requestedArea))
-            BuildConfig.CATALOG_URL.isNotEmpty() -> MapSource.Online(
-                DevServer.url(BuildConfig.CATALOG_URL),
-                downloadZone = intent.getStringExtra("download_zone"),
-                updateZones = intent.getBooleanExtra("update_zones", false),
-                checkUpdates = intent.getBooleanExtra("check_updates", false),
-            )
-            else -> MapSource.Local(TestAreas.CURRENT)
+        if (BuildConfig.TEST_AREAS && requestedArea != null) {
+            return MapSource.Local(TestAreas.byName(requestedArea))
         }
+        return MapSource.Online(
+            DevServer.url(BuildConfig.CATALOG_URL),
+            downloadZone = intent.getStringExtra("download_zone"),
+            updateZones = intent.getBooleanExtra("update_zones", false),
+            checkUpdates = intent.getBooleanExtra("check_updates", false),
+        )
     }
 
     private fun requestedCamera(): CameraPosition? {

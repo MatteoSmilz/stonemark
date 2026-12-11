@@ -35,6 +35,12 @@ I comandi più usati sono raccolti nel `justfile` (serve [just](https://just.sys
 
 Requisiti, installazione e dettagli di ciascuna parte sono nel README della sua cartella.
 
+## Come è sviluppato
+
+Stonemark è sviluppato da MatteoSmilz con l'aiuto di Claude, l'assistente di Anthropic, usato per
+discutere le scelte di progetto, scrivere e rivedere il codice e la documentazione fin dall'inizio.
+Le decisioni, le prove sul campo e la responsabilità del codice restano dell'autore.
+
 ## Licenze
 
 - Codice: MIT (vedi `LICENSE`).
