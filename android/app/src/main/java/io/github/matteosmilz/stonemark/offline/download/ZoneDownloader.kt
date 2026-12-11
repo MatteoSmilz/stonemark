@@ -12,7 +12,6 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -23,6 +22,7 @@ import uniffi.stonemark_ffi.ZoneDownloadListener
 import uniffi.stonemark_ffi.ZoneFile
 import uniffi.stonemark_ffi.ZoneRequest
 import uniffi.stonemark_ffi.ZoneKind
+import uniffi.stonemark_ffi.pruneOffline
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -97,7 +97,9 @@ object ZoneDownloader {
                 Log.i(TAG, "${zone.id}: completata in $seconds s")
                 true
             } catch (error: OfflineException.Cancelled) {
-                Log.i(TAG, "${zone.id}: annullata")
+                download.destroy()
+                val freed = discardPartial(context, catalog.version)
+                Log.i(TAG, "${zone.id}: annullata, liberati ${freed / MB} MB")
                 throw CancellationException("download annullato")
             } catch (error: OfflineException) {
                 Log.e(TAG, "${zone.id}: ${error.message}", error)
@@ -128,6 +130,13 @@ object ZoneDownloader {
         "area" -> ZoneKind.AREA
         "overview" -> ZoneKind.OVERVIEW
         else -> ZoneKind.REGION
+    }
+
+    private fun discardPartial(context: Context, version: String): ULong = try {
+        pruneOffline(offlineRoot(context).absolutePath, version).also { OfflineFiles.reload() }
+    } catch (error: OfflineException) {
+        Log.w(TAG, "Pulizia dopo l'annullamento non riuscita", error)
+        0uL
     }
 
     suspend fun <T> exclusive(block: suspend () -> T): T = lock.withLock { block() }

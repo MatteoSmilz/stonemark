@@ -283,6 +283,11 @@ pub fn delete_zone(offline_root: String, zone_id: String) -> Result<u64, Offline
 }
 
 #[uniffi::export]
+pub fn prune_offline(offline_root: String, version: String) -> Result<u64, OfflineError> {
+    Ok(compact::prune(Path::new(&offline_root), &version)?)
+}
+
+#[uniffi::export]
 pub fn deletion_size(offline_root: String, zone_id: String) -> Result<u64, OfflineError> {
     Ok(compact::deletion_size(Path::new(&offline_root), &zone_id)?)
 }

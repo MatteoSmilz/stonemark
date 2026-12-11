@@ -1,8 +1,10 @@
 package io.github.matteosmilz.stonemark
 
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.github.matteosmilz.stonemark.map.local.MapBenchmark
@@ -16,13 +18,16 @@ import org.maplibre.android.geometry.LatLng
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         val source = mapSource()
         if (BuildConfig.PERFORMANCE_TEST && source is MapSource.Local) {
             Log.d(MapBenchmark.TAG, "area=${source.area.name}")
         }
         setContent {
-            StonemarkTheme {
+            StonemarkTheme(darkTheme = false) {
                 StonemarkApp(
                     source = source,
                     camera = requestedCamera(),

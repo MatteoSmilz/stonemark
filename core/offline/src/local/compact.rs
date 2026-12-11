@@ -113,16 +113,34 @@ pub fn delete_zone(offline_root: &Path, zone_id: &str) -> Result<u64> {
 
     let mut freed = 0;
     for version in versions {
-        let dir = offline_root.join(&version);
-        let keep = keep_zones(&registry, &version, zone_id)?;
-        if keep.is_empty() {
-            freed += disk_usage(&dir)?;
-            fs::remove_dir_all(&dir)?;
-        } else {
-            freed += compact(&dir, &keep)?;
-        }
+        freed += prune_version(offline_root, &registry, &version, zone_id)?;
     }
     Ok(freed)
+}
+
+pub fn prune(offline_root: &Path, version: &str) -> Result<u64> {
+    let registry = Registry::load(offline_root)?;
+    prune_version(offline_root, &registry, version, "")
+}
+
+fn prune_version(
+    offline_root: &Path,
+    registry: &Registry,
+    version: &str,
+    exclude: &str,
+) -> Result<u64> {
+    let dir = offline_root.join(version);
+    if !dir.exists() {
+        return Ok(0);
+    }
+    let keep = keep_zones(registry, version, exclude)?;
+    if keep.is_empty() {
+        let freed = disk_usage(&dir)?;
+        fs::remove_dir_all(&dir)?;
+        Ok(freed)
+    } else {
+        compact(&dir, &keep)
+    }
 }
 
 pub fn deletion_size(offline_root: &Path, zone_id: &str) -> Result<u64> {
@@ -326,5 +344,25 @@ mod tests {
 
         delete_zone(&offline, "b").unwrap();
         assert!(!offline.join("v").exists());
+    }
+
+    #[test]
+    fn pruning_a_version_without_registered_zones_removes_it() {
+        let root = std::env::temp_dir().join(format!("stonemark-prune-{}", std::process::id()));
+        let dir = root.join("2026-12-10-abc");
+        fs::create_dir_all(dir.join(SEARCH_DIR)).unwrap();
+        fs::write(dir.join("osm.pmtiles"), vec![1u8; 10_000]).unwrap();
+        fs::write(
+            dir.join(SEARCH_DIR).join("valle-d-aosta.sqlite"),
+            vec![1u8; 1_000],
+        )
+        .unwrap();
+
+        let freed = prune(&root, "2026-12-10-abc").unwrap();
+
+        assert!(!dir.exists());
+        assert!(freed > 0);
+        assert_eq!(prune(&root, "2026-12-10-abc").unwrap(), 0);
+        fs::remove_dir_all(&root).unwrap();
     }
 }
