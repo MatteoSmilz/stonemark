@@ -9,10 +9,10 @@ pub struct Score {
 
 pub const NAME_WEIGHT: f64 = 0.45;
 pub const CLASS_WEIGHT: f64 = 0.25;
-pub const IMPORTANCE_WEIGHT: f64 = 0.15;
-pub const DISTANCE_WEIGHT: f64 = 0.15;
+pub const IMPORTANCE_WEIGHT: f64 = 0.10;
+pub const DISTANCE_WEIGHT: f64 = 0.20;
 
-pub const DISTANCE_HALF_KM: f64 = 50.0;
+pub const DISTANCE_HALF_KM: f64 = 15.0;
 
 const EARTH_RADIUS_KM: f64 = 6371.0;
 

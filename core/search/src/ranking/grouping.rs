@@ -12,7 +12,16 @@ pub fn group(results: Vec<SearchResult>) -> Vec<SearchResult> {
             result.feature.class.clone(),
         );
         match positions.get(&key) {
-            Some(&position) => grouped[position].similar += 1,
+            Some(&position) => {
+                let shown = &mut grouped[position];
+                let similar = shown.similar + 1;
+                // score.distance cresce quando la distanza diminuisce
+                if result.score.distance > shown.score.distance {
+                    *shown = SearchResult { similar, ..result };
+                } else {
+                    shown.similar = similar;
+                }
+            }
             None => {
                 positions.insert(key, grouped.len());
                 grouped.push(result);

@@ -319,4 +319,163 @@ mod tests {
         let short = searcher.search_all("ri", None, 10).unwrap();
         assert_eq!(short.national, Some(NationalStatus::NeedsMoreLetters));
     }
+
+    #[test]
+    fn the_class_decides_far_away_but_not_close_by() {
+        let far = searcher_with(
+            "class-far",
+            &[
+                Row {
+                    weight: 78,
+                    ..north_of_aosta("n1", "alpine_hut", "Lago Nero", 300.0, 10)
+                },
+                Row {
+                    weight: 55,
+                    ..north_of_aosta("n2", "lake", "Lago Nero", 120.0, 10)
+                },
+            ],
+        );
+        let results = far.search("lago nero", Some(AOSTA), 10).unwrap();
+        assert_eq!(results[0].feature.class, "alpine_hut");
+
+        let near = searcher_with(
+            "class-near",
+            &[
+                Row {
+                    weight: 78,
+                    ..north_of_aosta("n1", "alpine_hut", "Lago Nero", 300.0, 10)
+                },
+                Row {
+                    weight: 65,
+                    ..north_of_aosta("n2", "lake", "Lago Nero", 5.0, 10)
+                },
+            ],
+        );
+        let results = near.search("lago nero", Some(AOSTA), 10).unwrap();
+        assert_eq!(results[0].feature.class, "lake");
+    }
+
+    const AOSTA: (f64, f64) = (7.3155, 45.7370);
+    const ROME: (f64, f64) = (12.4964, 41.9028);
+
+    fn north_of_aosta<'a>(
+        osm: &'a str,
+        class: &'a str,
+        name: &'a str,
+        km: f64,
+        importance: i64,
+    ) -> Row<'a> {
+        Row {
+            osm,
+            layer: "poi",
+            class,
+            name,
+            other_names: "",
+            lon: AOSTA.0,
+            lat: AOSTA.1 + km / 111.2,
+            weight: 75,
+            importance,
+        }
+    }
+
+    fn searcher_with(test: &str, rows: &[Row]) -> Searcher {
+        let dir =
+            std::env::temp_dir().join(format!("stonemark-search-{test}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("zone.sqlite");
+        let _ = std::fs::remove_file(&path);
+        index(&path, rows);
+        Searcher::open(&[path]).unwrap()
+    }
+
+    fn names(results: &[SearchResult]) -> Vec<&str> {
+        results
+            .iter()
+            .map(|result| result.feature.name.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn among_places_with_the_same_name_and_class_the_nearest_is_shown() {
+        let searcher = searcher_with(
+            "same-name",
+            &[
+                north_of_aosta("n1", "lake", "Lago Nero", 200.0, 1_000_000),
+                north_of_aosta("n2", "lake", "Lago Nero", 40.0, 1_000),
+                north_of_aosta("n3", "lake", "Lago Nero", 5.0, 10),
+            ],
+        );
+        let results = searcher.search("lago nero", Some(AOSTA), 10).unwrap();
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].feature.osm, "n3");
+        assert_eq!(results[0].similar, 2);
+    }
+
+    #[test]
+    fn the_same_name_with_a_different_class_is_not_grouped() {
+        let searcher = searcher_with(
+            "other-class",
+            &[
+                north_of_aosta("n1", "lake", "Lago Nero", 5.0, 10),
+                north_of_aosta("n2", "bus_stop", "Lago Nero", 6.0, 10),
+            ],
+        );
+        let results = searcher.search("lago nero", Some(AOSTA), 10).unwrap();
+        assert_eq!(results.len(), 2);
+    }
+
+    #[test]
+    fn a_hut_close_by_comes_before_a_famous_one_far_away() {
+        let searcher = searcher_with(
+            "near-hut",
+            &[
+                north_of_aosta("n1", "alpine_hut", "Rifugio Elena", 80.0, 1_000_000),
+                north_of_aosta("n2", "alpine_hut", "Rifugio Barbu", 3.0, 10),
+            ],
+        );
+        let results = searcher.search("rifugio", Some(AOSTA), 10).unwrap();
+        assert_eq!(names(&results), ["Rifugio Barbu", "Rifugio Elena"]);
+    }
+
+    #[test]
+    fn at_similar_distances_the_more_important_hut_comes_first() {
+        let searcher = searcher_with(
+            "important-hut",
+            &[
+                north_of_aosta("n1", "alpine_hut", "Rifugio Elena", 30.0, 1_000_000),
+                north_of_aosta("n2", "alpine_hut", "Rifugio Barbu", 20.0, 10),
+            ],
+        );
+        let results = searcher.search("rifugio", Some(AOSTA), 10).unwrap();
+        assert_eq!(names(&results), ["Rifugio Elena", "Rifugio Barbu"]);
+    }
+
+    #[test]
+    fn the_exact_name_wins_even_from_far_away() {
+        let summit = Row {
+            osm: "n1",
+            layer: "peak",
+            class: "peak",
+            name: "Mont Blanc / Monte Bianco",
+            other_names: "Monte Bianco|Mont Blanc",
+            lon: 6.865,
+            lat: 45.832,
+            weight: 75,
+            importance: 1_800_480,
+        };
+        let hut = Row {
+            osm: "n2",
+            layer: "poi",
+            class: "alpine_hut",
+            name: "Rifugio Monte Bianco",
+            other_names: "",
+            lon: 6.93,
+            lat: 45.79,
+            weight: 78,
+            importance: 20,
+        };
+        let searcher = searcher_with("exact-name", &[summit, hut]);
+        let results = searcher.search("monte bianco", Some(ROME), 10).unwrap();
+        assert_eq!(names(&results)[0], "Mont Blanc / Monte Bianco");
+    }
 }
