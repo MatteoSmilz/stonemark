@@ -31,7 +31,7 @@ def test_complete_files_pass_and_a_hillshade_with_only_zoom_14_is_stopped():
 
 
 def test_expected_zooms_follow_the_pipeline():
-    assert EXPECTED_ZOOMS["hillshade"] == (8, 14)
+    assert EXPECTED_ZOOMS["hillshade"] == (4, 14)
     assert EXPECTED_ZOOMS["contours"] == (11, 13)
 
 

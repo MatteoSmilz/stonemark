@@ -10,11 +10,11 @@ class LandcoverLayerTest {
     private fun landcover(tags: Map<String, Any>) = TestFeatures.area(LandcoverLayer.NAME, tags)
 
     @Test
-    fun `a glacier appears from zoom 6`() {
+    fun `a glacier appears from zoom 4`() {
         val features = landcover(mapOf("natural" to "glacier"))
         assertEquals(1, features.size)
         assertEquals("glacier", features[0].getAttrsAtZoom(14)["class"])
-        assertEquals(6, features[0].minZoom)
+        assertEquals(4, features[0].minZoom)
     }
 
     @Test

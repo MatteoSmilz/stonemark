@@ -42,12 +42,12 @@ class LandcoverLayer : Layer {
         const val BUFFER = 0.5
 
         private val RULES = listOf(
-            Rule("natural", "glacier", "glacier", 6),
-            Rule("natural", "wood", "wood", 7),
-            Rule("landuse", "forest", "wood", 7),
-            Rule("natural", "bare_rock", "rock", 8),
-            Rule("natural", "scree", "scree", 9),
-            Rule("natural", "shingle", "scree", 9),
+            Rule("natural", "glacier", "glacier", 4),
+            Rule("natural", "wood", "wood", 6),
+            Rule("landuse", "forest", "wood", 6),
+            Rule("natural", "bare_rock", "rock", 6),
+            Rule("natural", "scree", "scree", 7),
+            Rule("natural", "shingle", "scree", 7),
             Rule("natural", "scrub", "scrub", 9),
             Rule("natural", "heath", "heath", 9),
             Rule("natural", "grassland", "grassland", 9),
