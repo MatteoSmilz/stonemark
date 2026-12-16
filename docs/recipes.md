@@ -85,3 +85,4 @@ poi `upload`.
 | `benchmark-quick etichetta [area]` | misura rapida su un'area sola (di solito le Apuane) |
 | `performance` | i risultati delle misure, in tabella |
 | `hut-coverage pbf` | quanti rifugi e bivacchi hanno telefono, sito, posti, gestore, orari, quota |
+| `lift-stations pbf` | quanti estremi degli impianti hanno una stazione: sul nodo, vicina, nessuna |

@@ -335,5 +335,10 @@ performance:
 
 # Quanti rifugi e bivacchi hanno telefono, sito, posti, gestore, orari e quota
 [group('misure')]
-hut-coverage pbf="<percorso>/italia.osm.pbf":
+hut-coverage pbf="tiles/data/extracts/italia.osm.pbf":
     uv run --project tiles python scripts/hut_coverage.py {{pbf}}
+
+# Quanti impianti di risalita non hanno una stazione agli estremi (issue #10)
+[group('misure')]
+lift-stations pbf="tiles/data/extracts/italia.osm.pbf":
+    uv run --project tiles python scripts/lift_stations.py {{pbf}}
