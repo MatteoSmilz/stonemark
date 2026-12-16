@@ -20,6 +20,7 @@ parlano con il telefono: l'emulatore va spento, o va scelto il dispositivo con `
 | `geo lat lon` | sposta il GPS dell'emulatore; l'app deve avere la posizione attiva |
 | `airplane on\|off` | accende o spegne la modalità aereo dell'emulatore |
 | `reset-release` | cancella i dati della versione di rilascio, come appena installata |
+| `apk` | prepara `dist/stonemark-<versione>.apk` per chi prova l'app e ne stampa l'impronta |
 
 Nota: `serve` passa da `adb reverse`, non dalla rete del telefono. Per provare la schermata "senza
 rete" serve la modalità aereo con `serve` spento.

@@ -113,27 +113,22 @@ pub fn delete_zone(offline_root: &Path, zone_id: &str) -> Result<u64> {
 
     let mut freed = 0;
     for version in versions {
-        freed += prune_version(offline_root, &registry, &version, zone_id)?;
+        freed += prune_version(offline_root, &registry, &version)?;
     }
     Ok(freed)
 }
 
 pub fn prune(offline_root: &Path, version: &str) -> Result<u64> {
     let registry = Registry::load(offline_root)?;
-    prune_version(offline_root, &registry, version, "")
+    prune_version(offline_root, &registry, version)
 }
 
-fn prune_version(
-    offline_root: &Path,
-    registry: &Registry,
-    version: &str,
-    exclude: &str,
-) -> Result<u64> {
+fn prune_version(offline_root: &Path, registry: &Registry, version: &str) -> Result<u64> {
     let dir = offline_root.join(version);
     if !dir.exists() {
         return Ok(0);
     }
-    let keep = keep_zones(registry, version, exclude)?;
+    let keep = keep_zones(registry, version)?;
     if keep.is_empty() {
         let freed = disk_usage(&dir)?;
         fs::remove_dir_all(&dir)?;
@@ -144,11 +139,13 @@ fn prune_version(
 }
 
 pub fn deletion_size(offline_root: &Path, zone_id: &str) -> Result<u64> {
-    let registry = Registry::load(offline_root)?;
+    let mut registry = Registry::load(offline_root)?;
+    let versions = versions_of(&registry, zone_id);
+    registry.remove_zone(zone_id);
     let mut total = 0;
-    for version in versions_of(&registry, zone_id) {
+    for version in versions {
         let dir = offline_root.join(&version);
-        let keep = keep_zones(&registry, &version, zone_id)?;
+        let keep = keep_zones(&registry, &version)?;
         total += if keep.is_empty() {
             disk_usage(&dir)?
         } else {
@@ -167,11 +164,11 @@ fn versions_of(registry: &Registry, zone_id: &str) -> BTreeSet<String> {
         .collect()
 }
 
-fn keep_zones(registry: &Registry, version: &str, except: &str) -> Result<Vec<KeepZone>> {
+fn keep_zones(registry: &Registry, version: &str) -> Result<Vec<KeepZone>> {
     registry
         .zones()
         .iter()
-        .filter(|zone| zone.version == version && zone.id != except)
+        .filter(|zone| zone.version == version)
         .map(|zone| {
             let geojson = zone.boundary.as_deref().ok_or_else(|| {
                 Error::Format(format!("{}: confine non salvato nel registro", zone.id))

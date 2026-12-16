@@ -67,7 +67,7 @@ Distribuzione (`docs/map/distribution-roadmap.md`):
 - [x] Mappa online e zone offline (copia parziale nel core Rust, intercettore nell'app)
 - [x] Ricerca per nome, online e offline (motore nel core Rust)
 - [x] Aggiornamenti delle zone scaricate
-- [ ] Hosting dei file (richiede un genitore per l'account)
+- [x] Hosting dei file
 
 Verifica: chi va in montagna guarda la mappa e la preferisce a quella che usa.
 
@@ -89,7 +89,7 @@ Ricerca e luoghi:
 - [x] Ricerca: l'interfaccia vera, nomi delle classi tradotti, ordine per distanza quando i risultati
       sono dello stesso tipo, avviso mentre si scarica un indice, e l'indicazione di dove si cerca
       (le regioni visibili e quelle scaricate; su tutta l'Italia con l'indice nazionale, più avanti)
-- [ ] Pannello di dettaglio: tocco su un simbolo o pressione lunga sulla mappa; nome, tipo, quota,
+- [x] Pannello di dettaglio: tocco su un simbolo o pressione lunga sulla mappa; nome, tipo, quota,
       contatti dei rifugi, distanza, coordinate in più formati
 
 Pronta per gli altri ([`app/release-roadmap.md`](app/release-roadmap.md)):

@@ -97,6 +97,17 @@ airplane state:
 reset-release: emu
     adb shell pm clear {{release_id}}
 
+# Prepara l'APK da dare a chi prova l'app: dist/stonemark-<versione>.apk e la sua impronta
+[group('app')]
+apk:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    (cd android && ./gradlew assembleRelease)
+    version=$(grep -m1 'versionName = ' android/app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
+    mkdir -p dist
+    cp android/app/build/outputs/apk/release/app-release.apk "dist/stonemark-$version.apk"
+    sha256sum "dist/stonemark-$version.apk"
+
 # Elenca le aree di prova e le regioni
 [group('mappe')]
 areas:

@@ -23,6 +23,7 @@ tiles/groups.draft.toml
 /.idea
 
 server/.wrangler/
+dist/
 
 # Profilo Planetiler
 tiles/profile/.gradle/
