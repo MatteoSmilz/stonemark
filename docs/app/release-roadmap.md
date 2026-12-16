@@ -25,9 +25,9 @@ computer di chi la sviluppa: versione di rilascio, server, prima apertura, prova
   notifiche, posizione, fluidità, batteria. Verifica: un'uscita in modalità aereo.
 - [x] 5. **Server per la prova**: hosting, pubblicazione con `just`. Verifica: l'APK di rilascio con i
   dati mobili scarica una regione e cerca su tutta Italia.
-- [ ] 6. **Mappa da lontano**: ombreggiatura e copertura del suolo agli zoom bassi, rigenerando solo
+- [x] 6. **Mappa da lontano**: ombreggiatura e copertura del suolo agli zoom bassi, rigenerando solo
   l'ombreggiatura.
 - [x] 7. **Documentazione**: roadmap generale, formato dell'indice nazionale in `search.md`, id OSM in
   `schema.md`, README con l'installazione, guida breve per chi prova l'app.
-- [ ] 8. **Prova con una persona esterna**: APK, README e guida, nient'altro; quello che trova diventa
+- [x] 8. **Prova con una persona esterna**: APK, README e guida, nient'altro; quello che trova diventa
   issue. È la verifica delle fasi 3 e 4.

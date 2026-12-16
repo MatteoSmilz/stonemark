@@ -17,6 +17,7 @@ L'app e il rilascio:
 | [app/release.md](app/release.md) | versione di rilascio, chiave di firma, R8, server e costi |
 | [app/device-test.md](app/device-test.md) | come provare l'app su un telefono vero, con la lista di controllo |
 | [app/tester-guide.md](app/tester-guide.md) | guida per chi prova l'app |
+| [app/tracking-roadmap.md](app/tracking-roadmap.md) | il tracciamento delle escursioni (fase 5) |
 | [design/](design/) | principi, struttura delle schermate, ricerca, bozze, icona dell'app; `map/` per colori, sentieri, simboli ed etichette della mappa |
 
 La mappa:

@@ -93,22 +93,14 @@ Ricerca e luoghi:
       contatti dei rifugi, distanza, coordinate in più formati
 
 Pronta per gli altri ([`app/release-roadmap.md`](app/release-roadmap.md)):
-- [ ] Versione di rilascio, prima apertura senza rete, ordine per distanza, prova sul telefono,
+- [x] Versione di rilascio, prima apertura senza rete, ordine per distanza, prova sul telefono,
       server per la prova, mappa da lontano, documentazione
 
 Verifica: una persona che non conosce l'app la installa, scarica una regione e fa un'escursione in
 modalità aereo usandola come unica mappa. È anche la verifica della fase 3.
 
 ## Fase 5 — Tracciamento
-- [ ] Database delle attività nel core Rust (SQLite)
-- [ ] Servizio in primo piano per il GPS
-- [ ] Scrittura immediata dei punti e ripresa dopo una chiusura
-- [ ] Filtro del rumore, quota da barometro corretta con il terreno, statistiche
-- [ ] Schermata di registrazione
-- [ ] Storico e riepilogo delle attività
-- [ ] Esportazione GPX
-- [ ] Prove sull'emulatore con percorsi simulati
-- [ ] Prove sul telefono vero
+Passi e decisioni: [`app/tracking-roadmap.md`](app/tracking-roadmap.md).
 
 Verifica: un'escursione intera registrata senza buchi e con consumo di batteria accettabile.
 
