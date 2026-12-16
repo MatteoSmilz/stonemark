@@ -1132,6 +1132,7 @@ dependencies = [
  "stonemark-geo",
  "stonemark-offline",
  "stonemark-search",
+ "stonemark-tracking",
  "thiserror",
  "uniffi",
 ]
@@ -1164,6 +1165,14 @@ dependencies = [
  "serde_json",
  "thiserror",
  "unicode-normalization",
+]
+
+[[package]]
+name = "stonemark-tracking"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "thiserror",
 ]
 
 [[package]]

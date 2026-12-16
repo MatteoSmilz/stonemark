@@ -1,0 +1,380 @@
+use std::path::Path;
+
+use rusqlite::{Connection, OptionalExtension, Row, params};
+
+use crate::error::{Error, Result};
+use crate::model::{Activity, Pause, Point, Pressure};
+use crate::schema;
+
+pub struct Store {
+    conn: Connection,
+}
+
+const ACTIVITY_COLUMNS: &str = "id, started_ms, ended_ms, name";
+
+impl Store {
+    pub fn open(path: impl AsRef<Path>) -> Result<Store> {
+        let mut conn = Connection::open(path)?;
+        conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get::<_, String>(0))?;
+        conn.pragma_update(None, "synchronous", "FULL")?;
+        conn.pragma_update(None, "foreign_keys", true)?;
+        schema::migrate(&mut conn)?;
+        Ok(Store { conn })
+    }
+
+    pub fn start(&mut self, started_ms: i64) -> Result<i64> {
+        if let Some(current) = self.current()? {
+            return Err(Error::AlreadyRecording(current.id));
+        }
+        self.conn.execute(
+            "INSERT INTO activity (started_ms) VALUES (?1)",
+            [started_ms],
+        )?;
+        Ok(self.conn.last_insert_rowid())
+    }
+
+    pub fn current(&self) -> Result<Option<Activity>> {
+        let sql = format!(
+            "SELECT {ACTIVITY_COLUMNS} FROM activity WHERE ended_ms IS NULL
+             ORDER BY started_ms DESC LIMIT 1"
+        );
+        Ok(self.conn.query_row(&sql, [], activity).optional()?)
+    }
+
+    pub fn activity(&self, id: i64) -> Result<Option<Activity>> {
+        let sql = format!("SELECT {ACTIVITY_COLUMNS} FROM activity WHERE id = ?1");
+        Ok(self.conn.query_row(&sql, [id], activity).optional()?)
+    }
+
+    pub fn activities(&self) -> Result<Vec<Activity>> {
+        let sql = format!(
+            "SELECT {ACTIVITY_COLUMNS} FROM activity WHERE ended_ms IS NOT NULL
+             ORDER BY started_ms DESC"
+        );
+        let mut statement = self.conn.prepare(&sql)?;
+        let rows = statement.query_map([], activity)?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn add_points(&mut self, id: i64, points: &[Point]) -> Result<()> {
+        self.ensure_recording(id)?;
+        let tx = self.conn.transaction()?;
+        {
+            let mut insert = tx.prepare_cached(
+                "INSERT OR IGNORE INTO point
+                 (activity, time_ms, lat, lon, accuracy_m, gps_ele_m, speed_mps)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            )?;
+            for p in points {
+                insert.execute(params![
+                    id,
+                    p.time_ms,
+                    p.lat,
+                    p.lon,
+                    p.accuracy_m,
+                    p.gps_ele_m,
+                    p.speed_mps
+                ])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn add_pressure(&mut self, id: i64, samples: &[Pressure]) -> Result<()> {
+        self.ensure_recording(id)?;
+        let tx = self.conn.transaction()?;
+        {
+            let mut insert = tx.prepare_cached(
+                "INSERT OR IGNORE INTO pressure (activity, time_ms, hpa) VALUES (?1, ?2, ?3)",
+            )?;
+            for s in samples {
+                insert.execute(params![id, s.time_ms, s.hpa])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn pause(&mut self, id: i64, at_ms: i64) -> Result<()> {
+        self.ensure_recording(id)?;
+        let open: Option<i64> = self
+            .conn
+            .query_row(
+                "SELECT start_ms FROM pause WHERE activity = ?1 AND end_ms IS NULL",
+                [id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if open.is_none() {
+            self.conn.execute(
+                "INSERT OR IGNORE INTO pause (activity, start_ms) VALUES (?1, ?2)",
+                [id, at_ms],
+            )?;
+        }
+        Ok(())
+    }
+
+    pub fn resume(&mut self, id: i64, at_ms: i64) -> Result<()> {
+        self.ensure_recording(id)?;
+        self.conn.execute(
+            "UPDATE pause SET end_ms = ?2 WHERE activity = ?1 AND end_ms IS NULL",
+            [id, at_ms],
+        )?;
+        Ok(())
+    }
+
+    pub fn finish(&mut self, id: i64, ended_ms: i64) -> Result<()> {
+        self.ensure_recording(id)?;
+        let tx = self.conn.transaction()?;
+        tx.execute(
+            "UPDATE pause SET end_ms = ?2 WHERE activity = ?1 AND end_ms IS NULL",
+            [id, ended_ms],
+        )?;
+        tx.execute(
+            "UPDATE activity SET ended_ms = ?2 WHERE id = ?1",
+            [id, ended_ms],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn points(&self, id: i64) -> Result<Vec<Point>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT time_ms, lat, lon, accuracy_m, gps_ele_m, speed_mps
+             FROM point WHERE activity = ?1 ORDER BY time_ms",
+        )?;
+        let rows = statement.query_map([id], |row| {
+            Ok(Point {
+                time_ms: row.get(0)?,
+                lat: row.get(1)?,
+                lon: row.get(2)?,
+                accuracy_m: row.get(3)?,
+                gps_ele_m: row.get(4)?,
+                speed_mps: row.get(5)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn pressure(&self, id: i64) -> Result<Vec<Pressure>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT time_ms, hpa FROM pressure WHERE activity = ?1 ORDER BY time_ms",
+        )?;
+        let rows = statement.query_map([id], |row| {
+            Ok(Pressure {
+                time_ms: row.get(0)?,
+                hpa: row.get(1)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn pauses(&self, id: i64) -> Result<Vec<Pause>> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT start_ms, end_ms FROM pause WHERE activity = ?1 ORDER BY start_ms",
+        )?;
+        let rows = statement.query_map([id], |row| {
+            Ok(Pause {
+                start_ms: row.get(0)?,
+                end_ms: row.get(1)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn rename(&mut self, id: i64, name: Option<&str>) -> Result<()> {
+        let changed = self.conn.execute(
+            "UPDATE activity SET name = ?2 WHERE id = ?1",
+            params![id, name],
+        )?;
+        if changed == 0 {
+            return Err(Error::NotFound(id));
+        }
+        Ok(())
+    }
+
+    pub fn delete(&mut self, id: i64) -> Result<()> {
+        let changed = self
+            .conn
+            .execute("DELETE FROM activity WHERE id = ?1", [id])?;
+        if changed == 0 {
+            return Err(Error::NotFound(id));
+        }
+        Ok(())
+    }
+
+    fn ensure_recording(&self, id: i64) -> Result<()> {
+        match self.activity(id)? {
+            None => Err(Error::NotFound(id)),
+            Some(Activity {
+                ended_ms: Some(_), ..
+            }) => Err(Error::Finished(id)),
+            Some(_) => Ok(()),
+        }
+    }
+}
+
+fn activity(row: &Row) -> rusqlite::Result<Activity> {
+    Ok(Activity {
+        id: row.get(0)?,
+        started_ms: row.get(1)?,
+        ended_ms: row.get(2)?,
+        name: row.get(3)?,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use super::*;
+
+    fn database(test: &str) -> PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("stonemark-tracking-{test}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.join("activities.sqlite")
+    }
+
+    fn point(time_ms: i64) -> Point {
+        Point {
+            time_ms,
+            lat: 45.5 + time_ms as f64 / 1e7,
+            lon: 7.3,
+            accuracy_m: Some(5.0),
+            gps_ele_m: Some(1500.0),
+            speed_mps: Some(1.2),
+        }
+    }
+
+    #[test]
+    fn a_new_database_gets_the_current_schema_and_reopens() {
+        let path = database("schema");
+        drop(Store::open(&path).unwrap());
+        let store = Store::open(&path).unwrap();
+        let version: i64 = store
+            .conn
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, schema::VERSION);
+    }
+
+    #[test]
+    fn a_newer_schema_is_refused() {
+        let path = database("newer");
+        let store = Store::open(&path).unwrap();
+        store.conn.pragma_update(None, "user_version", 99).unwrap();
+        drop(store);
+        assert!(matches!(
+            Store::open(&path),
+            Err(Error::NewerSchema { found: 99, .. })
+        ));
+    }
+
+    #[test]
+    fn points_come_back_in_time_order_and_duplicates_are_ignored() {
+        let mut store = Store::open(database("points")).unwrap();
+        let id = store.start(0).unwrap();
+        store.add_points(id, &[point(2000), point(1000)]).unwrap();
+        store
+            .add_points(id, &[point(1000), point(2000), point(3000)])
+            .unwrap();
+        let times: Vec<i64> = store
+            .points(id)
+            .unwrap()
+            .iter()
+            .map(|p| p.time_ms)
+            .collect();
+        assert_eq!(times, [1000, 2000, 3000]);
+    }
+
+    #[test]
+    fn the_activity_in_progress_survives_reopening() {
+        let path = database("resume");
+        let id = {
+            let mut store = Store::open(&path).unwrap();
+            let id = store.start(0).unwrap();
+            store.add_points(id, &[point(1000)]).unwrap();
+            id
+        };
+        let mut store = Store::open(&path).unwrap();
+        assert_eq!(store.current().unwrap().map(|a| a.id), Some(id));
+        assert!(matches!(store.start(5000), Err(Error::AlreadyRecording(found)) if found == id));
+        store.add_points(id, &[point(2000)]).unwrap();
+        assert_eq!(store.points(id).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn finishing_closes_the_open_pause_and_lists_the_activity() {
+        let mut store = Store::open(database("finish")).unwrap();
+        let id = store.start(0).unwrap();
+        store.pause(id, 1000).unwrap();
+        store.pause(id, 1500).unwrap();
+        store.resume(id, 2000).unwrap();
+        store.pause(id, 3000).unwrap();
+        store.finish(id, 4000).unwrap();
+
+        assert_eq!(
+            store.pauses(id).unwrap(),
+            [
+                Pause {
+                    start_ms: 1000,
+                    end_ms: Some(2000)
+                },
+                Pause {
+                    start_ms: 3000,
+                    end_ms: Some(4000)
+                },
+            ]
+        );
+        assert!(store.current().unwrap().is_none());
+        assert_eq!(store.activities().unwrap()[0].ended_ms, Some(4000));
+        assert!(matches!(
+            store.add_points(id, &[point(5000)]),
+            Err(Error::Finished(_))
+        ));
+    }
+
+    #[test]
+    fn deleting_removes_points_pressure_and_pauses() {
+        let mut store = Store::open(database("delete")).unwrap();
+        let id = store.start(0).unwrap();
+        store.add_points(id, &[point(1000)]).unwrap();
+        store
+            .add_pressure(
+                id,
+                &[Pressure {
+                    time_ms: 1000,
+                    hpa: 850.0,
+                }],
+            )
+            .unwrap();
+        store.pause(id, 2000).unwrap();
+        store.finish(id, 3000).unwrap();
+
+        store.delete(id).unwrap();
+
+        assert!(store.activity(id).unwrap().is_none());
+        assert!(store.points(id).unwrap().is_empty());
+        assert!(store.pressure(id).unwrap().is_empty());
+        assert!(store.pauses(id).unwrap().is_empty());
+        assert!(matches!(store.delete(id), Err(Error::NotFound(_))));
+    }
+
+    #[test]
+    fn renaming_an_activity() {
+        let mut store = Store::open(database("rename")).unwrap();
+        let id = store.start(0).unwrap();
+        store.rename(id, Some("Rifugio Bertone")).unwrap();
+        assert_eq!(
+            store.activity(id).unwrap().unwrap().name.as_deref(),
+            Some("Rifugio Bertone")
+        );
+        assert!(matches!(
+            store.rename(id + 1, None),
+            Err(Error::NotFound(_))
+        ));
+    }
+}

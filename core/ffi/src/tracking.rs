@@ -1,0 +1,186 @@
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use stonemark_tracking as tracking;
+
+#[derive(Debug, thiserror::Error, uniffi::Error)]
+#[uniffi(flat_error)]
+pub enum TrackingError {
+    #[error("attività non trovata")]
+    NotFound,
+    #[error("attività già finita")]
+    Finished,
+    #[error("c'è già un'attività in corso")]
+    AlreadyRecording,
+    #[error("{0}")]
+    Storage(String),
+}
+
+impl From<tracking::Error> for TrackingError {
+    fn from(error: tracking::Error) -> Self {
+        match error {
+            tracking::Error::NotFound(_) => TrackingError::NotFound,
+            tracking::Error::Finished(_) => TrackingError::Finished,
+            tracking::Error::AlreadyRecording(_) => TrackingError::AlreadyRecording,
+            other => TrackingError::Storage(other.to_string()),
+        }
+    }
+}
+
+#[derive(uniffi::Record)]
+pub struct ActivityInfo {
+    pub id: i64,
+    pub started_ms: i64,
+    pub ended_ms: Option<i64>,
+    pub name: Option<String>,
+}
+
+#[derive(uniffi::Record)]
+pub struct RecordedPoint {
+    pub time_ms: i64,
+    pub lat: f64,
+    pub lon: f64,
+    pub accuracy_m: Option<f64>,
+    pub gps_ele_m: Option<f64>,
+    pub speed_mps: Option<f64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct PressureSample {
+    pub time_ms: i64,
+    pub hpa: f64,
+}
+
+#[derive(uniffi::Record)]
+pub struct PauseInterval {
+    pub start_ms: i64,
+    pub end_ms: Option<i64>,
+}
+
+#[derive(uniffi::Object)]
+pub struct ActivityStore {
+    store: Mutex<tracking::Store>,
+}
+
+#[uniffi::export]
+impl ActivityStore {
+    #[uniffi::constructor]
+    pub fn open(path: String) -> Result<Arc<Self>, TrackingError> {
+        Ok(Arc::new(ActivityStore {
+            store: Mutex::new(tracking::Store::open(path)?),
+        }))
+    }
+
+    pub fn start(&self, started_ms: i64) -> Result<i64, TrackingError> {
+        Ok(self.lock().start(started_ms)?)
+    }
+
+    pub fn current(&self) -> Result<Option<ActivityInfo>, TrackingError> {
+        Ok(self.lock().current()?.map(Into::into))
+    }
+
+    pub fn activity(&self, id: i64) -> Result<Option<ActivityInfo>, TrackingError> {
+        Ok(self.lock().activity(id)?.map(Into::into))
+    }
+
+    pub fn activities(&self) -> Result<Vec<ActivityInfo>, TrackingError> {
+        Ok(self.lock().activities()?.into_iter().map(Into::into).collect())
+    }
+
+    pub fn add_points(&self, id: i64, points: Vec<RecordedPoint>) -> Result<(), TrackingError> {
+        let points: Vec<tracking::Point> = points.into_iter().map(Into::into).collect();
+        Ok(self.lock().add_points(id, &points)?)
+    }
+
+    pub fn add_pressure(&self, id: i64, samples: Vec<PressureSample>) -> Result<(), TrackingError> {
+        let samples: Vec<tracking::Pressure> = samples.into_iter().map(Into::into).collect();
+        Ok(self.lock().add_pressure(id, &samples)?)
+    }
+
+    pub fn pause(&self, id: i64, at_ms: i64) -> Result<(), TrackingError> {
+        Ok(self.lock().pause(id, at_ms)?)
+    }
+
+    pub fn resume(&self, id: i64, at_ms: i64) -> Result<(), TrackingError> {
+        Ok(self.lock().resume(id, at_ms)?)
+    }
+
+    pub fn finish(&self, id: i64, ended_ms: i64) -> Result<(), TrackingError> {
+        Ok(self.lock().finish(id, ended_ms)?)
+    }
+
+    pub fn points(&self, id: i64) -> Result<Vec<RecordedPoint>, TrackingError> {
+        Ok(self.lock().points(id)?.into_iter().map(Into::into).collect())
+    }
+
+    pub fn pressure(&self, id: i64) -> Result<Vec<PressureSample>, TrackingError> {
+        Ok(self.lock().pressure(id)?.into_iter().map(Into::into).collect())
+    }
+
+    pub fn pauses(&self, id: i64) -> Result<Vec<PauseInterval>, TrackingError> {
+        Ok(self.lock().pauses(id)?.into_iter().map(Into::into).collect())
+    }
+
+    pub fn rename(&self, id: i64, name: Option<String>) -> Result<(), TrackingError> {
+        Ok(self.lock().rename(id, name.as_deref())?)
+    }
+
+    pub fn delete(&self, id: i64) -> Result<(), TrackingError> {
+        Ok(self.lock().delete(id)?)
+    }
+}
+
+impl ActivityStore {
+    fn lock(&self) -> MutexGuard<'_, tracking::Store> {
+        self.store.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+}
+
+impl From<tracking::Activity> for ActivityInfo {
+    fn from(a: tracking::Activity) -> Self {
+        ActivityInfo { id: a.id, started_ms: a.started_ms, ended_ms: a.ended_ms, name: a.name }
+    }
+}
+
+impl From<RecordedPoint> for tracking::Point {
+    fn from(p: RecordedPoint) -> Self {
+        tracking::Point {
+            time_ms: p.time_ms,
+            lat: p.lat,
+            lon: p.lon,
+            accuracy_m: p.accuracy_m,
+            gps_ele_m: p.gps_ele_m,
+            speed_mps: p.speed_mps,
+        }
+    }
+}
+
+impl From<tracking::Point> for RecordedPoint {
+    fn from(p: tracking::Point) -> Self {
+        RecordedPoint {
+            time_ms: p.time_ms,
+            lat: p.lat,
+            lon: p.lon,
+            accuracy_m: p.accuracy_m,
+            gps_ele_m: p.gps_ele_m,
+            speed_mps: p.speed_mps,
+        }
+    }
+}
+
+impl From<PressureSample> for tracking::Pressure {
+    fn from(s: PressureSample) -> Self {
+        tracking::Pressure { time_ms: s.time_ms, hpa: s.hpa }
+    }
+}
+
+impl From<tracking::Pressure> for PressureSample {
+    fn from(s: tracking::Pressure) -> Self {
+        PressureSample { time_ms: s.time_ms, hpa: s.hpa }
+    }
+}
+
+impl From<tracking::Pause> for PauseInterval {
+    fn from(p: tracking::Pause) -> Self {
+        PauseInterval { start_ms: p.start_ms, end_ms: p.end_ms }
+    }
+}

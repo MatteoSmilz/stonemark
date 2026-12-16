@@ -1,5 +1,5 @@
 [workspace]
-members = ["geo", "ffi", "offline", "search"]
+members = ["geo", "ffi", "offline", "search", "tracking"]
 resolver = "3"
 
 [workspace.package]
@@ -8,7 +8,10 @@ license = "MIT"
 
 [workspace.dependencies]
 geo = "0.33.1"
+# Una versione sola di SQLite per tutto il core: con "bundled" due versioni non si linkano insieme
+rusqlite = { version = "0.43.0", features = ["bundled"] }
 
 [profile.release]
 lto = true
 strip = true
+codegen-units = 1

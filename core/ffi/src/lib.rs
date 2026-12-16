@@ -4,6 +4,7 @@ mod coordinates;
 mod offline;
 mod search;
 mod track;
+mod tracking;
 mod types;
 
 pub use track::summarize_track;
