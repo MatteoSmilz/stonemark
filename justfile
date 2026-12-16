@@ -226,6 +226,27 @@ reset-offline: emu stop-app
 check-updates: emu
     adb shell am start -n {{app_id}}/{{main_activity}} --activity-clear-task --ez check_updates true
 
+# Carica su R2 la cartella pubblicata di un'area: prima le versioni, poi il catalogo,
+# così nessuna app vede un catalogo che punta a file non ancora caricati; infine toglie le versioni
+# che non ci sono più in locale. Il catalogo non resta mai in cache, le versioni sì (non cambiano mai).
+[group('online')]
+upload name="italia":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source="tiles/build/{{name}}/publish"
+    rclone copy "$source" r2:stonemark-maps --exclude catalog.json --s3-chunk-size 64M --progress \
+        --header-upload "Cache-Control: public, max-age=31536000, immutable"
+    rclone copyto "$source/catalog.json" r2:stonemark-maps/catalog.json \
+        --header-upload "Cache-Control: no-cache"
+    rclone sync "$source" r2:stonemark-maps --exclude catalog.json
+    echo "Caricato. Spazio usato:"
+    rclone size r2:stonemark-maps
+
+# Pubblica il Worker che serve le mappe dal bucket R2
+[group('online')]
+deploy-server:
+    cd server && npx wrangler deploy
+
 # Formatta il codice di core e tiles, senza controlli
 [group('controlli')]
 fmt:

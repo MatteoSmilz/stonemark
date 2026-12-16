@@ -21,7 +21,7 @@ computer di chi la sviluppa: versione di rilascio, server, prima apertura, prova
   rete; l'area di prova solo nelle build di sviluppo.
 - [x] 3. **Ordine per distanza nella ricerca**: a parità di nome e tipo vince il più vicino. Casi di
   prova veri nei test del core.
-- [ ] 4. **Prova sul telefono vero** ([`device-test.md`](device-test.md)): download a schermo spento,
+- [x] 4. **Prova sul telefono vero** ([`device-test.md`](device-test.md)): download a schermo spento,
   notifiche, posizione, fluidità, batteria. Verifica: un'uscita in modalità aereo.
 - [ ] 5. **Server per la prova**: hosting, pubblicazione con `just`. Verifica: l'APK di rilascio con i
   dati mobili scarica una regione e cerca su tutta Italia.

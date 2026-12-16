@@ -1,0 +1,6 @@
+{
+    "name": "stonemark-maps",
+    "main": "src/index.js",
+    "compatibility_date": "2026-12-01",
+    "r2_buckets": [{ "binding": "MAPS", "bucket_name": "stonemark-maps" }]
+}

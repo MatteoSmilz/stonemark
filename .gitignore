@@ -22,6 +22,8 @@ tiles/.ruff_cache
 tiles/groups.draft.toml
 /.idea
 
+server/.wrangler/
+
 # Profilo Planetiler
 tiles/profile/.gradle/
 tiles/profile/build/

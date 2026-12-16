@@ -14,7 +14,7 @@ val releaseKeystore = providers.gradleProperty("stonemark.release.storeFile").or
 val releasePassword = providers.gradleProperty("stonemark.release.password").orNull
 
 val releaseCatalogUrl = providers.gradleProperty("stonemark.catalogUrl")
-    .getOrElse("http://localhost:8080/catalog.json")
+    .getOrElse("https://stonemark-maps.matteosmilz.workers.dev/catalog.json")
 
 android {
     namespace = "io.github.matteosmilz.stonemark"

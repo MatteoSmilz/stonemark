@@ -32,7 +32,18 @@ Le regole stanno in `android/app/src/main/keepRules/stonemark.keep`: JNA e il co
 vanno tenuti interi, perché la parte nativa li cerca per nome. Se la release si chiude con
 `ClassNotFoundException`, `NoSuchMethodError` o `UnsatisfiedLinkError` e la debug no, manca una regola.
 
-## Catalogo
-La release scarica da `http://localhost:8080` (con `just serve`) finché non c'è un server: si cambia con
-`-Pstonemark.catalogUrl=…`. L'HTTP in chiaro verso localhost è permesso da
-`android/app/src/release/res/xml/network_security_config.xml`, da togliere con il server in HTTPS.
+### Server
+La release scarica da un Worker di Cloudflare (`server/`) che legge da un bucket R2 privato,
+`stonemark-maps`. Il bucket non ha un indirizzo pubblico: il Worker è l'unica porta d'ingresso.
+
+Costi: il piano gratuito di R2 copre 10 GB e 10 milioni di letture al mese, senza costi per il
+traffico. R2 non si può bloccare a un tetto di spesa, il Worker gratuito sì: si ferma da solo a
+100.000 richieste al giorno (errore 1027 fino a mezzanotte UTC), cioè al massimo circa 3 milioni di
+letture al mese. C'è anche un avviso di budget a 1 $.
+
+- `just upload italia`: carica le versioni, poi il catalogo, poi toglie le versioni vecchie.
+- `just deploy-server`: pubblica il Worker.
+- Credenziali di R2 in `~/.config/rclone/rclone.conf` (permessi 600) e in Bitwarden.
+
+L'indirizzo `workers.dev` è dentro l'APK: quando arriverà un dominio, le app installate andranno
+aggiornate.

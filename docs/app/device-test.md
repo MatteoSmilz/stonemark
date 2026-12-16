@@ -37,8 +37,8 @@ Download:
 - [x] Una regione intera con l'app chiusa (tolta dalle app recenti) e lo schermo spento: la notifica
       avanza e alla fine dice che è pronta.
 - [x] Annullare un download dalla notifica: si ferma e lo spazio torna libero.
-- [ ] Riavviare il telefono a metà di un download: riparte da solo.
-- [ ] Il risparmio energetico di Nothing OS non lo ferma. Se lo ferma, segnare dopo quanto e con quali
+- [x] Riavviare il telefono a metà di un download: riparte da solo.
+- [x] Il risparmio energetico di Nothing OS non lo ferma. Se lo ferma, segnare dopo quanto e con quali
       impostazioni.
 
 Mappa e posizione, all'aperto:
