@@ -2,9 +2,9 @@ use std::path::Path;
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
+use super::schema;
 use crate::error::{Error, Result};
 use crate::model::{Activity, Pause, Point, Pressure};
-use crate::schema;
 
 pub struct Store {
     conn: Connection,

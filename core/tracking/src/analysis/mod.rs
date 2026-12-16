@@ -1,0 +1,200 @@
+mod clean;
+mod distance;
+mod elevation;
+mod moving;
+mod smooth;
+mod thresholds;
+
+pub use clean::clean;
+
+use crate::model::{Activity, Pause, Point};
+use thresholds::GPS_ELEVATION_THRESHOLD_M;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Stats {
+    pub distance_m: f64,
+    pub total_ms: i64,
+    pub moving_ms: i64,
+    pub gain_m: f64,
+    pub loss_m: f64,
+    pub max_ele_m: Option<f64>,
+    pub min_ele_m: Option<f64>,
+}
+
+pub fn analyze(activity: &Activity, points: &[Point], pauses: &[Pause]) -> Stats {
+    let segments = clean(points, pauses);
+    let mut distance_m = 0.0;
+    let mut moving_ms = 0;
+    for segment in &segments {
+        let steps = distance::steps(&smooth::smooth(segment));
+        distance_m += steps.iter().map(|step| step.meters).sum::<f64>();
+        moving_ms += moving::moving_ms(&steps);
+    }
+    let series: Vec<f64> = segments
+        .iter()
+        .flatten()
+        .filter_map(|p| p.gps_ele_m)
+        .collect();
+    let elevation = elevation::elevation(&series, GPS_ELEVATION_THRESHOLD_M);
+    let end_ms = activity
+        .ended_ms
+        .or_else(|| points.last().map(|p| p.time_ms))
+        .unwrap_or(activity.started_ms);
+    Stats {
+        distance_m,
+        total_ms: (end_ms - activity.started_ms).max(0),
+        moving_ms,
+        gain_m: elevation.gain_m,
+        loss_m: elevation.loss_m,
+        max_ele_m: elevation.max_m,
+        min_ele_m: elevation.min_m,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const METERS_PER_DEGREE: f64 = 111_195.0;
+
+    struct Walk {
+        points: Vec<Point>,
+        time_ms: i64,
+        north_m: f64,
+        ele_m: f64,
+    }
+
+    impl Walk {
+        fn new() -> Walk {
+            Walk {
+                points: Vec::new(),
+                time_ms: 0,
+                north_m: 0.0,
+                ele_m: 1000.0,
+            }
+        }
+
+        fn go(&mut self, seconds: i64, speed_mps: f64, climb_mps: f64) {
+            for _ in 0..seconds {
+                self.north_m += speed_mps;
+                self.ele_m += climb_mps;
+                self.push(0.0, 5.0);
+            }
+        }
+
+        fn stay(&mut self, seconds: i64) {
+            for i in 0..seconds {
+                self.push(4.0 * (i as f64 * 1.7).sin(), 5.0);
+            }
+        }
+
+        fn push(&mut self, jitter_m: f64, accuracy_m: f64) {
+            self.time_ms += 1000;
+            let i = self.points.len() as f64;
+            self.points.push(Point {
+                time_ms: self.time_ms,
+                lat: 45.5 + (self.north_m + jitter_m) / METERS_PER_DEGREE,
+                lon: 7.3 + jitter_m * 0.7 / METERS_PER_DEGREE,
+                accuracy_m: Some(accuracy_m),
+                gps_ele_m: Some(self.ele_m + 3.0 * (i * 0.9).sin()),
+                speed_mps: None,
+            });
+        }
+
+        fn stats(&self, pauses: &[Pause]) -> Stats {
+            let activity = Activity {
+                id: 1,
+                started_ms: 0,
+                ended_ms: Some(self.time_ms),
+                name: None,
+            };
+            analyze(&activity, &self.points, pauses)
+        }
+    }
+
+    fn close(value: f64, expected: f64, tolerance: f64) -> bool {
+        (value - expected).abs() <= expected * tolerance
+    }
+
+    #[test]
+    fn a_straight_walk() {
+        let mut walk = Walk::new();
+        walk.go(1000, 1.0, 0.0);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.distance_m, 1000.0, 0.01), "{stats:?}");
+        assert!(
+            close(stats.moving_ms as f64, 1_000_000.0, 0.01),
+            "{stats:?}"
+        );
+    }
+
+    #[test]
+    fn a_long_stop_adds_neither_distance_nor_moving_time() {
+        let mut walk = Walk::new();
+        walk.go(600, 1.2, 0.0);
+        walk.stay(1800);
+        walk.go(600, 1.2, 0.0);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.distance_m, 1440.0, 0.02), "{stats:?}");
+        assert!(
+            close(stats.moving_ms as f64, 1_200_000.0, 0.03),
+            "{stats:?}"
+        );
+        assert_eq!(stats.total_ms, 3_000_000);
+    }
+
+    #[test]
+    fn a_jump_and_an_inaccurate_point_are_ignored() {
+        let mut walk = Walk::new();
+        walk.go(300, 1.0, 0.0);
+        walk.push(500.0, 5.0); // salto di 500 m
+        walk.push(800.0, 80.0); // punto imprecisio
+        walk.go(300, 1.0, 0.0);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.distance_m, 598.0, 0.02), "{stats:?}");
+    }
+
+    #[test]
+    fn a_wrong_first_point_is_dropped() {
+        let mut walk = Walk::new();
+        walk.push(1000.0, 5.0);
+        walk.go(600, 1.0, 0.0);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.distance_m, 594.0, 0.02), "{stats:?}");
+    }
+
+    #[test]
+    fn nothing_counts_across_a_pause() {
+        let mut walk = Walk::new();
+        walk.go(300, 1.0, 0.0);
+        let pause = Pause {
+            start_ms: walk.time_ms,
+            end_ms: Some(walk.time_ms + 600_000),
+        };
+        walk.go(600, 3.5, 0.0);
+        walk.go(300, 1.0, 0.0);
+        let stats = walk.stats(&[pause]);
+        assert!(close(stats.distance_m, 600.0, 0.02), "{stats:?}");
+        assert!(close(stats.moving_ms as f64, 600_000.0, 0.03), "{stats:?}");
+        assert_eq!(clean(&walk.points, &[pause]).len(), 2);
+    }
+
+    #[test]
+    fn a_noisy_climb() {
+        let mut walk = Walk::new();
+        walk.go(3000, 1.0, 0.2);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.gain_m, 600.0, 0.05), "{stats:?}");
+        assert!(stats.loss_m < 20.0, "{stats:?}");
+        assert!(close(stats.max_ele_m.unwrap(), 1600.0, 0.01), "{stats:?}");
+    }
+
+    #[test]
+    fn standing_still_for_an_hour_with_a_jumpy_gps() {
+        let mut walk = Walk::new();
+        walk.stay(3600);
+        let stats = walk.stats(&[]);
+        assert!(stats.distance_m < 20.0, "{stats:?}");
+        assert!(stats.moving_ms < 60_000, "{stats:?}");
+    }
+}

@@ -1,0 +1,17 @@
+pub const MAX_ACCURACY_M: f64 = 30.0;
+
+pub const MAX_SPEED_MPS: f64 = 50.0;
+
+pub const MAX_REJECTED_IN_A_ROW: usize = 5;
+
+pub const MIN_STEP_M: f64 = 5.0;
+
+pub const STEP_ACCURACY_FACTOR: f64 = 0.5;
+
+pub const MOVING_SPEED_MPS: f64 = 0.3;
+
+pub const GPS_ELEVATION_THRESHOLD_M: f64 = 10.0;
+
+pub const ELEVATION_MEDIAN_WINDOW: usize = 5;
+
+pub const SMOOTHING_HALF_WINDOW_MS: i64 = 5_000;

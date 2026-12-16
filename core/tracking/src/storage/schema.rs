@@ -2,7 +2,7 @@ use rusqlite::Connection;
 
 use crate::error::{Error, Result};
 
-const MIGRATIONS: &[&str] = &[include_str!("../migrations/0001_activities.sql")];
+const MIGRATIONS: &[&str] = &[include_str!("../../migrations/0001_activities.sql")];
 
 pub const VERSION: i64 = MIGRATIONS.len() as i64;
 

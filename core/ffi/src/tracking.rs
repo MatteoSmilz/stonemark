@@ -56,6 +56,31 @@ pub struct PauseInterval {
     pub end_ms: Option<i64>,
 }
 
+#[derive(uniffi::Record)]
+pub struct ActivityStats {
+    pub distance_m: f64,
+    pub total_ms: i64,
+    pub moving_ms: i64,
+    pub gain_m: f64,
+    pub loss_m: f64,
+    pub max_ele_m: Option<f64>,
+    pub min_ele_m: Option<f64>,
+}
+
+impl From<tracking::Stats> for ActivityStats {
+    fn from(s: tracking::Stats) -> Self {
+        ActivityStats {
+            distance_m: s.distance_m,
+            total_ms: s.total_ms,
+            moving_ms: s.moving_ms,
+            gain_m: s.gain_m,
+            loss_m: s.loss_m,
+            max_ele_m: s.max_ele_m,
+            min_ele_m: s.min_ele_m,
+        }
+    }
+}
+
 #[derive(uniffi::Object)]
 pub struct ActivityStore {
     store: Mutex<tracking::Store>,
@@ -138,6 +163,14 @@ impl ActivityStore {
             .into_iter()
             .map(Into::into)
             .collect())
+    }
+
+    pub fn stats(&self, id: i64) -> Result<ActivityStats, TrackingError> {
+        let store = self.lock();
+        let activity = store.activity(id)?.ok_or(TrackingError::NotFound)?;
+        let points = store.points(id)?;
+        let pauses = store.pauses(id)?;
+        Ok(tracking::analyze(&activity, &points, &pauses).into())
     }
 
     pub fn rename(&self, id: i64, name: Option<String>) -> Result<(), TrackingError> {
