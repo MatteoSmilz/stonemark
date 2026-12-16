@@ -99,3 +99,23 @@ CREATE VIRTUAL TABLE feature_search USING fts5(
 I pesi sono in `core/search/src/ranking/score.rs` e `name_match.rs`; il programma di prova
 `cargo run -p stonemark-search --features cli --bin search -- "<testo>" <indici…>` mostra ogni parte del
 punteggio, per regolarli.
+
+## Indice nazionale
+Un file solo per tutta Italia, `search-national.idx` (circa 20 MB), che l'app non scarica mai intero:
+legge una directory piccola e poi solo i pezzi che servono alla ricerca, con richieste per intervalli
+di byte. Nel catalogo è la voce `search_national`.
+
+Struttura del file:
+- intestazione: `SMSI` (4 byte), versione del formato (u32), lunghezza della directory (u64);
+- directory: JSON compresso con gzip, con le etichette delle classi (`classes`), le fasce di
+  importanza (`importance`) e l'elenco dei pezzi (`shards`), ciascuno con il prefisso, la posizione e la
+  lunghezza nel file;
+- pezzi: JSON compresso con gzip, uno per prefisso. Ogni riga è
+  `[osm, layer, class, name, [other_names], lon, lat, ele, population, weight, importance]`.
+
+I pezzi si dividono per prefisso delle parole di tutti i nomi (principale e alternativi), normalizzate
+in minuscolo e senza accenti: almeno 3 lettere, e un prefisso si allunga finché il suo pezzo supera i
+200 KB. Il gzip è scritto con `mtime=0`, così lo stesso dato dà sempre lo stesso file.
+
+Nel core (`search/src/index/national.rs`) ogni richiesta legge al massimo 600 KB; i pezzi letti restano
+in memoria e su disco. Con meno di 3 lettere la ricerca nazionale non parte (`NeedsMoreLetters`).

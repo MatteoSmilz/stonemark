@@ -157,5 +157,7 @@ Verifica: l'app si installa da uno store.
 - Vista 3D del terreno (rivalutando l'ombreggiatura calcolata sul telefono)
 - Mappa per la neve: pendenza dei versanti a fasce (30°, 35°, 40°), dal terreno TINITALY, come categoria
   del pannello dei livelli; con avvertenze chiare: la pendenza non sostituisce il bollettino valanghe
+- Tema scuro: stile della mappa notturno, pannelli e icone (oggi l'app forza il tema chiaro)
+- Dati dei rifugi più completi dagli open data regionali e dal CAI (posti letto, apertura, contatti)
 - Tutte le Alpi (gli estratti composti sono pronti per questo)
 - iOS

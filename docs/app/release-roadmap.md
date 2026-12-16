@@ -23,7 +23,7 @@ computer di chi la sviluppa: versione di rilascio, server, prima apertura, prova
   prova veri nei test del core.
 - [x] 4. **Prova sul telefono vero** ([`device-test.md`](device-test.md)): download a schermo spento,
   notifiche, posizione, fluidità, batteria. Verifica: un'uscita in modalità aereo.
-- [ ] 5. **Server per la prova**: hosting, pubblicazione con `just`. Verifica: l'APK di rilascio con i
+- [x] 5. **Server per la prova**: hosting, pubblicazione con `just`. Verifica: l'APK di rilascio con i
   dati mobili scarica una regione e cerca su tutta Italia.
 - [ ] 6. **Mappa da lontano**: ombreggiatura e copertura del suolo agli zoom bassi, rigenerando solo
   l'ombreggiatura.

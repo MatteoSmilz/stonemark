@@ -383,3 +383,9 @@ Ombreggiatura multidirezionale (`gdaldem`) dal modello del terreno, trasformata 
 fisso, trasparenza che cresce con l'ombra, arrotondata a 32 livelli (anche agli zoom bassi, dopo la
 media di `gdaladdo`). Tasselli WebP da 256 pixel, trasparenza senza perdita. Lo zoom 14 viene dalla
 risoluzione del terreno (10 m), gli zoom dal 13 all'8 dalla media dello zoom superiore.
+
+### Id degli elementi
+Planetiler assegna a ogni elemento un id ricavato da quello di OpenStreetMap: id OSM × 10, più 1 per un
+nodo, 2 per una via, 3 per una relazione. Per esempio il Rifugio Arbolle, via 137043082, ha id
+1370430822. L'app lo usa per ritrovare nel tassello un risultato della ricerca e aprirne il pannello;
+non serve impostarlo nel profilo.
