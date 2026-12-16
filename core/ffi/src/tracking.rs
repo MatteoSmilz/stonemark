@@ -83,7 +83,12 @@ impl ActivityStore {
     }
 
     pub fn activities(&self) -> Result<Vec<ActivityInfo>, TrackingError> {
-        Ok(self.lock().activities()?.into_iter().map(Into::into).collect())
+        Ok(self
+            .lock()
+            .activities()?
+            .into_iter()
+            .map(Into::into)
+            .collect())
     }
 
     pub fn add_points(&self, id: i64, points: Vec<RecordedPoint>) -> Result<(), TrackingError> {
@@ -109,15 +114,30 @@ impl ActivityStore {
     }
 
     pub fn points(&self, id: i64) -> Result<Vec<RecordedPoint>, TrackingError> {
-        Ok(self.lock().points(id)?.into_iter().map(Into::into).collect())
+        Ok(self
+            .lock()
+            .points(id)?
+            .into_iter()
+            .map(Into::into)
+            .collect())
     }
 
     pub fn pressure(&self, id: i64) -> Result<Vec<PressureSample>, TrackingError> {
-        Ok(self.lock().pressure(id)?.into_iter().map(Into::into).collect())
+        Ok(self
+            .lock()
+            .pressure(id)?
+            .into_iter()
+            .map(Into::into)
+            .collect())
     }
 
     pub fn pauses(&self, id: i64) -> Result<Vec<PauseInterval>, TrackingError> {
-        Ok(self.lock().pauses(id)?.into_iter().map(Into::into).collect())
+        Ok(self
+            .lock()
+            .pauses(id)?
+            .into_iter()
+            .map(Into::into)
+            .collect())
     }
 
     pub fn rename(&self, id: i64, name: Option<String>) -> Result<(), TrackingError> {
@@ -131,13 +151,20 @@ impl ActivityStore {
 
 impl ActivityStore {
     fn lock(&self) -> MutexGuard<'_, tracking::Store> {
-        self.store.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+        self.store
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 }
 
 impl From<tracking::Activity> for ActivityInfo {
     fn from(a: tracking::Activity) -> Self {
-        ActivityInfo { id: a.id, started_ms: a.started_ms, ended_ms: a.ended_ms, name: a.name }
+        ActivityInfo {
+            id: a.id,
+            started_ms: a.started_ms,
+            ended_ms: a.ended_ms,
+            name: a.name,
+        }
     }
 }
 
@@ -169,18 +196,27 @@ impl From<tracking::Point> for RecordedPoint {
 
 impl From<PressureSample> for tracking::Pressure {
     fn from(s: PressureSample) -> Self {
-        tracking::Pressure { time_ms: s.time_ms, hpa: s.hpa }
+        tracking::Pressure {
+            time_ms: s.time_ms,
+            hpa: s.hpa,
+        }
     }
 }
 
 impl From<tracking::Pressure> for PressureSample {
     fn from(s: tracking::Pressure) -> Self {
-        PressureSample { time_ms: s.time_ms, hpa: s.hpa }
+        PressureSample {
+            time_ms: s.time_ms,
+            hpa: s.hpa,
+        }
     }
 }
 
 impl From<tracking::Pause> for PauseInterval {
     fn from(p: tracking::Pause) -> Self {
-        PauseInterval { start_ms: p.start_ms, end_ms: p.end_ms }
+        PauseInterval {
+            start_ms: p.start_ms,
+            end_ms: p.end_ms,
+        }
     }
 }

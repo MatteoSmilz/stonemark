@@ -127,6 +127,12 @@ space", vanno cancellate da `/sdcard/Android/data/io.github.matteosmilz.stonemar
 
 Il protocollo è in [`map/performance-roadmap.md`](map/performance-roadmap.md).
 
+## Convenzioni
+
+- **SQL**: schemi e migrazioni in file `.sql` (nel core inclusi con `include_str!`, quindi dentro il
+  programma); le query restano nel codice, vicino a chi le usa. Una migrazione pubblicata non si cambia
+  mai: se ne aggiunge una nuova, numerata (`0002_…`).
+
 ## Attenzioni
 
 - **zsh**: `path` è una variabile speciale, collegata a `PATH`: non usarla come nome di variabile nei
