@@ -8,3 +8,7 @@ license.workspace = true
 rusqlite = { workspace = true }
 thiserror = "2.0.21"
 stonemark-geo = { path = "../geo" }
+
+[dev-dependencies]
+gpx = "0.10.0"
+time = "0.3.55"

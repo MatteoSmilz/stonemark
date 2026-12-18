@@ -24,6 +24,7 @@ tiles/groups.draft.toml
 
 server/.wrangler/
 dist/
+core/tracking/tests/data/external/
 
 # Profilo Planetiler
 tiles/profile/.gradle/
