@@ -87,6 +87,11 @@ stop-app:
 geo lat lon:
     adb emu geo fix {{lon}} {{lat}}
 
+# Fa scorrere una traccia GPX sull'emulatore (velocità: 1 = tempo reale, 10 = dieci volte più veloce)
+[group('app')]
+replay file speed="1" *args: emu
+    python3 scripts/replay_gpx.py "{{file}}" --speed {{speed}} {{args}}
+
 # Accende o spegne la modalità aereo dell'emulatore (on oppure off)
 [group('app')]
 airplane state:

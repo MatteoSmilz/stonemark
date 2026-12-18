@@ -29,15 +29,19 @@ Bozze delle schermate: `docs/design/mockups/recording.webp` e `activity-summary.
 - **GPX 1.1**, esportato con la condivisione di Android.
 
 ## Passi
-- [ ] 1. **Attività nel core**: schema (attività, punti con orario, posizione, precisione, quota GPS e
+- [x] 1. **Attività nel core**: schema (attività, punti con orario, posizione, precisione, quota GPS e
   barometrica, pause), scrittura a gruppi, lettura, cancellazione; esposto con UniFFI.
-- [ ] 2. **Filtri e statistiche nel core**: distanza, tempo totale e in movimento, dislivello positivo e
-  negativo, quota massima; provati con tracce GPX vere registrate da altri strumenti.
-- [ ] 3. **Prove sull'emulatore**: una ricetta che fa scorrere un file GPX sull'emulatore, un punto al
+- [x] 2. **Filtri e statistiche nel core**: distanza, tempo totale e in movimento, dislivello positivo e
+  negativo, quota massima; provati con tracce GPX vere registrate da altri strumenti. Fatto con tracce
+  pubbliche di OSM (distanza e tempi plausibili); manca il confronto con i numeri di Kompass su tracce
+  registrate in parallelo.
+- [x] 3. **Prove sull'emulatore**: una ricetta che fa scorrere un file GPX sull'emulatore, un punto al
   secondo o più veloce, per provare tutto il resto senza uscire.
 - [ ] 4. **Servizio in primo piano**: `LocationManager` con il batching, la notifica con il tempo e la
   distanza, la ripresa dopo che il processo è stato chiuso.
-- [ ] 5. **Barometro e quota**: lettura a gruppi, taratura con le curve, quota combinata.
+- [ ] 5. **Barometro e quota**: lettura a gruppi, taratura con le curve, quota combinata. Caso di prova:
+  la traccia OSM 12546686, con la quota GPS bloccata a gradini, oggi dà 571 m di salita con 245 m tra
+  la quota minima e la massima; con la quota dalle curve deve scendere a un valore plausibile.
 - [ ] 6. **Schermata di registrazione**: la traccia sulla mappa, i dati principali, pausa e fine.
 - [ ] 7. **Storico e riepilogo**: l'elenco delle attività, il riepilogo con la traccia, il profilo
   altimetrico e le statistiche; esportazione GPX.

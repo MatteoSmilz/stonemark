@@ -18,6 +18,7 @@ parlano con il telefono: l'emulatore va spento, o va scelto il dispositivo con `
 | `stop-app` | chiude l'app di sviluppo senza far cadere l'emulatore |
 | `screenshot nome lat lon zoom [area]` | apre l'app in un punto e salva `docs/map/img/<nome>.webp` |
 | `geo lat lon` | sposta il GPS dell'emulatore; l'app deve avere la posizione attiva |
+| `replay file [velocità] [opzioni]` | fa scorrere una traccia GPX sull'emulatore; senza orari, un punto ogni 5 s |
 | `airplane on\|off` | accende o spegne la modalità aereo dell'emulatore |
 | `reset-release` | cancella i dati della versione di rilascio, come appena installata |
 | `apk` | prepara `dist/stonemark-<versione>.apk` per chi prova l'app e ne stampa l'impronta |
