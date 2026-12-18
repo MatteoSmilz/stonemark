@@ -37,7 +37,7 @@ Bozze delle schermate: `docs/design/mockups/recording.webp` e `activity-summary.
   registrate in parallelo.
 - [x] 3. **Prove sull'emulatore**: una ricetta che fa scorrere un file GPX sull'emulatore, un punto al
   secondo o più veloce, per provare tutto il resto senza uscire.
-- [ ] 4. **Servizio in primo piano**: `LocationManager` con il batching, la notifica con il tempo e la
+- [x] 4. **Servizio in primo piano**: `LocationManager` con il batching, la notifica con il tempo e la
   distanza, la ripresa dopo che il processo è stato chiuso.
 - [ ] 5. **Barometro e quota**: lettura a gruppi, taratura con le curve, quota combinata. Caso di prova:
   la traccia OSM 12546686, con la quota GPS bloccata a gradini, oggi dà 571 m di salita con 245 m tra

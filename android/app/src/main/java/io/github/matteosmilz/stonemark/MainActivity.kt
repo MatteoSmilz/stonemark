@@ -1,5 +1,6 @@
 package io.github.matteosmilz.stonemark
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
@@ -11,6 +12,7 @@ import io.github.matteosmilz.stonemark.map.local.MapBenchmark
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import io.github.matteosmilz.stonemark.map.engine.MapSource
 import io.github.matteosmilz.stonemark.map.local.TestAreas
+import io.github.matteosmilz.stonemark.tracking.Recording
 import io.github.matteosmilz.stonemark.util.DevServer
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.PERFORMANCE_TEST && source is MapSource.Local) {
             Log.d(MapBenchmark.TAG, "area=${source.area.name}")
         }
+        if (BuildConfig.TEST_AREAS) intent.getStringExtra("record")?.let(::recordCommand)
         setContent {
             StonemarkTheme(darkTheme = false) {
                 StonemarkApp(
@@ -35,6 +38,11 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (BuildConfig.TEST_AREAS) intent.getStringExtra("record")?.let(::recordCommand)
     }
 
     private fun mapSource(): MapSource {
@@ -56,6 +64,16 @@ class MainActivity : ComponentActivity() {
         if (lat.isNaN() || lon.isNaN()) return null
         val zoom = intent.getFloatExtra("zoom", Float.NaN).takeUnless { it.isNaN() } ?: DEFAULT_ZOOM
         return CameraPosition.Builder().target(LatLng(lat.toDouble(), lon.toDouble())).zoom(zoom.toDouble()).build()
+    }
+
+    private fun recordCommand(command: String) {
+        when (command) {
+            "start" -> Recording.start(this)
+            "pause" -> Recording.pause(this)
+            "resume" -> Recording.resume(this)
+            "finish" -> Recording.finish(this)
+            else -> Log.w("StonemarkTracking", "Comando sconosciuto: $command")
+        }
     }
 }
 

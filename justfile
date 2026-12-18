@@ -113,6 +113,11 @@ apk:
     cp android/app/build/outputs/apk/release/app-release.apk "dist/stonemark-$version.apk"
     sha256sum "dist/stonemark-$version.apk"
 
+# Comanda la registrazione senza la schermata, nelle build di sviluppo (start, pause, resume, finish)
+[group('app')]
+record command: emu
+    adb shell am start -n {{app_id}}/{{main_activity}} --activity-single-top --es record {{command}} > /dev/null
+
 # Elenca le aree di prova e le regioni
 [group('mappe')]
 areas:

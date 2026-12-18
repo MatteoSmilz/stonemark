@@ -117,6 +117,7 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.lifecycle.process)
 }
 
 val cargoBuild = tasks.register<Exec>("cargoBuild") {
