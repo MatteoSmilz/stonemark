@@ -11,4 +11,5 @@ stonemark-geo = { path = "../geo" }
 
 [dev-dependencies]
 gpx = "0.10.0"
+stonemark-offline = { path = "../offline" }
 time = "0.3.55"

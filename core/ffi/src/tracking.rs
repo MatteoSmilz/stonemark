@@ -154,6 +154,18 @@ impl ActivityStore {
     }
 
     pub fn finish(&self, id: i64, ended_ms: i64) -> Result<(), TrackingError> {
+        let missing = self.lock().points_without_terrain(id)?;
+        if !missing.is_empty() {
+            let heights: Vec<(i64, f64)> = {
+                let mut terrain = self.terrain();
+                terrain.reload();
+                missing
+                    .iter()
+                    .filter_map(|p| Some((p.time_ms, terrain.elevation(p.lat, p.lon)?)))
+                    .collect()
+            };
+            self.lock().set_terrain(id, &heights)?;
+        }
         Ok(self.lock().finish(id, ended_ms)?)
     }
 

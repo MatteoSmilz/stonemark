@@ -1,3 +1,4 @@
+mod altitude;
 mod clean;
 mod distance;
 mod elevation;
@@ -8,7 +9,7 @@ mod thresholds;
 pub use clean::clean;
 
 use crate::model::{Activity, Pause, Point};
-use thresholds::GPS_ELEVATION_THRESHOLD_M;
+use elevation::Elevation;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Stats {
@@ -25,25 +26,13 @@ pub fn analyze(activity: &Activity, points: &[Point], pauses: &[Pause]) -> Stats
     let segments = clean(points, pauses);
     let mut distance_m = 0.0;
     let mut moving_ms = 0;
-    let (mut gain_m, mut loss_m) = (0.0, 0.0);
-    let (mut max_ele_m, mut min_ele_m): (Option<f64>, Option<f64>) = (None, None);
+    let mut climb = Elevation::empty();
     for segment in &segments {
         let steps = distance::steps(&smooth::smooth(segment));
         distance_m += steps.iter().map(|step| step.meters).sum::<f64>();
         moving_ms += moving::moving_ms(&steps);
-
-        let series: Vec<f64> = segment.iter().filter_map(|p| p.gps_ele_m).collect();
-        let elevation = elevation::elevation(&series, GPS_ELEVATION_THRESHOLD_M);
-        gain_m += elevation.gain_m;
-        loss_m += elevation.loss_m;
-        max_ele_m = max_ele_m
-            .into_iter()
-            .chain(elevation.max_m)
-            .reduce(f64::max);
-        min_ele_m = min_ele_m
-            .into_iter()
-            .chain(elevation.min_m)
-            .reduce(f64::min);
+        // Il dislivello di ogni tratto da solo: tra due tratti la quota può cambiare senza camminare
+        climb.add(elevation::from_samples(&altitude::altitudes(segment)));
     }
     let end_ms = activity
         .ended_ms
@@ -53,10 +42,10 @@ pub fn analyze(activity: &Activity, points: &[Point], pauses: &[Pause]) -> Stats
         distance_m,
         total_ms: (end_ms - activity.started_ms).max(0),
         moving_ms,
-        gain_m,
-        loss_m,
-        max_ele_m,
-        min_ele_m,
+        gain_m: climb.gain_m,
+        loss_m: climb.loss_m,
+        max_ele_m: climb.max_m,
+        min_ele_m: climb.min_m,
     }
 }
 
@@ -71,6 +60,8 @@ mod tests {
         time_ms: i64,
         north_m: f64,
         ele_m: f64,
+        gps_offset_m: f64,
+        terrain: bool,
     }
 
     impl Walk {
@@ -80,6 +71,8 @@ mod tests {
                 time_ms: 0,
                 north_m: 0.0,
                 ele_m: 1000.0,
+                gps_offset_m: 0.0,
+                terrain: false,
             }
         }
 
@@ -105,9 +98,9 @@ mod tests {
                 lat: 45.5 + (self.north_m + jitter_m) / METERS_PER_DEGREE,
                 lon: 7.3 + jitter_m * 0.7 / METERS_PER_DEGREE,
                 accuracy_m: Some(accuracy_m),
-                gps_ele_m: Some(self.ele_m + 3.0 * (i * 0.9).sin()),
+                gps_ele_m: Some(self.ele_m + self.gps_offset_m + 3.0 * (i * 0.9).sin()),
                 speed_mps: None,
-                terrain_ele_m: None,
+                terrain_ele_m: self.terrain.then(|| self.ele_m + (i * 1.3).sin()),
             });
         }
 
@@ -158,7 +151,7 @@ mod tests {
         let mut walk = Walk::new();
         walk.go(300, 1.0, 0.0);
         walk.push(500.0, 5.0); // salto di 500 m
-        walk.push(800.0, 80.0); // punto imprecisio
+        walk.push(800.0, 80.0); // punto impreciso
         walk.go(300, 1.0, 0.0);
         let stats = walk.stats(&[]);
         assert!(close(stats.distance_m, 598.0, 0.02), "{stats:?}");
@@ -247,5 +240,32 @@ mod tests {
         let stats = walk.stats(&[pause]);
         assert!(stats.gain_m < 20.0, "{stats:?}");
         assert!(close(stats.max_ele_m.unwrap(), 1480.0, 0.01), "{stats:?}");
+    }
+
+    #[test]
+    fn the_terrain_replaces_a_shifted_gps() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.gps_offset_m = -47.0;
+        walk.go(3000, 1.0, 0.2);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.gain_m, 600.0, 0.03), "{stats:?}");
+        assert!(stats.loss_m < 5.0, "{stats:?}");
+        assert!(close(stats.min_ele_m.unwrap(), 1000.0, 0.01), "{stats:?}");
+    }
+
+    #[test]
+    fn leaving_the_zone_adds_no_steps() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.gps_offset_m = -47.0;
+        walk.go(600, 1.0, 0.2);
+        walk.terrain = false;
+        walk.go(600, 1.0, 0.2);
+        walk.terrain = true;
+        walk.go(600, 1.0, 0.2);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.gain_m, 360.0, 0.05), "{stats:?}");
+        assert!(stats.loss_m < 10.0, "{stats:?}");
     }
 }

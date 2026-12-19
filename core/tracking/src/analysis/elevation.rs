@@ -1,5 +1,6 @@
 use stonemark_geo::elevation_stats;
 
+use super::altitude::Sample;
 use super::thresholds::ELEVATION_MEDIAN_WINDOW;
 
 pub struct Elevation {
@@ -9,7 +10,34 @@ pub struct Elevation {
     pub min_m: Option<f64>,
 }
 
-pub fn elevation(series: &[f64], threshold_m: f64) -> Elevation {
+impl Elevation {
+    pub fn empty() -> Elevation {
+        Elevation {
+            gain_m: 0.0,
+            loss_m: 0.0,
+            max_m: None,
+            min_m: None,
+        }
+    }
+
+    pub fn add(&mut self, other: Elevation) {
+        self.gain_m += other.gain_m;
+        self.loss_m += other.loss_m;
+        self.max_m = self.max_m.into_iter().chain(other.max_m).reduce(f64::max);
+        self.min_m = self.min_m.into_iter().chain(other.min_m).reduce(f64::min);
+    }
+}
+
+pub fn from_samples(samples: &[Sample]) -> Elevation {
+    let mut total = Elevation::empty();
+    for run in samples.chunk_by(|a, b| a.source == b.source) {
+        let series: Vec<f64> = run.iter().map(|s| s.ele_m).collect();
+        total.add(elevation(&series, run[0].source.threshold_m()));
+    }
+    total
+}
+
+fn elevation(series: &[f64], threshold_m: f64) -> Elevation {
     let smooth = median(series, ELEVATION_MEDIAN_WINDOW);
     let stats = elevation_stats(smooth.iter().copied(), threshold_m);
     Elevation {

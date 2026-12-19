@@ -17,3 +17,7 @@ pub const ELEVATION_MEDIAN_WINDOW: usize = 5;
 pub const SMOOTHING_HALF_WINDOW_MS: i64 = 5_000;
 
 pub const MAX_FALSE_START_MS: i64 = 120_000;
+
+pub const TERRAIN_ELEVATION_THRESHOLD_M: f64 = 5.0;
+
+pub const OFFSET_WINDOW_MS: i64 = 20 * 60 * 1000;

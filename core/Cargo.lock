@@ -1227,6 +1227,7 @@ dependencies = [
  "gpx",
  "rusqlite",
  "stonemark-geo",
+ "stonemark-offline",
  "thiserror 2.0.21",
  "time",
 ]

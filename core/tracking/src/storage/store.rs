@@ -141,22 +141,25 @@ impl Store {
     }
 
     pub fn points(&self, id: i64) -> Result<Vec<Point>> {
-        let mut statement = self.conn.prepare_cached(
-            "SELECT time_ms, lat, lon, accuracy_m, gps_ele_m, speed_mps, terrain_ele_m
-             FROM point WHERE activity = ?1 ORDER BY time_ms",
-        )?;
-        let rows = statement.query_map([id], |row| {
-            Ok(Point {
-                time_ms: row.get(0)?,
-                lat: row.get(1)?,
-                lon: row.get(2)?,
-                accuracy_m: row.get(3)?,
-                gps_ele_m: row.get(4)?,
-                speed_mps: row.get(5)?,
-                terrain_ele_m: row.get(6)?,
-            })
-        })?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
+        self.select_points(id, "")
+    }
+
+    pub fn points_without_terrain(&self, id: i64) -> Result<Vec<Point>> {
+        self.select_points(id, "AND terrain_ele_m IS NULL")
+    }
+
+    pub fn set_terrain(&mut self, id: i64, heights: &[(i64, f64)]) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        {
+            let mut update = tx.prepare_cached(
+                "UPDATE point SET terrain_ele_m = ?3 WHERE activity = ?1 AND time_ms = ?2",
+            )?;
+            for (time_ms, height) in heights {
+                update.execute(params![id, time_ms, height])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     pub fn pressure(&self, id: i64) -> Result<Vec<Pressure>> {
@@ -214,6 +217,26 @@ impl Store {
             }) => Err(Error::Finished(id)),
             Some(_) => Ok(()),
         }
+    }
+
+    fn select_points(&self, id: i64, filter: &str) -> Result<Vec<Point>> {
+        let sql = format!(
+            "SELECT time_ms, lat, lon, accuracy_m, gps_ele_m, speed_mps, terrain_ele_m
+             FROM point WHERE activity = ?1 {filter} ORDER BY time_ms"
+        );
+        let mut statement = self.conn.prepare_cached(&sql)?;
+        let rows = statement.query_map([id], |row| {
+            Ok(Point {
+                time_ms: row.get(0)?,
+                lat: row.get(1)?,
+                lon: row.get(2)?,
+                accuracy_m: row.get(3)?,
+                gps_ele_m: row.get(4)?,
+                speed_mps: row.get(5)?,
+                terrain_ele_m: row.get(6)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 }
 
@@ -421,5 +444,34 @@ mod tests {
             store.rename(id + 1, None),
             Err(Error::NotFound(_))
         ));
+    }
+
+    #[test]
+    fn missing_terrain_can_be_filled_later() {
+        let mut store = Store::open(database("fill")).unwrap();
+        let id = store.start(0).unwrap();
+        let with_terrain = Point {
+            terrain_ele_m: Some(1487.5),
+            ..point(1000)
+        };
+        store
+            .add_points(id, &[with_terrain, point(2000), point(3000)])
+            .unwrap();
+        let missing: Vec<i64> = store
+            .points_without_terrain(id)
+            .unwrap()
+            .iter()
+            .map(|p| p.time_ms)
+            .collect();
+        assert_eq!(missing, [2000, 3000]);
+
+        store.set_terrain(id, &[(2000, 1490.0)]).unwrap();
+        let stored: Vec<Option<f64>> = store
+            .points(id)
+            .unwrap()
+            .iter()
+            .map(|p| p.terrain_ele_m)
+            .collect();
+        assert_eq!(stored, [Some(1487.5), Some(1490.0), None]);
     }
 }
