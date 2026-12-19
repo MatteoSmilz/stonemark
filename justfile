@@ -118,6 +118,14 @@ apk:
 record command: emu
     adb shell am start -n {{app_id}}/{{main_activity}} --activity-single-top --es record {{command}} > /dev/null
 
+# Statistiche dell'ultima attività sull'emulatore o sul telefono, con il barometro e senza
+[group('app')]
+activity-stats:
+    rm -f /tmp/activities.sqlite-shm
+    adb exec-out run-as io.github.matteosmilz.stonemark.dev cat files/activities.sqlite > /tmp/activities.sqlite
+    adb exec-out run-as io.github.matteosmilz.stonemark.dev cat files/activities.sqlite-wal > /tmp/activities.sqlite-wal
+    cd core && cargo run -q -p stonemark-tracking --bin activity-stats -- /tmp/activities.sqlite
+
 # Elenca le aree di prova e le regioni
 [group('mappe')]
 areas:

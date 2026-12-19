@@ -7,6 +7,8 @@ from datetime import datetime
 
 MAX_POINTS_PER_SECOND = 5
 
+SEA_LEVEL_HPA = 1013.25
+
 
 def local(tag):
     return tag.rsplit("}", 1)[-1]
@@ -39,13 +41,29 @@ def schedule(points, interval):
     return [i * interval for i in range(len(points))]
 
 
+def pressure_at(ele):
+    """La pressione dell'atmosfera standard a una quota, in hPa (la stessa formula del core)."""
+    return SEA_LEVEL_HPA * (1 - ele / 44330) ** 5.255
+
+
+def emulator(*command):
+    result = subprocess.run(["adb", "emu", *command], check=False, capture_output=True, text=True)
+    if result.returncode != 0 or "KO" in result.stdout:
+        sys.exit(
+            f"adb emu {' '.join(command)} non riuscito: "
+            f"{result.stdout.strip()} {result.stderr.strip()}"
+        )
+
+
 def send(lat, lon, ele):
-    command = ["adb", "emu", "geo", "fix", f"{lon:.7f}", f"{lat:.7f}"]
+    command = ["geo", "fix", f"{lon:.7f}", f"{lat:.7f}"]
     if ele is not None:
         command.append(f"{ele:.1f}")
-    result = subprocess.run(command, check=False, capture_output=True, text=True)
-    if result.returncode != 0 or "KO" in result.stdout:
-        sys.exit(f"adb emu geo fix non riuscito: {result.stdout.strip()} {result.stderr.strip()}")
+    emulator(*command)
+
+
+def send_pressure(hpa):
+    emulator("sensor", "set", "pressure", f"{hpa:.3f}")
 
 
 def main():
@@ -57,6 +75,18 @@ def main():
     )
     parser.add_argument(
         "--from-minute", type=float, default=0.0, help="comincia da questo minuto della traccia"
+    )
+    parser.add_argument(
+        "--pressure",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="imposta anche il barometro, dalla quota del GPX",
+    )
+    parser.add_argument(
+        "--weather", type=float, default=0.0, help="hPa in più dell'atmosfera standard"
+    )
+    parser.add_argument(
+        "--drift", type=float, default=0.0, help="hPa all'ora, sul tempo reale del replay"
     )
     args = parser.parse_args()
 
@@ -71,6 +101,8 @@ def main():
         f"{'' if timed else f' (orari inventati, uno ogni {args.interval:g} s)'}"
         f", a {args.speed:g}x: {total / 60 / args.speed:.0f} minuti"
     )
+    if args.pressure:
+        print(f"Barometro: atmosfera standard {args.weather:+g} hPa, deriva {args.drift:+g} hPa/h")
 
     skip_until = args.from_minute * 60
     started = time.monotonic()
@@ -87,11 +119,15 @@ def main():
             if wait > 0:
                 time.sleep(wait)
             send(lat, lon, ele)
+            if args.pressure and ele is not None:
+                hours = (time.monotonic() - started) / 3600
+                send_pressure(pressure_at(ele) + args.weather + args.drift * hours)
             last_sent = target
             sent += 1
             if sent % 50 == 0:
                 print(
-                    f"  minuto {second / 60:5.1f} di {total / 60:.0f}: {lat:.5f}, {lon:.5f}, {ele or 0:.0f} m"
+                    f"  minuto {second / 60:5.1f} di {total / 60:.0f}: "
+                    f"{lat:.5f}, {lon:.5f}, {ele or 0:.0f} m"
                 )
     except KeyboardInterrupt:
         print("\nInterrotto")
