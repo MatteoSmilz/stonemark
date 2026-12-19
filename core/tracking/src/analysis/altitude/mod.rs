@@ -35,21 +35,27 @@ pub struct Sample {
 pub fn altitudes(segment: &[Point], pressure: &[Pressure]) -> Vec<Sample> {
     let reference = reference::reference(segment);
     let baro = barometer::heights(segment, pressure);
-    if baro.iter().all(Option::is_none) {
-        return reference.into_iter().flatten().collect();
+    let mut samples = Vec::with_capacity(segment.len());
+    let mut i = 0;
+    while i < segment.len() {
+        let Some((_, run)) = baro[i] else {
+            samples.extend(reference[i]);
+            i += 1;
+            continue;
+        };
+        let end = i + baro[i..]
+            .iter()
+            .take_while(|b| matches!(b, Some((_, r)) if *r == run))
+            .count();
+        let heights: Vec<f64> = baro[i..end].iter().flatten().map(|(h, _)| *h).collect();
+        let offsets = barometer::offsets(&segment[i..end], &heights, &reference[i..end]);
+        samples.extend(heights.iter().zip(offsets).map(|(height, offset)| Sample {
+            ele_m: height + offset,
+            source: Source::Barometer,
+        }));
+        i = end;
     }
-    let offsets = barometer::offsets(segment, &baro, &reference);
-    baro.into_iter()
-        .zip(offsets)
-        .zip(reference)
-        .filter_map(|((baro, offset), reference)| match baro {
-            Some(height) => Some(Sample {
-                ele_m: height + offset,
-                source: Source::Barometer,
-            }),
-            None => reference,
-        })
-        .collect()
+    samples
 }
 
 fn median(mut values: Vec<f64>) -> Option<f64> {

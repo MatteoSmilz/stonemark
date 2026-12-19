@@ -333,4 +333,31 @@ mod tests {
         assert!(stats.loss_m < 5.0, "{stats:?}");
         assert!(close(stats.min_ele_m.unwrap(), 1000.0, 0.01), "{stats:?}");
     }
+
+    #[test]
+    fn a_barometer_reset_after_a_gap_is_not_a_descent() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.barometer = true;
+        walk.ele_m = 1495.0;
+        walk.go(300, 1.0, 0.0);
+        walk.time_ms += 300_000;
+        walk.weather_hpa = 1013.25 - pressure_at(1495.0);
+        walk.go(300, 1.0, 0.0);
+        let stats = walk.stats(&[]);
+        assert!(stats.gain_m < 10.0 && stats.loss_m < 10.0, "{stats:?}");
+        assert!(close(stats.min_ele_m.unwrap(), 1495.0, 0.01), "{stats:?}");
+    }
+
+    #[test]
+    fn a_lasting_pressure_step_is_not_a_climb() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.barometer = true;
+        walk.go(300, 1.0, 0.0);
+        walk.weather_hpa = -20.0;
+        walk.go(300, 1.0, 0.0);
+        let stats = walk.stats(&[]);
+        assert!(stats.gain_m < 10.0 && stats.loss_m < 10.0, "{stats:?}");
+    }
 }

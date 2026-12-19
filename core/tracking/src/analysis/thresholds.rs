@@ -27,3 +27,5 @@ pub const BAROMETER_ELEVATION_THRESHOLD_M: f64 = 3.0;
 pub const OFFSET_STEP_MS: i64 = 60_000;
 
 pub const MAX_PRESSURE_GAP_MS: i64 = 30_000;
+
+pub const MAX_VERTICAL_SPEED_MPS: f64 = 15.0;
