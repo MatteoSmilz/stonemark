@@ -38,6 +38,8 @@ girano con un limite di 24 GB di memoria: con 32 GB di RAM, una alla volta.
 | `search [nome]` | solo gli indici di ricerca, uno per zona (dopo `osm`) |
 | `hillshade [nome]` | solo l'ombreggiatura |
 | `contours [nome]` | solo le curve di livello (l'Italia intera: circa 1 ora e 20) |
+| `elevation [nome]` | solo i tasselli del terreno (quote, Terrain-RGB, zoom 4–13) |
+| `elevation-at lat lon [nome]` | la quota del terreno in un punto, letta dai tasselli: per controllo |
 | `update-osm [nome]` | aggiorna gli estratti OSM con le modifiche giornaliere di Geofabrik |
 | `refresh [nome]` | la rigenerazione periodica: `update-osm`, `area`, `publish` (l'Italia: circa 3 ore) |
 | `sizes [nome]` | peso dei file `.pmtiles` di un'area, o di tutte |

@@ -20,7 +20,7 @@ flowchart TB
     subgraph pipeline["2–5. La pipeline sul PC: tiles/"]
         extract[Estratto composto]
         osmdata[Dati OSM<br/>profilo Planetiler]
-        terrain[Terreno: ombreggiatura<br/>e curve]
+        terrain[Terreno: ombreggiatura,<br/>curve e quote]
         search[Indici di ricerca]
         publish[Pubblicazione<br/>e catalogo]
     end
@@ -136,7 +136,7 @@ Mentre scrive i tasselli, il profilo annota anche ogni elemento con un nome nell
 ## 4. Il terreno
 
 Il terreno di TINITALY è una griglia di quote: un'immagine in cui ogni pixel non è un colore ma
-un'altezza in metri. Da lì nascono l'ombreggiatura e le curve di livello.
+un'altezza in metri. Da lì nascono l'ombreggiatura, le curve di livello e i tasselli delle quote.
 
 ```mermaid
 flowchart LR
@@ -144,6 +144,7 @@ flowchart LR
     mosaic --> crop[Ritaglio sul confine<br/>+ 1 km<br/>dem.tif]
     crop --> hs[Ombreggiatura]
     crop --> ct[Curve di livello]
+    crop --> el[Quote]
 ```
 
 ### L'ombreggiatura
@@ -153,7 +154,7 @@ flowchart LR
     dem[dem.tif<br/>quote] --> gdaldem[gdaldem hillshade<br/>luce da più direzioni]
     gdaldem --> shadows[Solo ombre:<br/>colore fisso,<br/>trasparenza a 32 livelli]
     shadows --> z14[Tasselli WebP<br/>zoom 14]
-    z14 --> lower[Zoom 13–8<br/>con gdaladdo]
+    z14 --> lower[Zoom 13–4<br/>con gdaladdo]
     lower --> round[Zoom bassi<br/>riarrotondati]
     round --> pm[hillshade.pmtiles]
 ```
@@ -162,7 +163,8 @@ flowchart LR
    completamente nero;
 2. le **ombre** diventano un colore fisso, marrone scuro, con una trasparenza che cresce con l'ombra:
    dove il versante è in luce, la mappa sotto resta com'è;
-3. GDAL taglia l'immagine nei **tasselli dello zoom 14**, e calcola gli zoom più bassi facendo la media;
+3. GDAL taglia l'immagine nei **tasselli dello zoom 14**, e calcola gli zoom più bassi facendo la media,
+   fino allo zoom 4: sotto, l'Italia intera starebbe in pochi pixel;
 4. gli zoom bassi vengono **riarrotondati** ai 32 livelli, che li rende tre volte più leggeri.
 
 ![Il terreno, l'ombreggiatura, le sole ombre sopra la mappa](img/hillshade-steps.webp)
@@ -199,8 +201,65 @@ flowchart LR
 
 ![Le curve sotto la Grivola: direttrici, curve, tratti azzurri sui ghiacciai](img/contours.webp)
 
-Tutti i passaggi del terreno lavorano a pezzi (blocchi di immagine, gruppi di curve), così funzionano
-anche per l'Italia intera, e si riprendono dopo un'interruzione.
+### Le quote
+
+L'ombreggiatura e le curve sono fatte per essere guardate; le quote sono fatte per essere lette. Il
+telefono non ha il terreno di TINITALY, e per sapere a che quota è un punto (quello in cui sei mentre
+registri un'escursione, quello che tocchi sulla mappa) gli serve il terreno stesso, in pezzi piccoli
+come la mappa. Così nasce **`elevation.pmtiles`**: tasselli raster in cui il colore di ogni pixel è
+una quota.
+
+```mermaid
+flowchart LR
+    dem[dem.tif<br/>10 m] --> z13[Quote allo zoom 13<br/>pixel di ~13 m<br/>media]
+    z13 --> z12[Zoom 12<br/>media delle quote]
+    z12 --> more[... fino allo zoom 4]
+    z13 --> tiles[Tasselli 256 × 256<br/>quota nei colori<br/>WebP senza perdita]
+    z12 --> tiles
+    more --> tiles
+    tiles --> pm[elevation.pmtiles]
+```
+
+1. **`gdalwarp`** porta il terreno in Web Mercator, la proiezione dei tasselli, alla risoluzione dello
+   zoom 13 (pixel di circa 13 m alle nostre latitudini, vicini ai 10 m di TINITALY) e allineato alla
+   griglia dei tasselli, facendo la **media delle quote**;
+2. ogni zoom più basso nasce da quello sopra, sempre con la media **delle quote**, fino allo zoom 4;
+3. ogni tassello è una finestra di 256 × 256 pixel di quel raster: la quota diventa un **colore**, con
+   la codifica Terrain-RGB di Mapbox, e il tassello si salva in **WebP senza perdita**. I tasselli si
+   calcolano in parallelo su tutti i core.
+
+```mermaid
+flowchart LR
+    q["Quota: 2.345,6 m"] --> n["In decimetri,<br/>+ 100.000:<br/>123.456"]
+    n --> c["In tre byte:<br/>R 1, G 226, B 64"]
+    c --> back["Indietro:<br/>-10.000 + (R·65.536 + G·256 + B) · 0,1"]
+```
+
+Due tranelli, e come sono evitati:
+
+- **niente compressione con perdita**: un colore cambiato di poco nel byte alto vuol dire centinaia di
+  metri di errore;
+- **niente media dei colori**: per l'ombreggiatura gli zoom bassi si fanno con `gdaladdo`, che media i
+  pixel dell'immagine; qui non si può, perché la media di due colori non è il colore della media. Per
+  questo ogni zoom nasce dalle quote dello zoom sopra, e solo alla fine diventa colore.
+
+Dove il modello non ha dati, fuori dall'Italia, il pixel è nero: vuol dire "nessuna quota", e chi legge
+il file lo riconosce.
+
+Per l'Italia: **34.000 tasselli, 1,2 GB, circa 6 minuti**; una regione alpina ne pesa qualche decina di
+MB. Il controllo è sulle cime, che in OSM hanno la quota ufficiale: sul Gran Paradiso il modello sta da
+4 a 35 m sotto, perché un pixel di 13 m fa la media della punta con i pendii attorno. Una quota si
+rilegge dai tasselli con `just elevation-at <lat> <lon> <area>`.
+
+| Cima | Quota OSM | Quota del modello |
+|---|---|---|
+| Gran Paradiso | 4.061 | 4.057 |
+| Grivola | 3.969 | 3.962 |
+| Herbetet | 3.778 | 3.768 |
+| Cresta Gastaldi | 3.894 | 3.859 |
+
+Tutti i passaggi del terreno lavorano a pezzi (blocchi di immagine, gruppi di curve, tasselli), così
+funzionano anche per l'Italia intera, e si riprendono dopo un'interruzione.
 
 ## 5. Ricerca e pubblicazione
 
@@ -216,13 +275,14 @@ flowchart LR
 
 Dall'elenco dei nomi scritto dal profilo, la pipeline tiene le classi utili a chi cerca un posto in
 montagna (non le fermate degli autobus, non i fossi), toglie i doppioni, e divide gli elementi per
-regione. Ogni regione ha il suo indice, da 3.000 a 47.000 nomi.
+regione. Ogni regione ha il suo indice, da 3.000 a 47.000 nomi. Lo schema dei database è in
+`search/schema.sql`, lo stesso che usano i test del core.
 
 ### La pubblicazione
 
 ```mermaid
 flowchart LR
-    files[osm, hillshade, contours<br/>indici di ricerca] --> check[Controllo<br/>degli zoom]
+    files[osm, hillshade, contours,<br/>elevation, indici di ricerca] --> check[Controllo<br/>degli zoom]
     check --> hash[Impronte SHA-256]
     hash --> version[Versione:<br/>data + impronta]
     version --> zones[Peso esatto<br/>di ogni zona]
@@ -245,7 +305,7 @@ sequenceDiagram
     participant Hosting
     App->>Hosting: catalog.json
     Hosting-->>App: versione, indirizzi dei file
-    App->>MapLibre: stile con i tre file online
+    App->>MapLibre: stile con i file online
     MapLibre->>Intercettore: byte 0–126 di osm.pmtiles (intestazione)
     Intercettore->>Hosting: richiesta a intervalli
     Hosting-->>MapLibre: 127 byte
@@ -292,6 +352,9 @@ flowchart TB
 
 Così, dove la zona è scaricata, la mappa funziona senza rete, e anche con la rete non consuma dati; fuori
 dalla zona, la mappa arriva da internet come sempre.
+
+Una zona porta con sé anche i suoi tasselli delle **quote**: non si vedono sulla mappa, ma servono al core
+per sapere la quota dei punti registrati durante un'escursione, anche senza rete.
 
 ![La Valle d'Aosta in modalità aereo: la zona scaricata e, attorno, la mappa vuota](img/offline-zone.webp)
 

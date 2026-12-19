@@ -189,6 +189,16 @@ update-osm name=test_area:
 [group('mappe')]
 refresh name="italia": (update-osm name) (area name) (publish name)
 
+# Genera elevation.pmtiles di un'area (quote del terreno, Terrain-RGB)
+[group('mappe')]
+elevation name=test_area:
+    cd tiles && {{memory_limit}} uv run stonemark-tiles elevation {{name}}
+
+# La quota del terreno in un punto, dai tasselli di un'area: per controllare (latitudine, longitudine)
+[group('mappe')]
+elevation-at lat lon name=test_area:
+    uv run --project tiles python scripts/elevation_at.py {{name}} {{lat}} {{lon}}
+
 # Copia sul telefono i file .pmtiles di un'area di prova, e verifica che siano arrivati interi
 [group('aree di prova')]
 push-area name=test_area: emu stop-app

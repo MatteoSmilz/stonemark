@@ -43,7 +43,7 @@ def send(lat, lon, ele):
     command = ["adb", "emu", "geo", "fix", f"{lon:.7f}", f"{lat:.7f}"]
     if ele is not None:
         command.append(f"{ele:.1f}")
-    result = subprocess.run(command, capture_output=True, text=True)
+    result = subprocess.run(command, check=False, capture_output=True, text=True)
     if result.returncode != 0 or "KO" in result.stdout:
         sys.exit(f"adb emu geo fix non riuscito: {result.stdout.strip()} {result.stderr.strip()}")
 

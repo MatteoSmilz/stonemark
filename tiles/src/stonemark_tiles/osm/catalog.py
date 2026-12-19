@@ -12,10 +12,10 @@ from pmtiles.reader import MmapSource, Reader, all_tiles
 from shapely.ops import nearest_points, polylabel
 
 from stonemark_tiles.common import config, progress, zones
-from stonemark_tiles.terrain import contours, raster_tiles
+from stonemark_tiles.terrain import contours, elevation, raster_tiles
 
 SCHEMA = 1
-LAYERS = ("osm", "hillshade", "contours")
+LAYERS = ("osm", "hillshade", "contours", "elevation")
 ATTRIBUTION = [
     "© OpenStreetMap contributors (ODbL)",
     "TINITALY/1.1, INGV (CC BY 4.0)",
@@ -32,6 +32,7 @@ EXPECTED_ZOOMS = {
         min(zooms[0] for zooms in contours.LAYER_ZOOMS.values()),
         max(zooms[1] for zooms in contours.LAYER_ZOOMS.values()),
     ),
+    "elevation": (elevation.MIN_ZOOM, elevation.MAX_ZOOM),
 }
 KEEP_VERSIONS = 2
 LABEL_TOLERANCE_DEGREES = 0.001

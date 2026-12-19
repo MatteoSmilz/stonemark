@@ -3,7 +3,7 @@ import argparse
 from stonemark_tiles.common import areas, config, download, progress, regions
 from stonemark_tiles.osm import catalog, profile, stats, updates
 from stonemark_tiles.search import build as search_build
-from stonemark_tiles.terrain import contours, dem, hillshade
+from stonemark_tiles.terrain import contours, dem, elevation, hillshade
 
 AREA_PHASES = 3 + profile.PHASES + contours.PHASES
 
@@ -30,6 +30,12 @@ def run_dem(args: argparse.Namespace) -> None:
 def run_hillshade(args: argparse.Namespace) -> None:
     pmtiles_bin = download.fetch_pmtiles()
     output = hillshade.build(args.area.name, args.area.bounds, pmtiles_bin)
+    print(f"Creato {output}")
+
+
+def run_elevation(args: argparse.Namespace) -> None:
+    pmtiles_bin = download.fetch_pmtiles()
+    output = elevation.build(args.area.name, args.area.bounds, pmtiles_bin)
     print(f"Creato {output}")
 
 
@@ -106,6 +112,7 @@ def main() -> None:
         ("fetch", "scarica i dati e gli strumenti di un'area", run_fetch),
         ("dem", "prepara il modello del terreno di un'area", run_dem),
         ("hillshade", "genera l'ombreggiatura di un'area", run_hillshade),
+        ("elevation", "genera i tasselli del terreno (quote) di un'area", run_elevation),
         ("contours", "genera le curve di livello di un'area", run_contours),
         ("osm", "genera i dati OSM di un'area con il profilo Stonemark", run_osm),
         ("area", "genera tutti i file di un'area", run_area),

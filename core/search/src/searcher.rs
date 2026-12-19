@@ -188,15 +188,12 @@ mod tests {
 
     fn index(path: &Path, rows: &[Row]) {
         let db = Connection::open(path).unwrap();
-        db.execute_batch(
-            "CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-             INSERT INTO metadata VALUES ('schema', '1'), ('zone', 'prova');
-             CREATE TABLE feature (id INTEGER PRIMARY KEY, osm TEXT, layer TEXT, class TEXT, name TEXT,
-                 other_names TEXT, lon REAL, lat REAL, ele INTEGER, population INTEGER, weight INTEGER, importance INTEGER);
-             CREATE VIRTUAL TABLE feature_search USING fts5(name, other_names, content = 'feature',
-                 content_rowid = 'id', tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3 4');",
-        )
+        db.execute_batch(include_str!(
+            "../../../tiles/src/stonemark_tiles/search/schema.sql"
+        ))
         .unwrap();
+        db.execute_batch("INSERT INTO metadata VALUES ('schema', '1'), ('zone', 'prova');")
+            .unwrap();
         for row in rows {
             db.execute(
                 "INSERT INTO feature (osm, layer, class, name, other_names, lon, lat, weight, importance)
