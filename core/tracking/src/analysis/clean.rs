@@ -1,6 +1,6 @@
 use stonemark_geo::haversine_m;
 
-use super::thresholds::{MAX_ACCURACY_M, MAX_REJECTED_IN_A_ROW, MAX_SPEED_MPS};
+use super::thresholds::{MAX_ACCURACY_M, MAX_FALSE_START_MS, MAX_REJECTED_IN_A_ROW, MAX_SPEED_MPS};
 use crate::model::{Pause, Point};
 
 pub fn clean(points: &[Point], pauses: &[Pause]) -> Vec<Vec<Point>> {
@@ -32,7 +32,10 @@ pub fn clean(points: &[Point], pauses: &[Pause]) -> Vec<Vec<Point>> {
                     rejected += 1;
                     continue;
                 }
-                current.pop();
+                let before = std::mem::take(&mut current);
+                if !(segments.is_empty() && false_start(&before)) {
+                    segments.push(before);
+                }
             }
         }
         rejected = 0;
@@ -42,6 +45,13 @@ pub fn clean(points: &[Point], pauses: &[Pause]) -> Vec<Vec<Point>> {
         segments.push(current);
     }
     segments
+}
+
+fn false_start(segment: &[Point]) -> bool {
+    match (segment.first(), segment.last()) {
+        (Some(first), Some(last)) => last.time_ms - first.time_ms < MAX_FALSE_START_MS,
+        _ => true,
+    }
 }
 
 fn in_pause(point: &Point, pauses: &[Pause]) -> bool {

@@ -25,17 +25,26 @@ pub fn analyze(activity: &Activity, points: &[Point], pauses: &[Pause]) -> Stats
     let segments = clean(points, pauses);
     let mut distance_m = 0.0;
     let mut moving_ms = 0;
+    let (mut gain_m, mut loss_m) = (0.0, 0.0);
+    let (mut max_ele_m, mut min_ele_m): (Option<f64>, Option<f64>) = (None, None);
     for segment in &segments {
         let steps = distance::steps(&smooth::smooth(segment));
         distance_m += steps.iter().map(|step| step.meters).sum::<f64>();
         moving_ms += moving::moving_ms(&steps);
+
+        let series: Vec<f64> = segment.iter().filter_map(|p| p.gps_ele_m).collect();
+        let elevation = elevation::elevation(&series, GPS_ELEVATION_THRESHOLD_M);
+        gain_m += elevation.gain_m;
+        loss_m += elevation.loss_m;
+        max_ele_m = max_ele_m
+            .into_iter()
+            .chain(elevation.max_m)
+            .reduce(f64::max);
+        min_ele_m = min_ele_m
+            .into_iter()
+            .chain(elevation.min_m)
+            .reduce(f64::min);
     }
-    let series: Vec<f64> = segments
-        .iter()
-        .flatten()
-        .filter_map(|p| p.gps_ele_m)
-        .collect();
-    let elevation = elevation::elevation(&series, GPS_ELEVATION_THRESHOLD_M);
     let end_ms = activity
         .ended_ms
         .or_else(|| points.last().map(|p| p.time_ms))
@@ -44,10 +53,10 @@ pub fn analyze(activity: &Activity, points: &[Point], pauses: &[Pause]) -> Stats
         distance_m,
         total_ms: (end_ms - activity.started_ms).max(0),
         moving_ms,
-        gain_m: elevation.gain_m,
-        loss_m: elevation.loss_m,
-        max_ele_m: elevation.max_m,
-        min_ele_m: elevation.min_m,
+        gain_m,
+        loss_m,
+        max_ele_m,
+        min_ele_m,
     }
 }
 
@@ -197,5 +206,46 @@ mod tests {
         let stats = walk.stats(&[]);
         assert!(stats.distance_m < 20.0, "{stats:?}");
         assert!(stats.moving_ms < 60_000, "{stats:?}");
+    }
+
+    #[test]
+    fn a_false_start_far_away_is_dropped() {
+        let mut walk = Walk::new();
+        walk.north_m = -1_500_000.0;
+        walk.ele_m = 337.0;
+        walk.stay(16);
+        walk.north_m = 0.0;
+        walk.ele_m = 1450.0;
+        walk.go(600, 1.0, 0.2);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.distance_m, 594.0, 0.02), "{stats:?}");
+        assert!(close(stats.gain_m, 119.0, 0.08), "{stats:?}");
+        assert!(stats.min_ele_m.unwrap() > 1400.0, "{stats:?}");
+    }
+
+    #[test]
+    fn a_long_walk_before_a_jump_is_kept_without_the_jump() {
+        let mut walk = Walk::new();
+        walk.go(600, 1.0, 0.0);
+        walk.north_m += 100_000.0;
+        walk.go(600, 1.0, 0.0);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.distance_m, 1194.0, 0.02), "{stats:?}");
+        assert_eq!(clean(&walk.points, &[]).len(), 2);
+    }
+
+    #[test]
+    fn no_elevation_counts_across_a_pause() {
+        let mut walk = Walk::new();
+        walk.go(300, 1.0, 0.0);
+        let pause = Pause {
+            start_ms: walk.time_ms,
+            end_ms: Some(walk.time_ms + 600_000),
+        };
+        walk.go(600, 3.0, 0.8);
+        walk.go(300, 1.0, 0.0);
+        let stats = walk.stats(&[pause]);
+        assert!(stats.gain_m < 20.0, "{stats:?}");
+        assert!(close(stats.max_ele_m.unwrap(), 1480.0, 0.01), "{stats:?}");
     }
 }
