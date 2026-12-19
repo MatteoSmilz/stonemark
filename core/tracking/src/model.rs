@@ -14,6 +14,7 @@ pub struct Point {
     pub accuracy_m: Option<f64>,
     pub gps_ele_m: Option<f64>,
     pub speed_mps: Option<f64>,
+    pub terrain_ele_m: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

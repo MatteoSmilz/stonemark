@@ -98,6 +98,7 @@ mod tests {
                 accuracy_m: Some(accuracy_m),
                 gps_ele_m: Some(self.ele_m + 3.0 * (i * 0.9).sin()),
                 speed_mps: None,
+                terrain_ele_m: None,
             });
         }
 

@@ -1,0 +1,1 @@
+ALTER TABLE point ADD COLUMN terrain_ele_m REAL;

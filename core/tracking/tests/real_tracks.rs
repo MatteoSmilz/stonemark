@@ -23,6 +23,7 @@ fn read(path: &Path) -> Vec<Point> {
                 accuracy_m: None,
                 gps_ele_m: waypoint.elevation,
                 speed_mps: waypoint.speed,
+                terrain_ele_m: None,
             })
         })
         .collect()

@@ -1,5 +1,7 @@
+use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use stonemark_offline::terrain::Terrain;
 use stonemark_tracking as tracking;
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
@@ -84,14 +86,18 @@ impl From<tracking::Stats> for ActivityStats {
 #[derive(uniffi::Object)]
 pub struct ActivityStore {
     store: Mutex<tracking::Store>,
+    /// La quota del terreno sotto i punti, dalle zone scaricate
+    terrain: Mutex<Terrain>,
 }
 
 #[uniffi::export]
 impl ActivityStore {
+    /// offline_root: la cartella delle zone scaricate, con una sottocartella per versione
     #[uniffi::constructor]
-    pub fn open(path: String) -> Result<Arc<Self>, TrackingError> {
+    pub fn open(path: String, offline_root: String) -> Result<Arc<Self>, TrackingError> {
         Ok(Arc::new(ActivityStore {
             store: Mutex::new(tracking::Store::open(path)?),
+            terrain: Mutex::new(Terrain::offline(Path::new(&offline_root))),
         }))
     }
 
@@ -116,8 +122,21 @@ impl ActivityStore {
             .collect())
     }
 
+    /// Salva i punti con la quota del terreno sotto ciascuno. Le zone si rileggono a ogni lotto:
+    /// una zona scaricata durante l'escursione vale subito per i punti successivi.
     pub fn add_points(&self, id: i64, points: Vec<RecordedPoint>) -> Result<(), TrackingError> {
-        let points: Vec<tracking::Point> = points.into_iter().map(Into::into).collect();
+        // Prima il terreno, poi il database: i due lock non sono mai tenuti insieme
+        let points: Vec<tracking::Point> = {
+            let mut terrain = self.terrain();
+            terrain.reload();
+            points
+                .into_iter()
+                .map(|p| {
+                    let terrain_ele_m = terrain.elevation(p.lat, p.lon);
+                    point(p, terrain_ele_m)
+                })
+                .collect()
+        };
         Ok(self.lock().add_points(id, &points)?)
     }
 
@@ -188,6 +207,12 @@ impl ActivityStore {
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
+
+    fn terrain(&self) -> MutexGuard<'_, Terrain> {
+        self.terrain
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
 }
 
 impl From<tracking::Activity> for ActivityInfo {
@@ -201,16 +226,15 @@ impl From<tracking::Activity> for ActivityInfo {
     }
 }
 
-impl From<RecordedPoint> for tracking::Point {
-    fn from(p: RecordedPoint) -> Self {
-        tracking::Point {
-            time_ms: p.time_ms,
-            lat: p.lat,
-            lon: p.lon,
-            accuracy_m: p.accuracy_m,
-            gps_ele_m: p.gps_ele_m,
-            speed_mps: p.speed_mps,
-        }
+fn point(p: RecordedPoint, terrain_ele_m: Option<f64>) -> tracking::Point {
+    tracking::Point {
+        time_ms: p.time_ms,
+        lat: p.lat,
+        lon: p.lon,
+        accuracy_m: p.accuracy_m,
+        gps_ele_m: p.gps_ele_m,
+        speed_mps: p.speed_mps,
+        terrain_ele_m,
     }
 }
 

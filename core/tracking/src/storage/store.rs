@@ -62,8 +62,8 @@ impl Store {
         {
             let mut insert = tx.prepare_cached(
                 "INSERT OR IGNORE INTO point
-                 (activity, time_ms, lat, lon, accuracy_m, gps_ele_m, speed_mps)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                 (activity, time_ms, lat, lon, accuracy_m, gps_ele_m, speed_mps, terrain_ele_m)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
             )?;
             for p in points {
                 insert.execute(params![
@@ -73,7 +73,8 @@ impl Store {
                     p.lon,
                     p.accuracy_m,
                     p.gps_ele_m,
-                    p.speed_mps
+                    p.speed_mps,
+                    p.terrain_ele_m
                 ])?;
             }
         }
@@ -141,7 +142,7 @@ impl Store {
 
     pub fn points(&self, id: i64) -> Result<Vec<Point>> {
         let mut statement = self.conn.prepare_cached(
-            "SELECT time_ms, lat, lon, accuracy_m, gps_ele_m, speed_mps
+            "SELECT time_ms, lat, lon, accuracy_m, gps_ele_m, speed_mps, terrain_ele_m
              FROM point WHERE activity = ?1 ORDER BY time_ms",
         )?;
         let rows = statement.query_map([id], |row| {
@@ -152,6 +153,7 @@ impl Store {
                 accuracy_m: row.get(3)?,
                 gps_ele_m: row.get(4)?,
                 speed_mps: row.get(5)?,
+                terrain_ele_m: row.get(6)?,
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -246,6 +248,7 @@ mod tests {
             accuracy_m: Some(5.0),
             gps_ele_m: Some(1500.0),
             speed_mps: Some(1.2),
+            terrain_ele_m: None,
         }
     }
 
@@ -271,6 +274,48 @@ mod tests {
             Store::open(&path),
             Err(Error::NewerSchema { found: 99, .. })
         ));
+    }
+
+    #[test]
+    fn a_version_1_database_is_migrated_keeping_its_points() {
+        let path = database("migrate");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(include_str!("../../migrations/0001_activities.sql"))
+                .unwrap();
+            conn.pragma_update(None, "user_version", 1).unwrap();
+            conn.execute("INSERT INTO activity (started_ms) VALUES (0)", [])
+                .unwrap();
+            conn.execute(
+                "INSERT INTO point (activity, time_ms, lat, lon, gps_ele_m)
+                 VALUES (1, 1000, 45.5, 7.3, 1500.0)",
+                [],
+            )
+            .unwrap();
+        }
+        let store = Store::open(&path).unwrap();
+        let points = store.points(1).unwrap();
+        assert_eq!(points.len(), 1);
+        assert_eq!(points[0].gps_ele_m, Some(1500.0));
+        assert_eq!(points[0].terrain_ele_m, None);
+    }
+
+    #[test]
+    fn the_terrain_elevation_is_stored_with_the_point() {
+        let mut store = Store::open(database("terrain")).unwrap();
+        let id = store.start(0).unwrap();
+        let with_terrain = Point {
+            terrain_ele_m: Some(1487.5),
+            ..point(1000)
+        };
+        store.add_points(id, &[with_terrain, point(2000)]).unwrap();
+        let stored: Vec<Option<f64>> = store
+            .points(id)
+            .unwrap()
+            .iter()
+            .map(|p| p.terrain_ele_m)
+            .collect();
+        assert_eq!(stored, [Some(1487.5), None]);
     }
 
     #[test]
