@@ -20,7 +20,10 @@ import androidx.core.content.ContextCompat
 class NotificationAccess(val request: (then: () -> Unit) -> Unit)
 
 @Composable
-fun rememberNotificationAccess(): NotificationAccess {
+fun rememberNotificationAccess(
+    title: String = "Avanzamento dei download",
+    text: String = "Stonemark ti mostra una notifica con l'avanzamento, così puoi chiudere l'app mentre la zona si scarica.",
+): NotificationAccess {
     val context = LocalContext.current
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -34,10 +37,8 @@ fun rememberNotificationAccess(): NotificationAccess {
                 pending = null
                 action()
             },
-            title = { Text("Avanzamento dei download") },
-            text = {
-                Text("Stonemark ti mostra una notifica con l'avanzamento, così puoi chiudere l'app mentre la zona si scarica.")
-            },
+            title = { Text(title) },
+            text = { Text(text) },
             confirmButton = {
                 TextButton(onClick = {
                     markAsked(context)

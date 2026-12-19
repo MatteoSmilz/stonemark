@@ -21,7 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 
-class LocationAccess(val granted: Boolean, val request: () -> Unit)
+class LocationAccess(val granted: Boolean, private val ask: (then: () -> Unit) -> Unit) {
+    fun request(then: () -> Unit = {}) = ask(then)
+}
 
 @Composable
 fun rememberLocationAccess(onGranted: () -> Unit): LocationAccess {
@@ -29,19 +31,25 @@ fun rememberLocationAccess(onGranted: () -> Unit): LocationAccess {
     var granted by remember { mutableStateOf(hasLocationPermission(context)) }
     var explaining by remember { mutableStateOf(false) }
     var denied by remember { mutableStateOf(false) }
+    var then by remember { mutableStateOf<() -> Unit>({}) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         granted = result.values.any { it }
         if (granted) {
             onGranted()
+            then()
         } else if (context.findActivity()?.shouldShowRequestPermissionRationale(FINE) == false) {
             denied = true
         }
+        then = {}
     }
 
     if (explaining) {
         AlertDialog(
-            onDismissRequest = { explaining = false },
+            onDismissRequest = {
+                explaining = false
+                then = {}
+            },
             title = { Text("La tua posizione") },
             text = {
                 Text(
@@ -55,7 +63,12 @@ fun rememberLocationAccess(onGranted: () -> Unit): LocationAccess {
                     launcher.launch(arrayOf(FINE, COARSE))
                 }) { Text("Continua") }
             },
-            dismissButton = { TextButton(onClick = { explaining = false }) { Text("Non ora") } },
+            dismissButton = {
+                TextButton(onClick = {
+                    explaining = false
+                    then = {}
+                }) { Text("Non ora") }
+            },
         )
     }
 
@@ -76,11 +89,13 @@ fun rememberLocationAccess(onGranted: () -> Unit): LocationAccess {
         )
     }
 
-    return LocationAccess(granted) {
+    return LocationAccess(granted) { action ->
         if (hasLocationPermission(context)) {
             granted = true
             onGranted()
+            action()
         } else {
+            then = action
             explaining = true
         }
     }
@@ -88,6 +103,9 @@ fun rememberLocationAccess(onGranted: () -> Unit): LocationAccess {
 
 fun hasLocationPermission(context: Context): Boolean =
     listOf(FINE, COARSE).any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+
+fun hasPreciseLocation(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, FINE) == PackageManager.PERMISSION_GRANTED
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this

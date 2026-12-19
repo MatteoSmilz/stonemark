@@ -4,7 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import uniffi.stonemark_ffi.ActivityStats
+import uniffi.stonemark_ffi.ActivitySummary
 
 sealed interface RecordingState {
     data object Idle : RecordingState
@@ -13,7 +13,7 @@ sealed interface RecordingState {
         val id: Long,
         val startedMs: Long,
         val paused: Boolean,
-        val stats: ActivityStats?,
+        val summary: ActivitySummary,
     ) : RecordingState
 }
 

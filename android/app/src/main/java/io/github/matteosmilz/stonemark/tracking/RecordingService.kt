@@ -194,9 +194,9 @@ class RecordingService : Service() {
 
     private fun refresh() {
         val current = activity ?: return
-        val stats = store.stats(current.id)
-        Recording.publish(RecordingState.Active(current.id, current.startedMs, paused, stats))
-        notification.update(current.startedMs, paused, stats)
+        val summary = store.summary(current.id)
+        Recording.publish(RecordingState.Active(current.id, current.startedMs, paused, summary))
+        notification.update(current.startedMs, paused, summary.stats)
     }
 
     private fun stopEverything() {

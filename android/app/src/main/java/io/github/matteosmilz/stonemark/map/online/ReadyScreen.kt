@@ -19,9 +19,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +38,7 @@ import io.github.matteosmilz.stonemark.location.Follow
 import io.github.matteosmilz.stonemark.location.LocationAccess
 import io.github.matteosmilz.stonemark.location.LocationTracking
 import io.github.matteosmilz.stonemark.location.LocationUpdates
+import io.github.matteosmilz.stonemark.location.hasPreciseLocation
 import io.github.matteosmilz.stonemark.location.rememberLocationAccess
 import io.github.matteosmilz.stonemark.map.details.Place
 import io.github.matteosmilz.stonemark.map.details.PlaceFinder
@@ -48,12 +51,18 @@ import io.github.matteosmilz.stonemark.map.screen.MapButton
 import io.github.matteosmilz.stonemark.map.screen.MapOverlay
 import io.github.matteosmilz.stonemark.map.screen.SearchBar
 import io.github.matteosmilz.stonemark.map.screen.isRotated
+import io.github.matteosmilz.stonemark.offline.download.rememberNotificationAccess
 import io.github.matteosmilz.stonemark.search.SearchBox
 import io.github.matteosmilz.stonemark.search.SearchMarker
 import io.github.matteosmilz.stonemark.search.SearchService
+import io.github.matteosmilz.stonemark.tracking.Recording
+import io.github.matteosmilz.stonemark.tracking.RecordingState
+import io.github.matteosmilz.stonemark.tracking.screen.RecordButton
+import io.github.matteosmilz.stonemark.tracking.screen.TrackLine
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap as MapController
@@ -67,6 +76,7 @@ internal fun ReadyScreen(
     onOpenOfflineMaps: () -> Unit,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var map by remember(state) { mutableStateOf<MapController?>(null) }
     var cameraNow by remember { mutableStateOf<CameraPosition?>(null) }
     var searching by remember { mutableStateOf(false) }
@@ -74,12 +84,35 @@ internal fun ReadyScreen(
     var layers by remember { mutableStateOf(MapLayers.load(context)) }
     var follow by remember { mutableStateOf(Follow.Off) }
     var place by remember { mutableStateOf<Place?>(null) }
+    val recording by Recording.state.collectAsState()
     val locationColor = StonemarkTheme.colors.location.toArgb()
+    val trackColor = StonemarkTheme.colors.track.toArgb()
     val markerColor = MaterialTheme.colorScheme.tertiary.toArgb()
     val markerHalo = MaterialTheme.colorScheme.surface.toArgb()
     val tapRadius = with(LocalDensity.current) { TAP_RADIUS.toPx() }
     val location = rememberLocationAccess(onGranted = { follow = Follow.Position })
+    val notifications = rememberNotificationAccess(
+        title = "La registrazione",
+        text = "Stonemark ti mostra una notifica con tempo e distanza, e i pulsanti per la pausa, " +
+            "anche con lo schermo spento.",
+    )
     val service = remember(state) { SearchService(context, state.client, state.catalog, offline = state.saved) }
+    val snackbar = remember { SnackbarHostState() }
+
+    val startRecording: () -> Unit = {
+        location.request {
+            if (!hasPreciseLocation(context)) {
+                scope.launch {
+                    snackbar.showSnackbar("Per registrare serve la posizione precisa: consentila nelle impostazioni dell'app")
+                }
+            } else {
+                notifications.request {
+                    Recording.start(context)
+                    follow = Follow.Position
+                }
+            }
+        }
+    }
 
     LaunchedEffect(map, location.granted, follow) {
         val current = map ?: return@LaunchedEffect
@@ -90,6 +123,14 @@ internal fun ReadyScreen(
     LocationUpdates(map, location.granted)
     LaunchedEffect(map, layers) {
         map?.let(layers::applyTo)
+    }
+
+    LaunchedEffect(map, recording) {
+        val current = map ?: return@LaunchedEffect
+        when (val shown = recording) {
+            is RecordingState.Active -> TrackLine.show(current, shown.summary.track, trackColor, markerHalo)
+            RecordingState.Idle -> TrackLine.clear(current)
+        }
     }
 
     DisposableEffect(map) {
@@ -122,7 +163,6 @@ internal fun ReadyScreen(
         }
     }
 
-    val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state) {
         if (!state.needsUpdate) return@LaunchedEffect
         val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
@@ -167,9 +207,11 @@ internal fun ReadyScreen(
                     follow = follow,
                     location = location,
                     updateAvailable = state.needsUpdate,
+                    recording = recording is RecordingState.Active,
                     onNorth = { map?.animateCamera(CameraUpdateFactory.bearingTo(0.0)) },
                     onLayers = { showLayers = true },
                     onFollow = { follow = follow.next() },
+                    onRecord = startRecording,
                 )
             },
         ) {
@@ -226,9 +268,11 @@ private fun ColumnScope.MapButtons(
     follow: Follow,
     location: LocationAccess,
     updateAvailable: Boolean,
+    recording: Boolean,
     onNorth: () -> Unit,
     onLayers: () -> Unit,
     onFollow: () -> Unit,
+    onRecord: () -> Unit,
 ) {
     if (isRotated(bearing) && follow != Follow.Heading) {
         CompassButton(bearing, onClick = onNorth)
@@ -244,6 +288,7 @@ private fun ColumnScope.MapButtons(
             tint = MaterialTheme.colorScheme.onSurface,
         )
     }
+    if (!recording) RecordButton(onClick = onRecord)
     LocationButton(follow, onClick = {
         if (location.granted) onFollow() else location.request()
     })
