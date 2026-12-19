@@ -90,7 +90,7 @@ geo lat lon:
 # Fa scorrere una traccia GPX sull'emulatore (velocità: 1 = tempo reale, 10 = dieci volte più veloce)
 [group('app')]
 replay file speed="1" *args: emu
-    python3 scripts/replay_gpx.py "{{file}}" --speed {{speed}} {{args}}
+    python3 scripts/device/replay_gpx.py "{{file}}" --speed {{speed}} {{args}}
 
 # Accende o spegne la modalità aereo dell'emulatore (on oppure off)
 [group('app')]
@@ -186,7 +186,7 @@ stats name=test_area:
 # Immagini dei documenti fatte dai file della pipeline, in docs/map/img/ (senza nomi: tutte)
 [group('mappe')]
 doc-images *names:
-    cd tiles && uv run --group docs python ../scripts/doc_images.py {{names}}
+    cd tiles && uv run --group docs python ../scripts/docs/doc_images.py {{names}}
 
 # Aggiorna gli estratti OSM di un'area con le modifiche giornaliere di Geofabrik
 [group('mappe')]
@@ -205,7 +205,7 @@ elevation name=test_area:
 # La quota del terreno in un punto, dai tasselli di un'area: per controllare (latitudine, longitudine)
 [group('mappe')]
 elevation-at lat lon name=test_area:
-    uv run --project tiles python scripts/elevation_at.py {{name}} {{lat}} {{lon}}
+    uv run --project tiles python scripts/data/elevation_at.py {{name}} {{lat}} {{lon}}
 
 # Copia sul telefono i file .pmtiles di un'area di prova, e verifica che siano arrivati interi
 [group('aree di prova')]
@@ -338,23 +338,23 @@ fix: fix-core fix-tiles check-profile
 measure area=test_area:
     #!/usr/bin/env bash
     set -euo pipefail
-    read -r fps worst janky < <(scripts/measure-map.sh "{{area}}")
+    read -r fps worst janky < <(scripts/perf/measure-map.sh "{{area}}")
     echo "$fps fps, fotogramma più lento $worst ms, scatti $janky"
 
 # Misura tutte le aree di prova, 3 volte ciascuna, e aggiunge i risultati a docs/map/performance.csv
 [group('misure')]
 benchmark label:
-    scripts/benchmark.sh "{{label}}"
+    scripts/perf/benchmark.sh "{{label}}"
 
 # Come benchmark, ma con i dati già generati: per confrontare build diverse dell'app sugli stessi dati
 [group('misure')]
 benchmark-nogen label:
-    BENCHMARK_SKIP_GENERATE=1 scripts/benchmark.sh "{{label}}"
+    BENCHMARK_SKIP_GENERATE=1 scripts/perf/benchmark.sh "{{label}}"
 
 # Misura rapida su un'area sola (di solito le Apuane, la più lenta); il risultato va nel CSV come "rapido"
 [group('misure')]
 benchmark-quick label area="apuane":
-    BENCHMARK_AREAS="{{area}}" scripts/benchmark.sh "{{label}} (rapido)"
+    BENCHMARK_AREAS="{{area}}" scripts/perf/benchmark.sh "{{label}} (rapido)"
 
 # Risultati delle misure di velocità, in tabella
 [group('misure')]
@@ -364,9 +364,9 @@ performance:
 # Quanti rifugi e bivacchi hanno telefono, sito, posti, gestore, orari e quota
 [group('misure')]
 hut-coverage pbf="tiles/data/extracts/italia.osm.pbf":
-    uv run --project tiles python scripts/hut_coverage.py {{pbf}}
+    uv run --project tiles python scripts/data/hut_coverage.py {{pbf}}
 
 # Quanti impianti di risalita non hanno una stazione agli estremi (issue #10)
 [group('misure')]
 lift-stations pbf="tiles/data/extracts/italia.osm.pbf":
-    uv run --project tiles python scripts/lift_stations.py {{pbf}}
+    uv run --project tiles python scripts/data/lift_stations.py {{pbf}}

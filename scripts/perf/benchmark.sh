@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 cd "$(dirname "$0")/.."
 
-LABEL="${1:?Uso: scripts/benchmark.sh \"descrizione del passo\"}"
+LABEL="${1:?Uso: scripts/perf/benchmark.sh \"descrizione del passo\"}"
 LABEL="${LABEL//,/;}"
 read -r -a AREAS <<< "${BENCHMARK_AREAS:-grigne dolomiti-sesto gran-paradiso apuane gran-sasso}"
 RUNS="${BENCHMARK_RUNS:-3}"
@@ -54,7 +54,7 @@ for area in "${AREAS[@]}"; do
     worsts=()
     jankies=()
     for run in $(seq "$RUNS"); do
-        result=$(scripts/measure-map.sh "$area")
+        result=$(scripts/perf/measure-map.sh "$area")
         read -r fps worst janky <<< "$result"
         fpss+=("$fps")
         worsts+=("$worst")

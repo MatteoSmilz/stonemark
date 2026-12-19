@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-AREA="${1:?Uso: scripts/measure-map.sh <area>}"
+AREA="${1:?Uso: scripts/perf/measure-map.sh <area>}"
 APP=io.github.matteosmilz.stonemark.dev
 ACTIVITY=io.github.matteosmilz.stonemark.MainActivity
 TIMEOUT_S=40

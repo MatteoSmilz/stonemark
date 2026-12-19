@@ -12,12 +12,13 @@ from shapely.geometry import MultiPoint
 
 SPARQL = "https://query.wikidata.org/sparql"
 USER_AGENT = "Stonemark/0.1 (https://github.com/matteosmilz/stonemark)"
-OUTPUT = Path(__file__).resolve().parent.parent / "tiles" / "groups.draft.toml"
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT = ROOT / "tiles" / "groups.draft.toml"
 MIN_PEAKS = 10
 MAX_AREA_KM2 = 5_000
 BATCH = 200
 TO_METERS = Transformer.from_crs("EPSG:4326", "EPSG:3035", always_xy=True)
-CACHE = Path(__file__).resolve().parent.parent / "tiles" / "build" / "groups-draft"
+CACHE = ROOT / "tiles" / "build" / "groups-draft"
 ATTEMPTS = 3
 
 
