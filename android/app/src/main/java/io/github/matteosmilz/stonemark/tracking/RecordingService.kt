@@ -16,6 +16,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import java.util.concurrent.Executors
 import uniffi.stonemark_ffi.ActivityInfo
+import uniffi.stonemark_ffi.PressureSample
 import uniffi.stonemark_ffi.RecordedPoint
 import uniffi.stonemark_ffi.TrackingException
 
@@ -25,6 +26,7 @@ class RecordingService : Service() {
     private val store by lazy { Activities.store(this) }
     private lateinit var notification: RecordingNotification
     private var recorder: LocationRecorder? = null
+    private var pressure: PressureRecorder? = null
 
     @Volatile
     private var activity: ActivityInfo? = null
@@ -152,16 +154,23 @@ class RecordingService : Service() {
 
     private fun startRecorder() {
         recorder = LocationRecorder(this, executor, visible, ::save).also { it.start() }
+        pressure = PressureRecorder.create(this, executor, visible, ::savePressure)?.also { it.start() }
+        if (pressure == null) Log.i(TAG, "Nessun barometro: quota dal terreno o dal GPS")
     }
 
     private fun stopRecorder() {
         recorder?.stop()
         recorder = null
+        pressure?.stop()
+        pressure = null
     }
 
     private fun setVisible(value: Boolean) {
         visible = value
-        executor.execute { recorder?.setVisible(value) }
+        executor.execute {
+            recorder?.setVisible(value)
+            pressure?.setVisible(value)
+        }
     }
 
     private fun save(points: List<RecordedPoint>) {
@@ -171,6 +180,15 @@ class RecordingService : Service() {
             refresh()
         } catch (error: TrackingException) {
             Log.e(TAG, "${points.size} punti non salvati", error)
+        }
+    }
+
+    private fun savePressure(samples: List<PressureSample>) {
+        val current = activity ?: return
+        try {
+            store.addPressure(current.id, samples)
+        } catch (error: TrackingException) {
+            Log.e(TAG, "${samples.size} campioni di pressione non salvati", error)
         }
     }
 
