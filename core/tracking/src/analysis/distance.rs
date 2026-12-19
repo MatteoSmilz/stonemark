@@ -7,6 +7,7 @@ pub struct Step {
     pub from_ms: i64,
     pub to_ms: i64,
     pub meters: f64,
+    pub to_index: usize,
 }
 
 pub fn steps(segment: &[Point]) -> Vec<Step> {
@@ -14,7 +15,7 @@ pub fn steps(segment: &[Point]) -> Vec<Step> {
     let Some(mut anchor) = segment.first() else {
         return steps;
     };
-    for point in &segment[1..] {
+    for (index, point) in segment.iter().enumerate().skip(1) {
         let meters = haversine_m(anchor.lat, anchor.lon, point.lat, point.lon);
         let gate = point
             .accuracy_m
@@ -24,6 +25,7 @@ pub fn steps(segment: &[Point]) -> Vec<Step> {
                 from_ms: anchor.time_ms,
                 to_ms: point.time_ms,
                 meters,
+                to_index: index,
             });
             anchor = point;
         }

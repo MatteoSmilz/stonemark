@@ -217,6 +217,7 @@ mod tests {
             .collect();
         let reference = vec![
             Some(Sample {
+                time_ms: 0,
                 ele_m: 1000.0,
                 source: Source::Terrain,
             });

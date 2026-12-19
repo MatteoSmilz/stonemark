@@ -67,6 +67,8 @@ pub struct ActivityStats {
     pub loss_m: f64,
     pub max_ele_m: Option<f64>,
     pub min_ele_m: Option<f64>,
+    pub current_ele_m: Option<f64>,
+    pub current_source: Option<ElevationSource>,
 }
 
 impl From<tracking::Stats> for ActivityStats {
@@ -79,6 +81,68 @@ impl From<tracking::Stats> for ActivityStats {
             loss_m: s.loss_m,
             max_ele_m: s.max_ele_m,
             min_ele_m: s.min_ele_m,
+            current_ele_m: s.current_ele_m,
+            current_source: s.current_source.map(Into::into),
+        }
+    }
+}
+
+#[derive(uniffi::Enum)]
+pub enum ElevationSource {
+    Barometer,
+    Terrain,
+    Gps,
+}
+
+impl From<tracking::ElevationSource> for ElevationSource {
+    fn from(source: tracking::ElevationSource) -> Self {
+        match source {
+            tracking::ElevationSource::Barometer => ElevationSource::Barometer,
+            tracking::ElevationSource::Terrain => ElevationSource::Terrain,
+            tracking::ElevationSource::Gps => ElevationSource::Gps,
+        }
+    }
+}
+
+#[derive(uniffi::Record)]
+pub struct TrackSegment {
+    pub lat: Vec<f64>,
+    pub lon: Vec<f64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct ProfilePoint {
+    pub distance_m: f64,
+    pub ele_m: f64,
+}
+
+#[derive(uniffi::Record)]
+pub struct ActivitySummary {
+    pub stats: ActivityStats,
+    pub track: Vec<TrackSegment>,
+    pub profile: Vec<ProfilePoint>,
+}
+
+impl From<tracking::Analysis> for ActivitySummary {
+    fn from(a: tracking::Analysis) -> Self {
+        ActivitySummary {
+            stats: a.stats.into(),
+            track: a
+                .track
+                .into_iter()
+                .map(|line| TrackSegment {
+                    lat: line.iter().map(|p| p.0).collect(),
+                    lon: line.iter().map(|p| p.1).collect(),
+                })
+                .collect(),
+            profile: a
+                .profile
+                .into_iter()
+                .map(|p| ProfilePoint {
+                    distance_m: p.distance_m,
+                    ele_m: p.ele_m,
+                })
+                .collect(),
         }
     }
 }
@@ -86,13 +150,11 @@ impl From<tracking::Stats> for ActivityStats {
 #[derive(uniffi::Object)]
 pub struct ActivityStore {
     store: Mutex<tracking::Store>,
-    /// La quota del terreno sotto i punti, dalle zone scaricate
     terrain: Mutex<Terrain>,
 }
 
 #[uniffi::export]
 impl ActivityStore {
-    /// offline_root: la cartella delle zone scaricate, con una sottocartella per versione
     #[uniffi::constructor]
     pub fn open(path: String, offline_root: String) -> Result<Arc<Self>, TrackingError> {
         Ok(Arc::new(ActivityStore {
@@ -122,10 +184,7 @@ impl ActivityStore {
             .collect())
     }
 
-    /// Salva i punti con la quota del terreno sotto ciascuno. Le zone si rileggono a ogni lotto:
-    /// una zona scaricata durante l'escursione vale subito per i punti successivi.
     pub fn add_points(&self, id: i64, points: Vec<RecordedPoint>) -> Result<(), TrackingError> {
-        // Prima il terreno, poi il database: i due lock non sono mai tenuti insieme
         let points: Vec<tracking::Point> = {
             let mut terrain = self.terrain();
             terrain.reload();
@@ -197,12 +256,11 @@ impl ActivityStore {
     }
 
     pub fn stats(&self, id: i64) -> Result<ActivityStats, TrackingError> {
-        let store = self.lock();
-        let activity = store.activity(id)?.ok_or(TrackingError::NotFound)?;
-        let points = store.points(id)?;
-        let pauses = store.pauses(id)?;
-        let pressure = store.pressure(id)?;
-        Ok(tracking::analyze(&activity, &points, &pauses, &pressure).into())
+        Ok(self.analysis(id)?.stats.into())
+    }
+
+    pub fn summary(&self, id: i64) -> Result<ActivitySummary, TrackingError> {
+        Ok(self.analysis(id)?.into())
     }
 
     pub fn rename(&self, id: i64, name: Option<String>) -> Result<(), TrackingError> {
@@ -219,6 +277,15 @@ impl ActivityStore {
         self.store
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    fn analysis(&self, id: i64) -> Result<tracking::Analysis, TrackingError> {
+        let store = self.lock();
+        let activity = store.activity(id)?.ok_or(TrackingError::NotFound)?;
+        let points = store.points(id)?;
+        let pauses = store.pauses(id)?;
+        let pressure = store.pressure(id)?;
+        Ok(tracking::analyze(&activity, &points, &pauses, &pressure))
     }
 
     fn terrain(&self) -> MutexGuard<'_, Terrain> {

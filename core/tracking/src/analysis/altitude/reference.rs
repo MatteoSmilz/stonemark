@@ -5,6 +5,7 @@ use crate::model::Point;
 pub fn reference(segment: &[Point]) -> Vec<Option<Sample>> {
     let gps = |p: &Point, offset: f64| {
         p.gps_ele_m.map(|ele_m| Sample {
+            time_ms: p.time_ms,
             ele_m: ele_m + offset,
             source: Source::Gps,
         })
@@ -17,6 +18,7 @@ pub fn reference(segment: &[Point]) -> Vec<Option<Sample>> {
     while i < segment.len() {
         if let Some(ele_m) = segment[i].terrain_ele_m {
             samples.push(Some(Sample {
+                time_ms: segment[i].time_ms,
                 ele_m,
                 source: Source::Terrain,
             }));

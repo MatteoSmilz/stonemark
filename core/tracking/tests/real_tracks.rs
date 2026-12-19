@@ -87,7 +87,7 @@ fn stats_of(points: &[Point]) -> Stats {
         ended_ms: Some(points.last().unwrap().time_ms),
         name: None,
     };
-    analyze(&activity, points, &[], &[])
+    analyze(&activity, points, &[], &[]).stats
 }
 
 fn tracks() -> Vec<PathBuf> {

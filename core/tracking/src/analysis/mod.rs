@@ -6,10 +6,15 @@ mod moving;
 mod smooth;
 mod thresholds;
 
+pub use altitude::Source as ElevationSource;
 pub use clean::clean;
 
 use crate::model::{Activity, Pause, Point, Pressure};
+use altitude::Sample;
+use distance::Step;
 use elevation::Elevation;
+
+const MAX_PROFILE_POINTS: usize = 300;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Stats {
@@ -20,6 +25,21 @@ pub struct Stats {
     pub loss_m: f64,
     pub max_ele_m: Option<f64>,
     pub min_ele_m: Option<f64>,
+    pub current_ele_m: Option<f64>,
+    pub current_source: Option<ElevationSource>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ProfilePoint {
+    pub distance_m: f64,
+    pub ele_m: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Analysis {
+    pub stats: Stats,
+    pub track: Vec<Vec<(f64, f64)>>,
+    pub profile: Vec<ProfilePoint>,
 }
 
 pub fn analyze(
@@ -27,32 +47,88 @@ pub fn analyze(
     points: &[Point],
     pauses: &[Pause],
     pressure: &[Pressure],
-) -> Stats {
+) -> Analysis {
     let segments = clean(points, pauses);
     let mut distance_m = 0.0;
     let mut moving_ms = 0;
     let mut climb = Elevation::empty();
+    let mut current: Option<Sample> = None;
+    let mut track = Vec::with_capacity(segments.len());
+    let mut profile = Vec::new();
     for segment in &segments {
-        let steps = distance::steps(&smooth::smooth(segment));
+        let smoothed = smooth::smooth(segment);
+        let steps = distance::steps(&smoothed);
+        track.push(
+            smoothed
+                .first()
+                .into_iter()
+                .chain(steps.iter().map(|step| &smoothed[step.to_index]))
+                .map(|p| (p.lat, p.lon))
+                .collect(),
+        );
+        let heights = elevation::smoothed(&altitude::altitudes(segment, pressure));
+        climb.add(elevation::from_samples(&heights));
+        profile.extend(profile_of(&steps, &heights, distance_m));
+        current = heights.last().copied().or(current);
         distance_m += steps.iter().map(|step| step.meters).sum::<f64>();
         moving_ms += moving::moving_ms(&steps);
-        climb.add(elevation::from_samples(&altitude::altitudes(
-            segment, pressure,
-        )));
     }
     let end_ms = activity
         .ended_ms
         .or_else(|| points.last().map(|p| p.time_ms))
         .unwrap_or(activity.started_ms);
-    Stats {
-        distance_m,
-        total_ms: (end_ms - activity.started_ms).max(0),
-        moving_ms,
-        gain_m: climb.gain_m,
-        loss_m: climb.loss_m,
-        max_ele_m: climb.max_m,
-        min_ele_m: climb.min_m,
+    Analysis {
+        stats: Stats {
+            distance_m,
+            total_ms: (end_ms - activity.started_ms).max(0),
+            moving_ms,
+            gain_m: climb.gain_m,
+            loss_m: climb.loss_m,
+            max_ele_m: climb.max_m,
+            min_ele_m: climb.min_m,
+            current_ele_m: current.map(|s| s.ele_m),
+            current_source: current.map(|s| s.source),
+        },
+        track,
+        profile: thin(profile),
     }
+}
+
+fn profile_of(steps: &[Step], heights: &[Sample], start_m: f64) -> Vec<ProfilePoint> {
+    let mut points = Vec::with_capacity(heights.len());
+    let mut walked_m = start_m;
+    let mut next = 0;
+    for height in heights {
+        while next < steps.len() && steps[next].to_ms <= height.time_ms {
+            walked_m += steps[next].meters;
+            next += 1;
+        }
+        let within_m = steps
+            .get(next)
+            .filter(|step| step.from_ms < height.time_ms)
+            .map_or(0.0, |step| {
+                step.meters * (height.time_ms - step.from_ms) as f64
+                    / (step.to_ms - step.from_ms) as f64
+            });
+        points.push(ProfilePoint {
+            distance_m: walked_m + within_m,
+            ele_m: height.ele_m,
+        });
+    }
+    points
+}
+
+fn thin(profile: Vec<ProfilePoint>) -> Vec<ProfilePoint> {
+    if profile.len() <= MAX_PROFILE_POINTS {
+        return profile;
+    }
+    let stride = profile.len().div_ceil(MAX_PROFILE_POINTS - 1);
+    let last = profile[profile.len() - 1];
+    let mut thinned: Vec<ProfilePoint> = profile.into_iter().step_by(stride).collect();
+    if thinned.last() != Some(&last) {
+        thinned.push(last);
+    }
+    thinned
 }
 
 #[cfg(test)]
@@ -130,7 +206,7 @@ mod tests {
             }
         }
 
-        fn stats(&self, pauses: &[Pause]) -> Stats {
+        fn analysis(&self, pauses: &[Pause]) -> Analysis {
             let activity = Activity {
                 id: 1,
                 started_ms: 0,
@@ -138,6 +214,10 @@ mod tests {
                 name: None,
             };
             analyze(&activity, &self.points, pauses, &self.pressure)
+        }
+
+        fn stats(&self, pauses: &[Pause]) -> Stats {
+            self.analysis(pauses).stats
         }
     }
 
@@ -359,5 +439,71 @@ mod tests {
         walk.go(300, 1.0, 0.0);
         let stats = walk.stats(&[]);
         assert!(stats.gain_m < 10.0 && stats.loss_m < 10.0, "{stats:?}");
+    }
+
+    #[test]
+    fn the_track_splits_at_pauses() {
+        let mut walk = Walk::new();
+        walk.go(300, 1.0, 0.0);
+        let pause = Pause {
+            start_ms: walk.time_ms,
+            end_ms: Some(walk.time_ms + 600_000),
+        };
+        walk.go(600, 3.5, 0.0);
+        walk.go(300, 1.0, 0.0);
+        let track = walk.analysis(&[pause]).track;
+        assert_eq!(track.len(), 2);
+        let north = |lat: f64| (lat - 45.5) * METERS_PER_DEGREE;
+        assert!(north(track[0][0].0).abs() < 5.0, "{:?}", track[0][0]);
+        assert!(close(north(track[1].last().unwrap().0), 2700.0, 0.01));
+    }
+
+    #[test]
+    fn the_profile_follows_distance_and_elevation() {
+        let mut walk = Walk::new();
+        walk.go(1500, 1.0, 0.2);
+        let pause = Pause {
+            start_ms: walk.time_ms,
+            end_ms: Some(walk.time_ms + 300_000),
+        };
+        walk.time_ms += 300_000;
+        walk.go(1500, 1.0, 0.2);
+        let analysis = walk.analysis(&[pause]);
+        let profile = &analysis.profile;
+        assert!(profile.len() <= MAX_PROFILE_POINTS, "{}", profile.len());
+        assert!(
+            profile
+                .windows(2)
+                .all(|w| w[1].distance_m >= w[0].distance_m)
+        );
+        let last = profile.last().unwrap();
+        assert!(
+            close(last.distance_m, analysis.stats.distance_m, 0.001),
+            "{last:?}"
+        );
+        assert_eq!(Some(last.ele_m), analysis.stats.current_ele_m);
+        assert!(close(last.ele_m, 1600.0, 0.01), "{last:?}");
+    }
+
+    #[test]
+    fn the_current_elevation_and_its_source() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.barometer = true;
+        walk.weather_hpa = 10.0;
+        walk.go(1000, 1.0, 0.2);
+        let stats = walk.stats(&[]);
+        assert_eq!(stats.current_source, Some(ElevationSource::Barometer));
+        assert!(
+            close(stats.current_ele_m.unwrap(), 1200.0, 0.005),
+            "{stats:?}"
+        );
+
+        let mut without = Walk::new();
+        without.go(100, 1.0, 0.0);
+        assert_eq!(
+            without.stats(&[]).current_source,
+            Some(ElevationSource::Gps)
+        );
     }
 }

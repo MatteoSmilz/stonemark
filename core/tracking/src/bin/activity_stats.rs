@@ -35,11 +35,11 @@ fn main() {
     );
     print(
         "con il barometro",
-        &analyze(&activity, &points, &pauses, &pressure),
+        &analyze(&activity, &points, &pauses, &pressure).stats,
     );
     print(
         "senza barometro",
-        &analyze(&activity, &points, &pauses, &[]),
+        &analyze(&activity, &points, &pauses, &[]).stats,
     );
 }
 

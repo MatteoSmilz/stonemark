@@ -28,6 +28,7 @@ impl Source {
 
 #[derive(Clone, Copy, Debug)]
 pub struct Sample {
+    pub time_ms: i64,
     pub ele_m: f64,
     pub source: Source,
 }
@@ -49,10 +50,13 @@ pub fn altitudes(segment: &[Point], pressure: &[Pressure]) -> Vec<Sample> {
             .count();
         let heights: Vec<f64> = baro[i..end].iter().flatten().map(|(h, _)| *h).collect();
         let offsets = barometer::offsets(&segment[i..end], &heights, &reference[i..end]);
-        samples.extend(heights.iter().zip(offsets).map(|(height, offset)| Sample {
-            ele_m: height + offset,
-            source: Source::Barometer,
-        }));
+        samples.extend(segment[i..end].iter().zip(&heights).zip(offsets).map(
+            |((p, height), offset)| Sample {
+                time_ms: p.time_ms,
+                ele_m: height + offset,
+                source: Source::Barometer,
+            },
+        ));
         i = end;
     }
     samples
