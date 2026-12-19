@@ -201,7 +201,8 @@ impl ActivityStore {
         let activity = store.activity(id)?.ok_or(TrackingError::NotFound)?;
         let points = store.points(id)?;
         let pauses = store.pauses(id)?;
-        Ok(tracking::analyze(&activity, &points, &pauses).into())
+        let pressure = store.pressure(id)?;
+        Ok(tracking::analyze(&activity, &points, &pauses, &pressure).into())
     }
 
     pub fn rename(&self, id: i64, name: Option<String>) -> Result<(), TrackingError> {

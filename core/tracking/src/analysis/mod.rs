@@ -8,7 +8,7 @@ mod thresholds;
 
 pub use clean::clean;
 
-use crate::model::{Activity, Pause, Point};
+use crate::model::{Activity, Pause, Point, Pressure};
 use elevation::Elevation;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -22,7 +22,12 @@ pub struct Stats {
     pub min_ele_m: Option<f64>,
 }
 
-pub fn analyze(activity: &Activity, points: &[Point], pauses: &[Pause]) -> Stats {
+pub fn analyze(
+    activity: &Activity,
+    points: &[Point],
+    pauses: &[Pause],
+    pressure: &[Pressure],
+) -> Stats {
     let segments = clean(points, pauses);
     let mut distance_m = 0.0;
     let mut moving_ms = 0;
@@ -31,8 +36,9 @@ pub fn analyze(activity: &Activity, points: &[Point], pauses: &[Pause]) -> Stats
         let steps = distance::steps(&smooth::smooth(segment));
         distance_m += steps.iter().map(|step| step.meters).sum::<f64>();
         moving_ms += moving::moving_ms(&steps);
-        // Il dislivello di ogni tratto da solo: tra due tratti la quota può cambiare senza camminare
-        climb.add(elevation::from_samples(&altitude::altitudes(segment)));
+        climb.add(elevation::from_samples(&altitude::altitudes(
+            segment, pressure,
+        )));
     }
     let end_ms = activity
         .ended_ms
@@ -51,28 +57,37 @@ pub fn analyze(activity: &Activity, points: &[Point], pauses: &[Pause]) -> Stats
 
 #[cfg(test)]
 mod tests {
+    use super::altitude::pressure_at;
     use super::*;
 
     const METERS_PER_DEGREE: f64 = 111_195.0;
 
     struct Walk {
         points: Vec<Point>,
+        pressure: Vec<Pressure>,
         time_ms: i64,
         north_m: f64,
         ele_m: f64,
         gps_offset_m: f64,
         terrain: bool,
+        barometer: bool,
+        weather_hpa: f64,
+        drift_hpa_per_h: f64,
     }
 
     impl Walk {
         fn new() -> Walk {
             Walk {
                 points: Vec::new(),
+                pressure: Vec::new(),
                 time_ms: 0,
                 north_m: 0.0,
                 ele_m: 1000.0,
                 gps_offset_m: 0.0,
                 terrain: false,
+                barometer: false,
+                weather_hpa: 0.0,
+                drift_hpa_per_h: 0.0,
             }
         }
 
@@ -102,6 +117,17 @@ mod tests {
                 speed_mps: None,
                 terrain_ele_m: self.terrain.then(|| self.ele_m + (i * 1.3).sin()),
             });
+            if self.barometer && self.time_ms % 5000 == 0 {
+                let hours = self.time_ms as f64 / 3_600_000.0;
+                self.pressure.push(Pressure {
+                    time_ms: self.time_ms,
+                    // 0,03 hPa di rumore: circa 25 cm
+                    hpa: pressure_at(self.ele_m)
+                        + self.weather_hpa
+                        + self.drift_hpa_per_h * hours
+                        + 0.03 * (i * 2.3).sin(),
+                });
+            }
         }
 
         fn stats(&self, pauses: &[Pause]) -> Stats {
@@ -111,7 +137,7 @@ mod tests {
                 ended_ms: Some(self.time_ms),
                 name: None,
             };
-            analyze(&activity, &self.points, pauses)
+            analyze(&activity, &self.points, pauses, &self.pressure)
         }
     }
 
@@ -267,5 +293,44 @@ mod tests {
         let stats = walk.stats(&[]);
         assert!(close(stats.gain_m, 360.0, 0.05), "{stats:?}");
         assert!(stats.loss_m < 10.0, "{stats:?}");
+    }
+
+    #[test]
+    fn the_barometer_counts_small_ups_and_downs() {
+        let mut walk = Walk::new();
+        walk.barometer = true;
+        for _ in 0..10 {
+            walk.go(60, 1.0, 4.0 / 60.0);
+            walk.go(60, 1.0, -4.0 / 60.0);
+        }
+        let stats = walk.stats(&[]);
+        assert!(close(stats.gain_m, 40.0, 0.2), "{stats:?}");
+        assert!(close(stats.loss_m, 40.0, 0.2), "{stats:?}");
+    }
+
+    #[test]
+    fn a_weather_change_is_not_a_climb() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.barometer = true;
+        walk.drift_hpa_per_h = -1.5;
+        walk.go(7200, 1.0, 0.0);
+        let stats = walk.stats(&[]);
+        assert!(stats.gain_m < 8.0, "{stats:?}");
+        assert!(stats.loss_m < 8.0, "{stats:?}");
+    }
+
+    #[test]
+    fn the_barometer_is_anchored_to_the_terrain() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.barometer = true;
+        walk.gps_offset_m = -47.0;
+        walk.weather_hpa = 10.0;
+        walk.go(3000, 1.0, 0.2);
+        let stats = walk.stats(&[]);
+        assert!(close(stats.gain_m, 600.0, 0.03), "{stats:?}");
+        assert!(stats.loss_m < 5.0, "{stats:?}");
+        assert!(close(stats.min_ele_m.unwrap(), 1000.0, 0.01), "{stats:?}");
     }
 }
