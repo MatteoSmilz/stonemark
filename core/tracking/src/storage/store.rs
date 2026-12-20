@@ -12,6 +12,18 @@ pub struct Store {
 
 const ACTIVITY_COLUMNS: &str = "id, started_ms, ended_ms, name";
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SavedTotals {
+    pub version: i64,
+    pub totals: Totals,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct StoredActivity {
+    pub activity: Activity,
+    pub saved: Option<SavedTotals>,
+}
+
 impl Store {
     pub fn open(path: impl AsRef<Path>) -> Result<Store> {
         let mut conn = Connection::open(path)?;
@@ -56,7 +68,7 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    pub fn history(&self) -> Result<Vec<(Activity, Option<(i64, Totals)>)>> {
+    pub fn history(&self) -> Result<Vec<StoredActivity>> {
         let mut statement = self.conn.prepare(
             "SELECT id, started_ms, ended_ms, name,
                     distance_m, moving_ms, gain_m, loss_m, min_ele_m, max_ele_m, stats_version
@@ -66,9 +78,9 @@ impl Store {
             let activity = activity(row)?;
             let saved = match row.get::<_, Option<i64>>(10)? {
                 None => None,
-                Some(version) => Some((
+                Some(version) => Some(SavedTotals {
                     version,
-                    Totals {
+                    totals: Totals {
                         distance_m: row.get(4)?,
                         total_ms: activity.ended_ms.unwrap_or(activity.started_ms)
                             - activity.started_ms,
@@ -78,9 +90,9 @@ impl Store {
                         min_ele_m: row.get(8)?,
                         max_ele_m: row.get(9)?,
                     },
-                )),
+                }),
             };
-            Ok((activity, saved))
+            Ok(StoredActivity { activity, saved })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
@@ -545,8 +557,8 @@ mod tests {
 
         let history = store.history().unwrap();
         assert_eq!(history.len(), 1);
-        assert_eq!(history[0].0.id, finished);
-        assert_eq!(history[0].1, Some((7, totals)));
+        assert_eq!(history[0].activity.id, finished);
+        assert_eq!(history[0].saved, Some(SavedTotals { version: 7, totals }));
         assert!(matches!(
             store.save_totals(finished + 9, &totals, 7),
             Err(Error::NotFound(_))

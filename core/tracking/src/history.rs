@@ -1,7 +1,7 @@
 use crate::analysis::{Stats, analyze};
 use crate::error::Result;
 use crate::model::{Activity, Totals};
-use crate::storage::Store;
+use crate::storage::{SavedTotals, Store, StoredActivity};
 
 pub const ANALYSIS_VERSION: i64 = 1;
 
@@ -13,9 +13,9 @@ pub struct Entry {
 
 pub fn history(store: &mut Store) -> Result<Vec<Entry>> {
     let mut entries = Vec::new();
-    for (activity, saved) in store.history()? {
+    for StoredActivity { activity, saved } in store.history()? {
         let totals = match saved {
-            Some((version, totals)) if version == ANALYSIS_VERSION => totals,
+            Some(SavedTotals { version, totals }) if version == ANALYSIS_VERSION => totals,
             _ => summarize(store, &activity)?,
         };
         entries.push(Entry { activity, totals });
@@ -87,8 +87,8 @@ mod tests {
         let entries = history(&mut store).unwrap();
         assert_eq!(entries.len(), 1);
         assert!(entries[0].totals.distance_m > 250.0, "{:?}", entries[0]);
-        let saved = store.history().unwrap()[0].1;
-        assert_eq!(saved.map(|(version, _)| version), Some(ANALYSIS_VERSION));
+        let saved = store.history().unwrap()[0].saved;
+        assert_eq!(saved.map(|s| s.version), Some(ANALYSIS_VERSION));
 
         let stale = Totals {
             distance_m: 0.0,

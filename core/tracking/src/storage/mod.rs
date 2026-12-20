@@ -1,4 +1,4 @@
 mod schema;
 mod store;
 
-pub use store::Store;
+pub use store::{SavedTotals, Store, StoredActivity};
