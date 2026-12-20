@@ -28,3 +28,14 @@ pub struct Pause {
     pub start_ms: i64,
     pub end_ms: Option<i64>,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Totals {
+    pub distance_m: f64,
+    pub total_ms: i64,
+    pub moving_ms: i64,
+    pub gain_m: f64,
+    pub loss_m: f64,
+    pub min_ele_m: Option<f64>,
+    pub max_ele_m: Option<f64>,
+}

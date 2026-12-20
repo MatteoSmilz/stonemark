@@ -5,6 +5,7 @@ use crate::error::{Error, Result};
 const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/0001_activities.sql"),
     include_str!("../../migrations/0002_terrain_elevation.sql"),
+    include_str!("../../migrations/0003_activity_totals.sql"),
 ];
 
 pub const VERSION: i64 = MIGRATIONS.len() as i64;

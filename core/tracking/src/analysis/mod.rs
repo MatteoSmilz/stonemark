@@ -94,6 +94,33 @@ pub fn analyze(
     }
 }
 
+pub fn elevated_segments(
+    points: &[Point],
+    pauses: &[Pause],
+    pressure: &[Pressure],
+) -> Vec<Vec<(Point, Option<f64>)>> {
+    clean(points, pauses)
+        .into_iter()
+        .map(|segment| {
+            let heights = elevation::smoothed(&altitude::altitudes(&segment, pressure));
+            let mut next = 0;
+            segment
+                .into_iter()
+                .map(|point| {
+                    while next < heights.len() && heights[next].time_ms < point.time_ms {
+                        next += 1;
+                    }
+                    let ele = heights
+                        .get(next)
+                        .filter(|h| h.time_ms == point.time_ms)
+                        .map(|h| h.ele_m);
+                    (point, ele)
+                })
+                .collect()
+        })
+        .collect()
+}
+
 fn profile_of(steps: &[Step], heights: &[Sample], start_m: f64) -> Vec<ProfilePoint> {
     let mut points = Vec::with_capacity(heights.len());
     let mut walked_m = start_m;
@@ -505,5 +532,19 @@ mod tests {
             without.stats(&[]).current_source,
             Some(ElevationSource::Gps)
         );
+    }
+
+    #[test]
+    fn exported_points_carry_the_combined_elevation() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.gps_offset_m = -47.0;
+        walk.go(600, 1.0, 0.2);
+        let segments = elevated_segments(&walk.points, &[], &walk.pressure);
+        assert_eq!(segments.len(), 1);
+        assert_eq!(segments[0].len(), walk.points.len());
+        assert!(segments[0].iter().all(|(_, ele)| ele.is_some()));
+        let last = segments[0].last().unwrap().1.unwrap();
+        assert!(close(last, 1120.0, 0.005), "{last}");
     }
 }

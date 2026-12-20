@@ -37,6 +37,34 @@ pub struct ActivityInfo {
 }
 
 #[derive(uniffi::Record)]
+pub struct ActivityEntry {
+    pub info: ActivityInfo,
+    pub distance_m: f64,
+    pub total_ms: i64,
+    pub moving_ms: i64,
+    pub gain_m: f64,
+    pub loss_m: f64,
+    pub min_ele_m: Option<f64>,
+    pub max_ele_m: Option<f64>,
+}
+
+impl From<tracking::Entry> for ActivityEntry {
+    fn from(entry: tracking::Entry) -> Self {
+        let t = entry.totals;
+        ActivityEntry {
+            info: entry.activity.into(),
+            distance_m: t.distance_m,
+            total_ms: t.total_ms,
+            moving_ms: t.moving_ms,
+            gain_m: t.gain_m,
+            loss_m: t.loss_m,
+            min_ele_m: t.min_ele_m,
+            max_ele_m: t.max_ele_m,
+        }
+    }
+}
+
+#[derive(uniffi::Record)]
 pub struct RecordedPoint {
     pub time_ms: i64,
     pub lat: f64,
@@ -225,7 +253,12 @@ impl ActivityStore {
             };
             self.lock().set_terrain(id, &heights)?;
         }
-        Ok(self.lock().finish(id, ended_ms)?)
+        let mut store = self.lock();
+        store.finish(id, ended_ms)?;
+        if let Some(activity) = store.activity(id)? {
+            let _ = tracking::summarize(&mut store, &activity);
+        }
+        Ok(())
     }
 
     pub fn points(&self, id: i64) -> Result<Vec<RecordedPoint>, TrackingError> {
@@ -269,6 +302,25 @@ impl ActivityStore {
 
     pub fn delete(&self, id: i64) -> Result<(), TrackingError> {
         Ok(self.lock().delete(id)?)
+    }
+
+    pub fn history(&self) -> Result<Vec<ActivityEntry>, TrackingError> {
+        let mut store = self.lock();
+        Ok(tracking::history(&mut store)?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    pub fn gpx(&self, id: i64, name: String) -> Result<String, TrackingError> {
+        let store = self.lock();
+        let activity = store.activity(id)?.ok_or(TrackingError::NotFound)?;
+        let segments = tracking::elevated_segments(
+            &store.points(id)?,
+            &store.pauses(id)?,
+            &store.pressure(id)?,
+        );
+        Ok(tracking::gpx(&name, activity.started_ms, &segments))
     }
 }
 

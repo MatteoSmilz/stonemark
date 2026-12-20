@@ -4,7 +4,7 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::schema;
 use crate::error::{Error, Result};
-use crate::model::{Activity, Pause, Point, Pressure};
+use crate::model::{Activity, Pause, Point, Pressure, Totals};
 
 pub struct Store {
     conn: Connection,
@@ -54,6 +54,57 @@ impl Store {
         let mut statement = self.conn.prepare(&sql)?;
         let rows = statement.query_map([], activity)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn history(&self) -> Result<Vec<(Activity, Option<(i64, Totals)>)>> {
+        let mut statement = self.conn.prepare(
+            "SELECT id, started_ms, ended_ms, name,
+                    distance_m, moving_ms, gain_m, loss_m, min_ele_m, max_ele_m, stats_version
+             FROM activity WHERE ended_ms IS NOT NULL ORDER BY started_ms DESC",
+        )?;
+        let rows = statement.query_map([], |row| {
+            let activity = activity(row)?;
+            let saved = match row.get::<_, Option<i64>>(10)? {
+                None => None,
+                Some(version) => Some((
+                    version,
+                    Totals {
+                        distance_m: row.get(4)?,
+                        total_ms: activity.ended_ms.unwrap_or(activity.started_ms)
+                            - activity.started_ms,
+                        moving_ms: row.get(5)?,
+                        gain_m: row.get(6)?,
+                        loss_m: row.get(7)?,
+                        min_ele_m: row.get(8)?,
+                        max_ele_m: row.get(9)?,
+                    },
+                )),
+            };
+            Ok((activity, saved))
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn save_totals(&mut self, id: i64, totals: &Totals, version: i64) -> Result<()> {
+        let changed = self.conn.execute(
+            "UPDATE activity SET distance_m = ?2, moving_ms = ?3, gain_m = ?4, loss_m = ?5,
+                                 min_ele_m = ?6, max_ele_m = ?7, stats_version = ?8
+             WHERE id = ?1",
+            params![
+                id,
+                totals.distance_m,
+                totals.moving_ms,
+                totals.gain_m,
+                totals.loss_m,
+                totals.min_ele_m,
+                totals.max_ele_m,
+                version
+            ],
+        )?;
+        if changed == 0 {
+            return Err(Error::NotFound(id));
+        }
+        Ok(())
     }
 
     pub fn add_points(&mut self, id: i64, points: &[Point]) -> Result<()> {
@@ -473,5 +524,32 @@ mod tests {
             .map(|p| p.terrain_ele_m)
             .collect();
         assert_eq!(stored, [Some(1487.5), Some(1490.0), None]);
+    }
+
+    #[test]
+    fn totals_are_saved_with_their_version_and_only_finished_activities_are_listed() {
+        let mut store = Store::open(database("totals")).unwrap();
+        let finished = store.start(0).unwrap();
+        store.finish(finished, 60_000).unwrap();
+        let totals = Totals {
+            distance_m: 1234.0,
+            total_ms: 60_000,
+            moving_ms: 50_000,
+            gain_m: 120.0,
+            loss_m: 80.0,
+            min_ele_m: Some(1000.0),
+            max_ele_m: None,
+        };
+        store.save_totals(finished, &totals, 7).unwrap();
+        store.start(100_000).unwrap();
+
+        let history = store.history().unwrap();
+        assert_eq!(history.len(), 1);
+        assert_eq!(history[0].0.id, finished);
+        assert_eq!(history[0].1, Some((7, totals)));
+        assert!(matches!(
+            store.save_totals(finished + 9, &totals, 7),
+            Err(Error::NotFound(_))
+        ));
     }
 }
