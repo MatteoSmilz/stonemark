@@ -39,12 +39,58 @@ Bozze delle schermate: `docs/design/mockups/recording.webp` e `activity-summary.
   secondo o più veloce, per provare tutto il resto senza uscire.
 - [x] 4. **Servizio in primo piano**: `LocationManager` con il batching, la notifica con il tempo e la
   distanza, la ripresa dopo che il processo è stato chiuso.
-- [ ] 5. **Barometro e quota**: lettura a gruppi, taratura con le curve, quota combinata. Caso di prova:
-  la traccia OSM 12546686, con la quota GPS bloccata a gradini, oggi dà 571 m di salita con 245 m tra
-  la quota minima e la massima; con la quota dalle curve deve scendere a un valore plausibile.
-- [ ] 6. **Schermata di registrazione**: la traccia sulla mappa, i dati principali, pausa e fine.
-- [ ] 7. **Storico e riepilogo**: l'elenco delle attività, il riepilogo con la traccia, il profilo
-  altimetrico e le statistiche; esportazione GPX.
+- [x] 5. **Quota**: la quota di ogni punto dalla fonte migliore disponibile, e un dislivello che
+  conta solo i movimenti veri.
+  - [x] 5a. **Barometro**: la pressione letta una volta al secondo e salvata come media ogni 5 s,
+    con il batching a schermo spento. Dà la forma del profilo, agganciata al terreno (o al GPS) con
+    la mediana su una finestra mobile di 20 minuti, che insegue la deriva del tempo atmosferico. Si
+    divide in pezzi continui ai buchi e ai salti impossibili (oltre 15 m/s): ogni pezzo si aggancia
+    da solo, così un sensore azzerato o una registrazione interrotta non aggiungono dislivello.
+    Soglia 3 m. Provato solo sull'emulatore (`just replay` con `--weather` e `--drift`): da
+    verificare su un telefono con il barometro.
+  - [x] 5b. **Quote nella pipeline**: `elevation.pmtiles` (Terrain-RGB, zoom 4–13) pubblicato con
+    le zone.
+  - [x] 5c. **Quota del terreno nei punti**: il core legge i tasselli delle zone scaricate
+    (interpolazione tra quattro pixel) e salva la quota sotto ogni punto. Alla fine dell'attività
+    riempie i punti registrati prima di scaricare la zona.
+  - [x] 5d. **Quota combinata**: il terreno dove c'è; nei buchi, il GPS agganciato al terreno senza
+    gradini; senza terreno, il GPS. Soglie 5 m (terreno) e 10 m (GPS), dislivello calcolato tratto
+    per tratto.
+
+  Nel frattempo: i salti di posizione che restano dividono la traccia invece di contare (e una
+  partenza sbagliata sotto i 2 minuti si butta); il dislivello si conta con l'isteresi sugli
+  estremi, non più a gradini.
+
+  Confronto con Kompass su quattro tracce delle Dolomiti: salita tra −13% e +9%, senza una direzione
+  fissa. Su Popera il terreno dà la cima giusta (3041 m, vetta 3046) dove Kompass, che media le
+  quote su 7 punti, si ferma a 2949.
+
+  Limite noto: su pareti e ferrate la quota del terreno può sbagliare di 10–20 m, perché l'errore
+  orizzontale del GPS la fa leggere nel punto sbagliato del pendio. Lì aiuta il barometro.
+- [x] 6. **Schermata di registrazione**: la registrazione vive sulla mappa. Un pulsante la fa
+  partire (posizione precisa, poi notifiche); un pannello mostra tempo, distanza, salita e quota
+  attuale con la sua fonte, discesa, tempo in movimento e velocità media, il profilo altimetrico,
+  pausa/riprendi e termina con conferma. Il pannello si riduce a tempo, distanza e salita. La
+  traccia, la stessa da cui si misura la distanza, è disegnata sopra i sentieri e sotto i nomi.
+  - [x] 6a. **Core**: `summary` con statistiche, traccia e profilo da una sola analisi; quota
+    attuale e sua fonte.
+  - [x] 6b. **Mappa**: la traccia, il pulsante e i permessi.
+  - [x] 6c. **Pannello**.
+  - [x] 6d. **Prova completa**: replay, app nascosta, processo ucciso a metà.
+
+  Proporzioni e spaziature rispetto al concept: nella rifinitura dell'interfaccia.
+- [x] 7. **Storico e riepilogo**: una barra a schede (Mappa, Attività) sempre presente sulle
+  schermate principali; l'elenco delle attività per mese, con la registrazione in corso in cima; il
+  riepilogo con mappa della traccia (partenza e arrivo), statistiche, velocità di salita e discesa,
+  soste, punto più alto, parziali per chilometro, tempo dei cartelli (DIN 33466) e profilo; rinomina,
+  eliminazione ed esportazione GPX. Dopo "Termina" si apre il riepilogo.
+  - [x] 7a. **Core**: statistiche salvate con la versione dell'analisi (si ricalcolano se
+    cambia), GPX 1.1 con un tratto per pezzo pulito e la quota combinata.
+  - [x] 7b. **Elenco e navigazione**.
+  - [x] 7c. **Riepilogo**.
+  - [x] 7d. **Condivisione del GPX**.
+
+  Rimandati (issue): profilo interattivo, nomi dei luoghi, pendenza massima.
 - [ ] 8. **Prove sul telefono**: la frequenza dei punti (vedi Misure), un'escursione intera con lo
   schermo spento, il consumo di batteria.
 

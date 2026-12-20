@@ -1,6 +1,9 @@
 package io.github.matteosmilz.stonemark.tracking.history
 
 import android.util.Log
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +79,20 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit) {
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
 
+    val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(GpxExport.MIME)) { uri ->
+        val ready = loaded as? Loaded.Ready
+        if (uri == null || ready == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                GpxExport.save(context, uri, id, activityTitle(ready.info))
+                Toast.makeText(context, "Traccia salvata", Toast.LENGTH_SHORT).show()
+            } catch (error: Exception) {
+                Log.e(TAG, "Salvataggio dell'attività $id non riuscito", error)
+                Toast.makeText(context, "Salvataggio non riuscito", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     val shown = loaded
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Header(
@@ -82,6 +101,20 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit) {
             onBack = onBack,
             onRename = { renaming = true },
             onDelete = { deleting = true },
+            onShare = {
+                val ready = shown as? Loaded.Ready ?: return@Header
+                scope.launch {
+                    try {
+                        GpxExport.share(context, id, activityTitle(ready.info))
+                    } catch (error: TrackingException) {
+                        Log.e(TAG, "Esportazione dell'attività $id non riuscita", error)
+                        Toast.makeText(context, "Esportazione non riuscita", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+            onSave = {
+                (shown as? Loaded.Ready)?.let { saveAs.launch(GpxExport.fileName(activityTitle(it.info)))}
+            }
         )
         when (shown) {
             Loaded.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -125,7 +158,7 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Header(title: String, actions: Boolean, onBack: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+private fun Header(title: String, actions: Boolean, onBack: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Spacing.xs, vertical = Spacing.xs),
@@ -139,8 +172,29 @@ private fun Header(title: String, actions: Boolean, onBack: () -> Unit, onRename
             modifier = Modifier.weight(1f),
         )
         if (actions) {
+            ExportMenu(onShare = onShare, onSave = onSave)
             IconButton(onClick = onRename) { Icon(StonemarkIcons.Edit, contentDescription = "Rinomina") }
             IconButton(onClick = onDelete) { Icon(StonemarkIcons.Delete, contentDescription = "Elimina") }
+        }
+    }
+}
+
+@Composable
+private fun ExportMenu(onShare: () -> Unit, onSave: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(StonemarkIcons.Share, contentDescription = "Esporta la traccia in GPX")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text("Condividi…") }, onClick = {
+                open = false
+                onShare()
+            })
+            DropdownMenuItem(text = { Text("Salva nel telefono…") }, onClick = {
+                open = false
+                onSave()
+            })
         }
     }
 }
