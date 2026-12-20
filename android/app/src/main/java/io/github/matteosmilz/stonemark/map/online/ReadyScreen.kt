@@ -61,10 +61,10 @@ import io.github.matteosmilz.stonemark.search.SearchMarker
 import io.github.matteosmilz.stonemark.search.SearchService
 import io.github.matteosmilz.stonemark.tracking.Recording
 import io.github.matteosmilz.stonemark.tracking.RecordingState
-import io.github.matteosmilz.stonemark.tracking.screen.RecordButton
-import io.github.matteosmilz.stonemark.tracking.screen.RecordingBadge
-import io.github.matteosmilz.stonemark.tracking.screen.RecordingPanel
-import io.github.matteosmilz.stonemark.tracking.screen.TrackLine
+import io.github.matteosmilz.stonemark.tracking.record.RecordButton
+import io.github.matteosmilz.stonemark.tracking.record.RecordingBadge
+import io.github.matteosmilz.stonemark.tracking.record.RecordingPanel
+import io.github.matteosmilz.stonemark.tracking.ui.TrackLine
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import kotlinx.coroutines.delay

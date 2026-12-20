@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking
+package io.github.matteosmilz.stonemark.tracking.service
 
 import android.app.Service
 import android.content.Context
@@ -14,6 +14,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import io.github.matteosmilz.stonemark.tracking.Activities
+import io.github.matteosmilz.stonemark.tracking.Recording
+import io.github.matteosmilz.stonemark.tracking.RecordingState
 import java.util.concurrent.Executors
 import uniffi.stonemark_ffi.ActivityInfo
 import uniffi.stonemark_ffi.PressureSample

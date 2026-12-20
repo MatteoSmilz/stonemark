@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking
+package io.github.matteosmilz.stonemark.tracking.service
 
 import android.app.Notification
 import android.app.NotificationChannel

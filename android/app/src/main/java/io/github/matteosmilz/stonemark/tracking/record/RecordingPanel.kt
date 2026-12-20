@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking.screen
+package io.github.matteosmilz.stonemark.tracking.record
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -30,6 +30,16 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.github.matteosmilz.stonemark.tracking.RecordingState
+import io.github.matteosmilz.stonemark.tracking.ui.ElevationProfile
+import io.github.matteosmilz.stonemark.tracking.ui.NONE
+import io.github.matteosmilz.stonemark.tracking.ui.SourceChip
+import io.github.matteosmilz.stonemark.tracking.ui.StatCard
+import io.github.matteosmilz.stonemark.tracking.ui.clock
+import io.github.matteosmilz.stonemark.tracking.ui.hoursMinutes
+import io.github.matteosmilz.stonemark.tracking.ui.kilometers
+import io.github.matteosmilz.stonemark.tracking.ui.meters
+import io.github.matteosmilz.stonemark.tracking.ui.rememberElapsedMs
+import io.github.matteosmilz.stonemark.tracking.ui.speed
 import io.github.matteosmilz.stonemark.ui.theme.BottomSheetShape
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 
@@ -74,7 +84,12 @@ fun RecordingPanel(
                     StatCard(distance, "km", "Distanza", Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    StatCard(meters(stats.gainM.takeIf { distance != NONE }), "m", "Salita", Modifier.weight(1f))
+                    StatCard(
+                        meters(stats.gainM.takeIf { distance != NONE }),
+                        "m",
+                        "Salita",
+                        Modifier.weight(1f)
+                    )
                     StatCard(
                         meters(stats.currentEleM),
                         "m",
@@ -97,7 +112,13 @@ fun RecordingPanel(
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     StatCard(clock(elapsedMs), "", "Tempo", Modifier.weight(1.3f), compact = true)
                     StatCard(distance, "km", "Distanza", Modifier.weight(1f), compact = true)
-                    StatCard(meters(stats.gainM.takeIf { distance != NONE }), "m", "Salita", Modifier.weight(1f), compact = true)
+                    StatCard(
+                        meters(stats.gainM.takeIf { distance != NONE }),
+                        "m",
+                        "Salita",
+                        Modifier.weight(1f),
+                        compact = true
+                    )
                 }
             }
             RecordingControls(state.paused, onPause, onResume, onFinish)

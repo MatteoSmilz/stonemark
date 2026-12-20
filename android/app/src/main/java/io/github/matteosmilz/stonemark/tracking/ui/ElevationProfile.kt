@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking.screen
+package io.github.matteosmilz.stonemark.tracking.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column

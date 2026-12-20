@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking.screen
+package io.github.matteosmilz.stonemark.tracking.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

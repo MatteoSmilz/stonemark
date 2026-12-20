@@ -26,7 +26,7 @@
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
         <service
-            android:name=".tracking.RecordingService"
+            android:name=".tracking.service.RecordingService"
             android:exported="false"
             android:foregroundServiceType="location" />
         <activity

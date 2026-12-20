@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking.screen
+package io.github.matteosmilz.stonemark.tracking.record
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement

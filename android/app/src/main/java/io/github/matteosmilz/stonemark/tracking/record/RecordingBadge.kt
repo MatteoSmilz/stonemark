@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking.screen
+package io.github.matteosmilz.stonemark.tracking.record
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat

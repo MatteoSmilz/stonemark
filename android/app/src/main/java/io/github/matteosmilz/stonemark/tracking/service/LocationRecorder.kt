@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking
+package io.github.matteosmilz.stonemark.tracking.service
 
 import android.annotation.SuppressLint
 import android.content.Context

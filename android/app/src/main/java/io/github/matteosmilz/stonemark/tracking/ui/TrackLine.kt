@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking.screen
+package io.github.matteosmilz.stonemark.tracking.ui
 
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property

@@ -1,4 +1,4 @@
-package io.github.matteosmilz.stonemark.tracking.screen
+package io.github.matteosmilz.stonemark.tracking.record
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
