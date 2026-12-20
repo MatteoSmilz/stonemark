@@ -26,3 +26,4 @@ phone
 globe
 external-link
 footprints
+play
