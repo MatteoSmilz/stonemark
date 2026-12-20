@@ -25,5 +25,6 @@ object StonemarkIcons {
     val Photo: Painter @Composable get() = painterResource(R.drawable.ic_image)
 
     val Pause: Painter @Composable get() = painterResource(R.drawable.ic_pause)
+    val Play: Painter @Composable get() = painterResource(R.drawable.ic_play)
     val Stop: Painter @Composable get() = painterResource(R.drawable.ic_square)
 }

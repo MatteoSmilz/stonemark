@@ -5,8 +5,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -29,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -58,6 +62,8 @@ import io.github.matteosmilz.stonemark.search.SearchService
 import io.github.matteosmilz.stonemark.tracking.Recording
 import io.github.matteosmilz.stonemark.tracking.RecordingState
 import io.github.matteosmilz.stonemark.tracking.screen.RecordButton
+import io.github.matteosmilz.stonemark.tracking.screen.RecordingBadge
+import io.github.matteosmilz.stonemark.tracking.screen.RecordingPanel
 import io.github.matteosmilz.stonemark.tracking.screen.TrackLine
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
@@ -76,6 +82,7 @@ internal fun ReadyScreen(
     onOpenOfflineMaps: () -> Unit,
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     var map by remember(state) { mutableStateOf<MapController?>(null) }
     var cameraNow by remember { mutableStateOf<CameraPosition?>(null) }
@@ -85,11 +92,14 @@ internal fun ReadyScreen(
     var follow by remember { mutableStateOf(Follow.Off) }
     var place by remember { mutableStateOf<Place?>(null) }
     val recording by Recording.state.collectAsState()
+    val active = recording as? RecordingState.Active
+    var panelHeight by remember { mutableStateOf(0.dp) }
+    val bottomSpace = if (active != null) panelHeight else 0.dp
     val locationColor = StonemarkTheme.colors.location.toArgb()
     val trackColor = StonemarkTheme.colors.track.toArgb()
     val markerColor = MaterialTheme.colorScheme.tertiary.toArgb()
     val markerHalo = MaterialTheme.colorScheme.surface.toArgb()
-    val tapRadius = with(LocalDensity.current) { TAP_RADIUS.toPx() }
+    val tapRadius = with(density) { TAP_RADIUS.toPx() }
     val location = rememberLocationAccess(onGranted = { follow = Follow.Position })
     val notifications = rememberNotificationAccess(
         title = "La registrazione",
@@ -131,6 +141,12 @@ internal fun ReadyScreen(
             is RecordingState.Active -> TrackLine.show(current, shown.summary.track, trackColor, markerHalo)
             RecordingState.Idle -> TrackLine.clear(current)
         }
+    }
+
+    LaunchedEffect(map, bottomSpace) {
+        val current = map ?: return@LaunchedEffect
+        val bottom = with(density) { bottomSpace.toPx() }.toDouble()
+        current.moveCamera(CameraUpdateFactory.paddingTo(0.0, 0.0, 0.0, bottom))
     }
 
     DisposableEffect(map) {
@@ -201,13 +217,18 @@ internal fun ReadyScreen(
         MapOverlay(
             camera = cameraNow,
             attribution = state.catalog.attribution,
+            modifier = if (active != null) {
+                Modifier.padding(bottom = bottomSpace).consumeWindowInsets(WindowInsets.navigationBars)
+            } else {
+                Modifier
+            },
             buttons = {
                 MapButtons(
                     bearing = cameraNow?.bearing ?: 0.0,
                     follow = follow,
                     location = location,
                     updateAvailable = state.needsUpdate,
-                    recording = recording is RecordingState.Active,
+                    recording = active != null,
                     onNorth = { map?.animateCamera(CameraUpdateFactory.bearingTo(0.0)) },
                     onLayers = { showLayers = true },
                     onFollow = { follow = follow.next() },
@@ -215,10 +236,10 @@ internal fun ReadyScreen(
                 )
             },
         ) {
-            if (searching) {
-                SearchBox(service, map, onPick = { place = Place.from(it) }, onClose = { searching = false })
-            } else {
-                SearchBar(onClick = {
+            when {
+                active != null -> Box(Modifier.fillMaxWidth()) { RecordingBadge(active.paused) }
+                searching -> SearchBox(service, map, onPick = { place = Place.from(it) }, onClose = { searching = false })
+                else -> SearchBar(onClick = {
                     place = null
                     map?.let(SearchMarker::clear)
                     searching = true
@@ -231,6 +252,17 @@ internal fun ReadyScreen(
                 )
             }
         }
+        active?.let { shown ->
+            RecordingPanel(
+                state = shown,
+                onPause = { Recording.pause(context) },
+                onResume = { Recording.resume(context) },
+                onFinish = { Recording.finish(context) },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { panelHeight = with(density) { it.height.toDp() } },
+            )
+        }
         place?.let { shown ->
             PlacePanel(
                 place = shown,
@@ -240,7 +272,10 @@ internal fun ReadyScreen(
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
+        SnackbarHost(
+            snackbar,
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp + bottomSpace),
+        )
     }
 
     if (showLayers) {
