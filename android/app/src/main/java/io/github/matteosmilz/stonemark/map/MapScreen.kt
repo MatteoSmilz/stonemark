@@ -24,10 +24,11 @@ fun MapScreen(
     camera: CameraPosition? = null,
     runBenchmark: Boolean = false,
     onOpenOfflineMaps: () -> Unit = {},
+    onActivityFinished: (Long) -> Unit = {},
 ) {
     when {
         source is MapSource.Local -> LocalMap(source.area, modifier, camera, runBenchmark)
-        session != null -> OnlineMap(session, modifier, camera, onOpenOfflineMaps)
+        session != null -> OnlineMap(session, modifier, camera, onOpenOfflineMaps, onActivityFinished)
     }
 }
 

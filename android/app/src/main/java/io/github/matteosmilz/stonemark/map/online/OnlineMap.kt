@@ -16,13 +16,14 @@ fun OnlineMap(
     modifier: Modifier = Modifier,
     camera: CameraPosition? = null,
     onOpenOfflineMaps: () -> Unit = {},
+    onActivityFinished: (Long) -> Unit = {},
 ) {
     val state by session.state.collectAsState()
     when (val current = state) {
         OnlineState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Carico il catalogo…")
         }
-        is OnlineState.Ready -> ReadyScreen(current, session, camera, modifier, onOpenOfflineMaps)
+        is OnlineState.Ready -> ReadyScreen(current, session, camera, modifier, onOpenOfflineMaps, onActivityFinished)
         is OnlineState.Failed -> FirstLaunchScreen(session, current, modifier)
     }
 }

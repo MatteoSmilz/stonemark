@@ -24,3 +24,12 @@ private fun isThisYear(ms: Long): Boolean {
     val year = Calendar.getInstance().get(Calendar.YEAR)
     return Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.YEAR) == year
 }
+
+fun clockTime(ms: Long): String = format("HH:mm", ms)
+
+fun activitySpan(info: ActivityInfo): String {
+    val start = format("EEEE d MMMM yyyy, HH:mm", info.startedMs)
+    val end = info.endedMs ?: return start
+    val sameDay = format("yyyyMMdd", info.startedMs) == format("yyyyMMdd", end)
+    return start + "–" + format(if (sameDay) "HH:mm" else "d MMMM, HH:mm", end)
+}

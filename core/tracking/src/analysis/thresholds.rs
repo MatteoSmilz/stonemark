@@ -29,3 +29,14 @@ pub const OFFSET_STEP_MS: i64 = 60_000;
 pub const MAX_PRESSURE_GAP_MS: i64 = 30_000;
 
 pub const MAX_VERTICAL_SPEED_MPS: f64 = 15.0;
+
+pub const MIN_STOP_MS: i64 = 120_000;
+
+pub const MIN_RATE_MS: i64 = 300_000;
+
+pub const SPLIT_M: f64 = 1000.0;
+pub const MIN_LAST_SPLIT_M: f64 = 100.0;
+
+pub const STANDARD_FLAT_KM_PER_H: f64 = 4.0;
+pub const STANDARD_ASCENT_M_PER_H: f64 = 300.0;
+pub const STANDARD_DESCENT_M_PER_H: f64 = 500.0;

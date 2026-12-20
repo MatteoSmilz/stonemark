@@ -65,6 +65,57 @@ impl From<tracking::Entry> for ActivityEntry {
 }
 
 #[derive(uniffi::Record)]
+pub struct HighestPoint {
+    pub ele_m: f64,
+    pub time_ms: i64,
+}
+
+#[derive(uniffi::Record)]
+pub struct Split {
+    pub distance_m: f64,
+    pub moving_ms: i64,
+    pub ele_change_m: Option<f64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct ActivityInsights {
+    pub ascent_rate: Option<f64>,
+    pub descent_rate: Option<f64>,
+    pub stops: u32,
+    pub stopped_ms: i64,
+    pub paused_ms: i64,
+    pub highest: Option<HighestPoint>,
+    pub splits: Vec<Split>,
+    pub standard_ms: Option<i64>,
+}
+
+impl From<tracking::Insights> for ActivityInsights {
+    fn from(i: tracking::Insights) -> Self {
+        ActivityInsights {
+            ascent_rate: i.ascent_rate,
+            descent_rate: i.descent_rate,
+            stops: i.stops,
+            stopped_ms: i.stopped_ms,
+            paused_ms: i.paused_ms,
+            highest: i.highest.map(|h| HighestPoint {
+                ele_m: h.ele_m,
+                time_ms: h.time_ms,
+            }),
+            splits: i
+                .splits
+                .into_iter()
+                .map(|s| Split {
+                    distance_m: s.distance_m,
+                    moving_ms: s.moving_ms,
+                    ele_change_m: s.ele_change_m,
+                })
+                .collect(),
+            standard_ms: i.standard_ms,
+        }
+    }
+}
+
+#[derive(uniffi::Record)]
 pub struct RecordedPoint {
     pub time_ms: i64,
     pub lat: f64,
@@ -149,6 +200,7 @@ pub struct ActivitySummary {
     pub stats: ActivityStats,
     pub track: Vec<TrackSegment>,
     pub profile: Vec<ProfilePoint>,
+    pub insights: ActivityInsights,
 }
 
 impl From<tracking::Analysis> for ActivitySummary {
@@ -171,6 +223,7 @@ impl From<tracking::Analysis> for ActivitySummary {
                     ele_m: p.ele_m,
                 })
                 .collect(),
+            insights: a.insights.into(),
         }
     }
 }

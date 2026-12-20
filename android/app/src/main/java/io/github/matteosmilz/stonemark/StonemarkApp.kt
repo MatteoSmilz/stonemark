@@ -37,6 +37,7 @@ import io.github.matteosmilz.stonemark.offline.screen.OfflineMapsScreen
 import io.github.matteosmilz.stonemark.offline.screen.PickerKind
 import io.github.matteosmilz.stonemark.offline.screen.ZonePickerScreen
 import io.github.matteosmilz.stonemark.tracking.history.ActivitiesScreen
+import io.github.matteosmilz.stonemark.tracking.history.ActivityScreen
 import io.github.matteosmilz.stonemark.ui.components.TabBar
 import io.github.matteosmilz.stonemark.ui.components.TabRoutes
 import io.github.matteosmilz.stonemark.util.findActivity
@@ -83,6 +84,10 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                         camera = camera,
                         runBenchmark = runBenchmark,
                         onOpenOfflineMaps = { backStack.add(OfflineMapsRoute) },
+                        onActivityFinished = { id ->
+                            select(backStack, ActivitiesRoute)
+                            backStack.add(ActivityRoute(id))
+                        },
                     )
                 }
                 entry<ActivitiesRoute> {
@@ -92,9 +97,7 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                     )
                 }
                 entry<ActivityRoute> { route ->
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Attività ${route.id}: il riepilogo arriva nel prossimo passo")
-                    }
+                    ActivityScreen(route.id, session, onBack = { backStack.removeLastOrNull() })
                 }
                 entry<OfflineMapsRoute> {
                     OfflineMapsScreen(

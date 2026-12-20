@@ -2,12 +2,14 @@ mod altitude;
 mod clean;
 mod distance;
 mod elevation;
+mod insights;
 mod moving;
 mod smooth;
 mod thresholds;
 
 pub use altitude::Source as ElevationSource;
 pub use clean::clean;
+pub use insights::{Highest, Insights, Split};
 
 use crate::model::{Activity, Pause, Point, Pressure};
 use altitude::Sample;
@@ -40,6 +42,7 @@ pub struct Analysis {
     pub stats: Stats,
     pub track: Vec<Vec<(f64, f64)>>,
     pub profile: Vec<ProfilePoint>,
+    pub insights: Insights,
 }
 
 pub fn analyze(
@@ -55,6 +58,7 @@ pub fn analyze(
     let mut current: Option<Sample> = None;
     let mut track = Vec::with_capacity(segments.len());
     let mut profile = Vec::new();
+    let mut parts = Vec::with_capacity(segments.len());
     for segment in &segments {
         let smoothed = smooth::smooth(segment);
         let steps = distance::steps(&smoothed);
@@ -72,7 +76,16 @@ pub fn analyze(
         current = heights.last().copied().or(current);
         distance_m += steps.iter().map(|step| step.meters).sum::<f64>();
         moving_ms += moving::moving_ms(&steps);
+        parts.push(insights::Segment { steps, heights });
     }
+    let insights = insights::insights(
+        &parts,
+        activity,
+        pauses,
+        distance_m,
+        climb.gain_m,
+        climb.loss_m,
+    );
     let end_ms = activity
         .ended_ms
         .or_else(|| points.last().map(|p| p.time_ms))
@@ -91,6 +104,7 @@ pub fn analyze(
         },
         track,
         profile: thin(profile),
+        insights,
     }
 }
 
@@ -546,5 +560,65 @@ mod tests {
         assert!(segments[0].iter().all(|(_, ele)| ele.is_some()));
         let last = segments[0].last().unwrap().1.unwrap();
         assert!(close(last, 1120.0, 0.005), "{last}");
+    }
+
+    #[test]
+    fn the_ascent_rate_counts_only_climbing_time() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.go(1500, 1.0, 0.2);
+        walk.stay(900);
+        walk.go(1500, 1.0, 0.2);
+        let insights = walk.analysis(&[]).insights;
+        let rate = insights.ascent_rate.unwrap();
+        assert!(close(rate, 720.0, 0.05), "{insights:?}");
+        assert_eq!(insights.descent_rate, None);
+    }
+
+    #[test]
+    fn only_long_stops_between_moving_count() {
+        let mut walk = Walk::new();
+        walk.go(600, 1.0, 0.0);
+        walk.stay(600);
+        walk.go(600, 1.0, 0.0);
+        walk.stay(60);
+        walk.go(300, 1.0, 0.0);
+        walk.stay(600);
+        let insights = walk.analysis(&[]).insights;
+        assert_eq!(insights.stops, 1, "{insights:?}");
+        assert!(
+            close(insights.stopped_ms as f64, 600_000.0, 0.1),
+            "{insights:?}"
+        );
+    }
+
+    #[test]
+    fn the_highest_point_and_when() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.go(1000, 1.0, 0.2);
+        walk.go(1000, 1.0, -0.2);
+        let highest = walk.analysis(&[]).insights.highest.unwrap();
+        assert!(close(highest.ele_m, 1200.0, 0.005), "{highest:?}");
+        assert!((highest.time_ms - 1_000_000).abs() < 30_000, "{highest:?}");
+    }
+
+    #[test]
+    fn splits_of_a_kilometre() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.go(2500, 1.0, 0.1);
+        let splits = walk.analysis(&[]).insights.splits;
+        assert_eq!(splits.len(), 3, "{splits:?}");
+        assert_eq!(splits[0].distance_m, 1000.0);
+        assert!(
+            close(splits[0].moving_ms as f64, 1_000_000.0, 0.03),
+            "{splits:?}"
+        );
+        assert!(
+            close(splits[1].ele_change_m.unwrap(), 100.0, 0.05),
+            "{splits:?}"
+        );
+        assert!(splits[2].distance_m < 1000.0, "{splits:?}");
     }
 }

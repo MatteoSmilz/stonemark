@@ -80,6 +80,7 @@ internal fun ReadyScreen(
     camera: CameraPosition?,
     modifier: Modifier,
     onOpenOfflineMaps: () -> Unit,
+    onActivityFinished: (Long) -> Unit,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -257,7 +258,10 @@ internal fun ReadyScreen(
                 state = shown,
                 onPause = { Recording.pause(context) },
                 onResume = { Recording.resume(context) },
-                onFinish = { Recording.finish(context) },
+                onFinish = {
+                    Recording.finish(context)
+                    onActivityFinished(shown.id)
+                },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .onSizeChanged { panelHeight = with(density) { it.height.toDp() } },

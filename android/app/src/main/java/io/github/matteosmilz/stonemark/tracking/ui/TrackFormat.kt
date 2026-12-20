@@ -36,4 +36,13 @@ internal fun meters(value: Double?): String = value?.roundToLong()?.toString() ?
 internal fun speed(distanceM: Double, movingMs: Long): String =
     if (movingMs < 60_000) NONE else String.format(Locale.ITALIAN, "%.1f", distanceM / 1000 / (movingMs / 3_600_000.0))
 
+internal fun minutesOrHours(ms: Long): String =
+    if (ms < 3_600_000) "${ms / 60_000} min" else "${hoursMinutes(ms)} h"
+
+internal fun splitTime(ms: Long): String {
+    if (ms >= 3_600_000) return clock(ms)
+    val seconds = ms / 1000
+    return String.format(Locale.ITALIAN, "%d:%02d", seconds / 60, seconds % 60)
+}
+
 internal const val NONE = "—"

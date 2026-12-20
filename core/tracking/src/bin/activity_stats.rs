@@ -41,6 +41,15 @@ fn main() {
         "senza barometro",
         &analyze(&activity, &points, &pauses, &[]).stats,
     );
+    let insights = analyze(&activity, &points, &pauses, &pressure).insights;
+    println!(
+        "salita {:?} m/h, discesa {:?} m/h, soste {} ({} s), parziali {}",
+        insights.ascent_rate.map(f64::round),
+        insights.descent_rate.map(f64::round),
+        insights.stops,
+        insights.stopped_ms / 1000,
+        insights.splits.len(),
+    );
 }
 
 fn print(label: &str, stats: &Stats) {

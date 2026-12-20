@@ -1,0 +1,149 @@
+package io.github.matteosmilz.stonemark.tracking.history
+
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.matteosmilz.stonemark.map.online.MapSession
+import io.github.matteosmilz.stonemark.map.online.OnlineState
+import io.github.matteosmilz.stonemark.tracking.Activities
+import io.github.matteosmilz.stonemark.tracking.Recording
+import io.github.matteosmilz.stonemark.tracking.RecordingState
+import io.github.matteosmilz.stonemark.ui.icons.StonemarkIcons
+import io.github.matteosmilz.stonemark.ui.theme.Spacing
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import uniffi.stonemark_ffi.ActivityInfo
+import uniffi.stonemark_ffi.ActivitySummary
+import uniffi.stonemark_ffi.TrackingException
+
+private sealed interface Loaded {
+    data object Loading : Loaded
+
+    data object Missing : Loaded
+
+    data class Ready(val info: ActivityInfo, val summary: ActivitySummary) : Loaded
+}
+
+@Composable
+fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val recording by Recording.state.collectAsState()
+    val finished = recording !is RecordingState.Active || (recording as RecordingState.Active).id != id
+    var changes by remember { mutableIntStateOf(0) }
+    val loaded by produceState<Loaded>(Loaded.Loading, id, finished, changes) {
+        value = withContext(Dispatchers.IO) {
+            try {
+                val store = Activities.store(context)
+                store.activity(id)?.let { Loaded.Ready(it, store.summary(id)) } ?: Loaded.Missing
+            } catch (error: TrackingException) {
+                Log.e(TAG, "Attività $id non leggibile", error)
+                Loaded.Missing
+            }
+        }
+    }
+    val mapState = session?.state?.collectAsState()
+    val style = (mapState?.value as? OnlineState.Ready)?.style
+    var renaming by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+
+    val shown = loaded
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Header(
+            title = (shown as? Loaded.Ready)?.let { activityTitle(it.info) }.orEmpty(),
+            actions = shown is Loaded.Ready,
+            onBack = onBack,
+            onRename = { renaming = true },
+            onDelete = { deleting = true },
+        )
+        when (shown) {
+            Loaded.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Loaded.Missing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Attività non trovata") }
+            is Loaded.Ready -> {
+                if (style != null && shown.summary.track.isNotEmpty()) {
+                    ActivityMap(style, shown.summary.track, Modifier.fillMaxWidth().height(MAP_HEIGHT))
+                }
+                ActivityDetails(shown.info, shown.summary, Modifier.weight(1f))
+            }
+        }
+    }
+
+    val ready = shown as? Loaded.Ready
+    if (renaming && ready != null) {
+        RenameDialog(
+            current = ready.info.name,
+            placeholder = defaultTitle(ready.info.startedMs),
+            onDismiss = { renaming = false },
+            onSave = { name ->
+                renaming = false
+                scope.launch {
+                    withContext(Dispatchers.IO) { Activities.store(context).rename(id, name) }
+                    changes++
+                }
+            },
+        )
+    }
+    if (deleting) {
+        DeleteDialog(
+            onDismiss = { deleting = false },
+            onDelete = {
+                deleting = false
+                scope.launch {
+                    withContext(Dispatchers.IO) { Activities.store(context).delete(id) }
+                    onBack()
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun Header(title: String, actions: Boolean, onBack: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Spacing.xs, vertical = Spacing.xs),
+    ) {
+        IconButton(onClick = onBack) { Icon(StonemarkIcons.Back, contentDescription = "Indietro") }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (actions) {
+            IconButton(onClick = onRename) { Icon(StonemarkIcons.Edit, contentDescription = "Rinomina") }
+            IconButton(onClick = onDelete) { Icon(StonemarkIcons.Delete, contentDescription = "Elimina") }
+        }
+    }
+}
+
+private val MAP_HEIGHT = 280.dp
+private const val TAG = "StonemarkTracking"

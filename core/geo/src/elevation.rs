@@ -82,6 +82,74 @@ pub fn elevation_stats(
     stats
 }
 
+pub fn elevation_runs(elevations: &[f64], threshold_m: f64) -> Vec<(usize, usize)> {
+    #[derive(Clone, Copy)]
+    enum Run {
+        Unknown { low: usize, high: usize },
+        Up { from: usize, top: usize },
+        Down { from: usize, bottom: usize },
+    }
+    let e = elevations;
+    let mut runs = Vec::new();
+    if e.is_empty() {
+        return runs;
+    }
+    let mut run = Run::Unknown { low: 0, high: 0 };
+    for i in 1..e.len() {
+        run = match run {
+            Run::Unknown { low, high } => {
+                if e[i] - e[low] >= threshold_m {
+                    Run::Up { from: low, top: i }
+                } else if e[high] - e[i] >= threshold_m {
+                    Run::Down {
+                        from: high,
+                        bottom: i,
+                    }
+                } else {
+                    Run::Unknown {
+                        low: if e[i] < e[low] { i } else { low },
+                        high: if e[i] > e[high] { i } else { high },
+                    }
+                }
+            }
+            Run::Up { from, top } => {
+                if e[top] - e[i] >= threshold_m {
+                    runs.push((from, top));
+                    Run::Down {
+                        from: top,
+                        bottom: i,
+                    }
+                } else {
+                    Run::Up {
+                        from,
+                        top: if e[i] > e[top] { i } else { top },
+                    }
+                }
+            }
+            Run::Down { from, bottom } => {
+                if e[i] - e[bottom] >= threshold_m {
+                    runs.push((from, bottom));
+                    Run::Up {
+                        from: bottom,
+                        top: i,
+                    }
+                } else {
+                    Run::Down {
+                        from,
+                        bottom: if e[i] < e[bottom] { i } else { bottom },
+                    }
+                }
+            }
+        };
+    }
+    match run {
+        Run::Up { from, top } => runs.push((from, top)),
+        Run::Down { from, bottom } => runs.push((from, bottom)),
+        Run::Unknown { .. } => {}
+    }
+    runs
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -133,5 +201,29 @@ mod tests {
         let s = elevation_stats([1000.0, 998.0, 1004.0], 5.0);
         assert_eq!(s.gain_m, 6.0);
         assert_eq!(s.loss_m, 0.0);
+    }
+
+    #[test]
+    fn runs_are_the_same_ups_and_downs_that_elevation_stats_counts() {
+        let bump = [0.0, 1.0, 2.0, 3.0, 4.0, 3.0, 2.0, 1.0];
+        let series: Vec<f64> = (0..10)
+            .flat_map(|_| bump)
+            .chain([0.0])
+            .map(|h| 1000.0 + h)
+            .collect();
+        let runs = elevation_runs(&series, 3.0);
+        assert_eq!(runs.len(), 20);
+        let up: f64 = runs
+            .iter()
+            .map(|&(from, to)| series[to] - series[from])
+            .filter(|change| *change > 0.0)
+            .sum();
+        assert_eq!(up, elevation_stats(series.iter().copied(), 3.0).gain_m);
+    }
+
+    #[test]
+    fn below_the_threshold_there_are_no_runs() {
+        let series: Vec<f64> = (0..10).flat_map(|_| [0.0, 1.0, 2.0, 1.0]).collect();
+        assert!(elevation_runs(&series, 3.0).is_empty());
     }
 }
