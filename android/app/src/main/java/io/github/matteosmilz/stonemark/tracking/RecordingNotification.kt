@@ -17,9 +17,14 @@ import uniffi.stonemark_ffi.ActivityStats
 class RecordingNotification(private val context: Context) {
 
     init {
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Registrazione", NotificationManager.IMPORTANCE_LOW).apply {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(OLD_CHANNEL)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, "Registrazione", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "L'escursione in registrazione"
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
             },
         )
     }
@@ -69,6 +74,8 @@ class RecordingNotification(private val context: Context) {
 
     companion object {
         const val ID = 2_000_000
-        private const val CHANNEL = "recording"
+        private const val CHANNEL = "recording_v2"
+        private const val OLD_CHANNEL = "recording"
+
     }
 }

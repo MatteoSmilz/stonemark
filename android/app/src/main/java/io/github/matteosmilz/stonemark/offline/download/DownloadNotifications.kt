@@ -17,9 +17,13 @@ class DownloadNotifications(private val context: Context) {
 
     init {
         val manager = context.getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(OLD_CHANNEL)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Download delle mappe", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CHANNEL, "Download delle mappe", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "L'avanzamento delle zone offline che si stanno scaricando"
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
             },
         )
     }
@@ -86,7 +90,8 @@ class DownloadNotifications(private val context: Context) {
     private fun notificationId(zoneId: String) = NOTIFICATION_BASE + (zoneId.hashCode() and 0xFFFF)
 
     private companion object {
-        const val CHANNEL = "zone-downloads"
+        private const val CHANNEL = "zone-downloads_v2"
+        private const val OLD_CHANNEL = "zone-downloads"
         const val NOTIFICATION_BASE = 1_000_000
         const val DONE_OFFSET = 100_000
         const val UPDATED_ID = 999_999
