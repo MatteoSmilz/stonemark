@@ -86,6 +86,7 @@ class RecordingService : Service() {
                     ACTION_IGNORE_DRIVING -> ignoreDriving()
                     ACTION_FINISH -> finish()
                     ACTION_FINISH_AT -> finishAt(time)
+                    ACTION_DISCARD -> discard()
                     else -> resumeAfterRestart()
                 }
             } catch (error: TrackingException) {
@@ -194,6 +195,20 @@ class RecordingService : Service() {
         activity = null
         paused = false
         gap = null
+        notification.clearAlert()
+        Recording.publish(RecordingState.Idle)
+        stopEverything()
+    }
+
+    private fun discard() {
+        val current = activity ?: return
+        stopRecorder()
+        store.delete(current.id)
+        Log.i(TAG, "Attività ${current.id}: scartata")
+        activity = null
+        paused = false
+        gap = null
+        drivingSinceMs = null
         notification.clearAlert()
         Recording.publish(RecordingState.Idle)
         stopEverything()
@@ -357,6 +372,7 @@ class RecordingService : Service() {
         const val ACTION_IGNORE_DRIVING = "io.github.matteosmilz.stonemark.recording.IGNORE_DRIVING"
         const val ACTION_FINISH = "io.github.matteosmilz.stonemark.recording.FINISH"
         const val ACTION_FINISH_AT = "io.github.matteosmilz.stonemark.recording.FINISH_AT"
+        const val ACTION_DISCARD = "io.github.matteosmilz.stonemark.recording.DISCARD"
 
         const val EXTRA_TIME = "time"
 

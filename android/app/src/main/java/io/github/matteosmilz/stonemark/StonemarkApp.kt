@@ -156,6 +156,10 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                     Recording.finish(context, cutMs)
                     openSummary(backStack, active.id)
                 },
+                onDiscard = {
+                    Recording.clearFinishRequest()
+                    Recording.discard(context)
+                },
                 onDismiss = { Recording.clearFinishRequest() },
             )
         }

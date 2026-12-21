@@ -57,6 +57,8 @@ object Recording {
         RecordingService.send(context, RecordingService.ACTION_FINISH_AT, cutMs)
     }
 
+    fun discard(context: Context) = RecordingService.send(context, RecordingService.ACTION_DISCARD)
+
     fun notice(gap: Gap): Boolean = (gap != noticed).also { noticed = gap }
 
     internal fun publish(state: RecordingState) {
