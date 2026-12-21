@@ -17,13 +17,20 @@ enum class SearchCategory(@DrawableRes val icon: Int) {
         fun of(hit: SearchHit): SearchCategory = of(hit.layer, hit.featureClass)
 
         fun of(layer: String?, featureClass: String?): SearchCategory = when {
-            layer == "peak" || featureClass in setOf("ridge", "arete", "cliff") -> SUMMIT
-            featureClass in setOf("alpine_hut", "wilderness_hut", "farm_hut", "shelter", "camp_site") -> HUT
-            featureClass in setOf("spring", "drinking_water", "waterfall", "lake", "river", "stream", "canal", "sea", "bay") -> WATER
+            layer == "peak" || featureClass in SUMMIT_CLASSES -> SUMMIT
+            featureClass in HUT_CLASSES -> HUT
+            featureClass in WATER_CLASSES -> WATER
             layer == "place" -> PLACE
-            featureClass in setOf("train_station", "lift_station", "bus_stop", "parking") -> TRANSPORT
-            layer == "park" || featureClass in setOf("valley", "mountain_range", "glacier") -> NATURE
+            featureClass in TRANSPORT_CLASSES -> TRANSPORT
+            layer == "park" || featureClass in NATURE_CLASSES -> NATURE
             else -> OTHER
         }
     }
 }
+
+private val SUMMIT_CLASSES = setOf("ridge", "arete", "cliff")
+private val HUT_CLASSES = setOf("alpine_hut", "wilderness_hut", "farm_hut", "shelter", "camp_site")
+private val WATER_CLASSES =
+    setOf("spring", "drinking_water", "waterfall", "lake", "river", "stream", "canal", "sea", "bay")
+private val TRANSPORT_CLASSES = setOf("train_station", "lift_station", "bus_stop", "parking")
+private val NATURE_CLASSES = setOf("valley", "mountain_range", "glacier")
