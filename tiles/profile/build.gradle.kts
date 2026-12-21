@@ -1,6 +1,18 @@
 plugins {
     kotlin("jvm") version "2.2.10"
     application
+    id("com.diffplug.spotless") version "8.6.0"
+}
+
+spotless {
+    kotlin {
+        target("src/**/*.kt")
+        ktlint().setEditorConfigPath("$rootDir/../../.editorconfig")
+    }
+    kotlinGradle {
+        target("*.kts")
+        ktlint().setEditorConfigPath("$rootDir/../../.editorconfig")
+    }
 }
 
 repositories {

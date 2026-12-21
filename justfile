@@ -310,15 +310,15 @@ check-tiles:
     cd tiles && uv run ruff check
     cd tiles && uv run pytest
 
-# Test del profilo Planetiler
+# Test e formato del profilo Planetiler
 [group('controlli')]
 check-profile:
-    cd tiles/profile && ./gradlew test
+    cd tiles/profile && ./gradlew spotlessCheck test
 
-# Compila l'APK di debug come la CI (lento: compila anche il core per Android)
+# Formato del Kotlin e APK di debug, come la CI (veloce se just run è appena passato)
 [group('controlli')]
 check-android:
-    cd android && ./gradlew assembleDebug
+    cd android && ./gradlew spotlessCheck assembleDebug
 
 # Tutti i controlli veloci, senza correggere niente (l'APK lo verifica già just run)
 [group('controlli')]
@@ -341,9 +341,19 @@ fix-tiles:
     cd tiles && uv run ruff check --fix
     cd tiles && uv run pytest
 
+# Corregge il formato del profilo, poi lo controlla
+[group('controlli')]
+fix-profile:
+    cd tiles/profile && ./gradlew spotlessApply test
+
+# Corregge il formato del Kotlin dell'app, poi compila l'APK
+[group('controlli')]
+fix-android:
+    cd android && ./gradlew spotlessApply assembleDebug
+
 # Corregge e controlla tutto: da lanciare prima di ogni commit
 [group('controlli')]
-fix: fix-core fix-tiles check-profile
+fix: fix-core fix-tiles fix-profile fix-android
 
 # Misura la velocità della mappa su un'area (build profile già installata)
 [group('misure')]

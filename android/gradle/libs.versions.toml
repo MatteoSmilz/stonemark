@@ -14,6 +14,7 @@ okhttp = "4.12.0"
 kotlinx-serialization = "1.8.1"
 navigation3 = "1.1.4"
 work = "2.12.0"
+spotless = "8.6.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -43,3 +44,4 @@ androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-p
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
