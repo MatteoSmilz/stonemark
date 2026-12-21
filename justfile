@@ -122,8 +122,8 @@ record command: emu
 [group('app')]
 activity-stats:
     rm -f /tmp/activities.sqlite-shm
-    adb exec-out run-as io.github.matteosmilz.stonemark.dev cat files/activities.sqlite > /tmp/activities.sqlite
-    adb exec-out run-as io.github.matteosmilz.stonemark.dev cat files/activities.sqlite-wal > /tmp/activities.sqlite-wal
+    adb exec-out run-as {{app_id}} cat files/activities.sqlite > /tmp/activities.sqlite
+    adb exec-out run-as {{app_id}} cat files/activities.sqlite-wal > /tmp/activities.sqlite-wal
     cd core && cargo run -q -p stonemark-tracking --bin activity-stats -- /tmp/activities.sqlite
 
 # Elenca le aree di prova e le regioni
@@ -287,19 +287,25 @@ deploy-server:
     cd server && npx wrangler deploy
 
 # Formatta il codice di core e tiles, senza controlli
+# Formatta core, pipeline e script, senza controlli
 [group('controlli')]
 fmt:
     cd core && cargo fmt
     cd tiles && uv run ruff format
+    uv run --project tiles ruff format --config tiles/pyproject.toml scripts
 
-# Controlli del core Rust, come nella CI
+# Controlli del core Rust, come la CI
 [group('controlli')]
 check-core:
-    cd core && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --workspace
+    cd core && cargo fmt --check
+    cd core && cargo clippy --all-targets --all-features -- -D warnings
+    cd core && cargo test --workspace --all-features
 
-# Controlli della pipeline cartografica
+# Controlli della pipeline e degli script, come la CI
 [group('controlli')]
 check-tiles:
+    uv run --project tiles ruff format --check --config tiles/pyproject.toml scripts
+    uv run --project tiles ruff check --config tiles/pyproject.toml scripts
     cd tiles && uv run ruff format --check
     cd tiles && uv run ruff check
     cd tiles && uv run pytest
@@ -309,18 +315,24 @@ check-tiles:
 check-profile:
     cd tiles/profile && ./gradlew test
 
-# Tutti i controlli, senza correggere niente
+# Compila l'APK di debug come la CI (lento: compila anche il core per Android)
+[group('controlli')]
+check-android:
+    cd android && ./gradlew assembleDebug
+
+# Tutti i controlli veloci, senza correggere niente (l'APK lo verifica già just run)
 [group('controlli')]
 check: check-core check-tiles check-profile
 
-# Corregge da solo quello che può nel core Rust (formattazione e suggerimenti di clippy), poi controlla
+# Corregge il core quanto può, poi lo controlla come la CI
 [group('controlli')]
 fix-core:
     cd core && cargo fmt
-    cd core && cargo clippy --all-targets --all-features --fix --allow-dirty --allow-staged -- -D warnings
-    cd core && cargo test --workspace
+    cd core && cargo clippy --all-targets --all-features --fix --allow-dirty --allow-staged
+    cd core && cargo clippy --all-targets --all-features -- -D warnings
+    cd core && cargo test --workspace --all-features
 
-# Corregge da solo quello che può nella pipeline (formattazione e suggerimenti di ruff), poi controlla
+# Corregge pipeline e script quanto può, poi li controlla come la CI
 [group('controlli')]
 fix-tiles:
     uv run --project tiles ruff format --config tiles/pyproject.toml scripts
@@ -329,7 +341,7 @@ fix-tiles:
     cd tiles && uv run ruff check --fix
     cd tiles && uv run pytest
 
-# Corregge e controlla tutto: core, pipeline e profilo. Da lanciare prima di ogni commit.
+# Corregge e controlla tutto: da lanciare prima di ogni commit
 [group('controlli')]
 fix: fix-core fix-tiles check-profile
 

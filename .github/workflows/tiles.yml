@@ -3,9 +3,9 @@ name: tiles
 on:
     push:
         branches: [main]
-        paths: ["tiles/**", ".github/workflows/tiles.yml"]
+        paths: ["tiles/**", "scripts/**", ".github/workflows/tiles.yml"]
     pull_request:
-        paths: ["tiles/**", ".github/workflows/tiles.yml"]
+        paths: ["tiles/**", "scripts/**", ".github/workflows/tiles.yml"]
 
 jobs:
     pipeline:
@@ -16,6 +16,10 @@ jobs:
         steps:
             - uses: actions/checkout@v4
             - uses: astral-sh/setup-uv@v6
+            - name: Format scripts
+              run: uv run ruff format --check --config pyproject.toml ../scripts
+            - name: Lint scripts
+              run: uv run ruff check --config pyproject.toml ../scripts
             - name: Format
               run: uv run ruff format --check
             - name: Lint

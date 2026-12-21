@@ -92,9 +92,9 @@ Bozze delle schermate: `docs/design/mockups/recording.webp` e `activity-summary.
 
   Rimandati (issue): profilo interattivo, nomi dei luoghi, pendenza massima.
 - [ ] 8. **Rifiniture della registrazione**: quello che serve prima di dare l'app a qualcuno.
-  - [ ] 8a. **Backup delle attività**: nel backup automatico di Android le attività sì, mappe e
+  - [x] 8a. **Backup delle attività**: nel backup automatico di Android le attività sì, mappe e
     cataloghi no (si riscaricano, e superano il limite di 25 MB che farebbe saltare tutto).
-  - [ ] 8b. **Registrazione interrotta**: se il telefono si è spento a metà, all'apertura
+  - [x] 8b. **Registrazione interrotta**: se il telefono si è spento a metà, all'apertura
     dell'app "Hai una registrazione interrotta: riprendi o termina?".
   - [ ] 8c. **`just check`**: gli stessi controlli della CI (formattazione, clippy con
     `-D warnings`, test), da lanciare prima del push.
