@@ -200,6 +200,7 @@ impl Store {
             [id, ended_ms],
         )?;
         tx.commit()?;
+        self.checkpoint();
         Ok(())
     }
 
@@ -259,6 +260,7 @@ impl Store {
         if changed == 0 {
             return Err(Error::NotFound(id));
         }
+        self.checkpoint();
         Ok(())
     }
 
@@ -269,6 +271,7 @@ impl Store {
         if changed == 0 {
             return Err(Error::NotFound(id));
         }
+        self.checkpoint();
         Ok(())
     }
 
@@ -280,6 +283,12 @@ impl Store {
             }) => Err(Error::Finished(id)),
             Some(_) => Ok(()),
         }
+    }
+
+    fn checkpoint(&self) {
+        let _ = self
+            .conn
+            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()));
     }
 
     fn select_points(&self, id: i64, filter: &str) -> Result<Vec<Point>> {
@@ -563,5 +572,17 @@ mod tests {
             store.save_totals(finished + 9, &totals, 7),
             Err(Error::NotFound(_))
         ));
+    }
+
+    #[test]
+    fn finishing_moves_everything_into_the_main_file() {
+        let path = database("checkpoint");
+        let mut store = Store::open(&path).unwrap();
+        let id = store.start(0).unwrap();
+        store.add_points(id, &[point(1000), point(2000)]).unwrap();
+        store.finish(id, 3000).unwrap();
+        let wal = path.with_file_name("activities.sqlite-wal");
+        let size = std::fs::metadata(&wal).map(|m| m.len()).unwrap_or(0);
+        assert_eq!(size, 0, "WAL di {size} byte");
     }
 }
