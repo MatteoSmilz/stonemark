@@ -56,15 +56,21 @@ fun AreaPanel(
             when (weight) {
                 WeightState.TooLarge -> {
                     Notice(
-                        "Area troppo grande: al massimo ${String.format(Locale.ITALIAN, "%,.0f", AreaEstimates.MAX_AREA_KM2)} km². " +
+                        "Area troppo grande: al massimo ${String.format(
+                            Locale.ITALIAN,
+                            "%,.0f",
+                            AreaEstimates.MAX_AREA_KM2,
+                        )} km². " +
                             "Per zone più ampie scarica una regione.",
                     )
                     DisabledButton("Area troppo grande")
                 }
+
                 is WeightState.Failed -> {
                     Notice(weight.reason)
                     DisabledButton("Scarica")
                 }
+
                 is WeightState.Ready -> {
                     val shared = weight.weight.total - weight.weight.download
                     if (shared > 0) {
@@ -76,6 +82,7 @@ fun AreaPanel(
                     }
                     DownloadActions(weight.weight.download, free, network, onDownload)
                 }
+
                 else -> DisabledButton("Scarica")
             }
         }

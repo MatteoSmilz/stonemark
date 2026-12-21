@@ -45,7 +45,11 @@ internal fun ActivityDetails(info: ActivityInfo, summary: ActivitySummary, modif
             .padding(Spacing.l),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Text(activitySpan(info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                activitySpan(info),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 StatCard(kilometers(stats.distanceM), "km", "Distanza", Modifier.weight(1f))
                 StatCard(meters(stats.gainM), "m", "Salita", Modifier.weight(1f))
@@ -114,7 +118,11 @@ private fun Splits(splits: List<Split>) {
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.width(72.dp),
                 )
-                Text(splitTime(split.movingMs), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(
+                    splitTime(split.movingMs),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
                 Text(
                     elevationChange(split.eleChangeM),
                     style = MaterialTheme.typography.bodyMedium,

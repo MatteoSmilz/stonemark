@@ -15,12 +15,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-data class DownloadProgress(
-    val zoneId: String,
-    val done: Long,
-    val running: Boolean,
-    val waitingForWifi: Boolean,
-)
+data class DownloadProgress(val zoneId: String, val done: Long, val running: Boolean, val waitingForWifi: Boolean)
 
 object ZoneDownloads {
     private const val TAG = "zone-download"
@@ -28,7 +23,14 @@ object ZoneDownloads {
     private const val RETRY_SECONDS = 30L
     private const val WIFI_TAG = "wait-wifi"
 
-    fun enqueue(context: Context, catalog: Catalog, zone: Zone, waitForWifi: Boolean, replace: Boolean = false, update: Boolean = false) {
+    fun enqueue(
+        context: Context,
+        catalog: Catalog,
+        zone: Zone,
+        waitForWifi: Boolean,
+        replace: Boolean = false,
+        update: Boolean = false,
+    ) {
         val network = if (waitForWifi) NetworkType.UNMETERED else NetworkType.CONNECTED
         val request = OneTimeWorkRequestBuilder<ZoneDownloadWorker>()
             .setInputData(

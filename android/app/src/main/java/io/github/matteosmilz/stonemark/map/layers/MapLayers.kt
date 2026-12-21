@@ -1,6 +1,7 @@
 package io.github.matteosmilz.stonemark.map.layers
 
 import android.content.Context
+import org.maplibre.android.maps.MapLibreMap as MapController
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.HillshadeLayer
@@ -10,14 +11,12 @@ import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.layers.SymbolLayer
-import org.maplibre.android.maps.MapLibreMap as MapController
 
 data class MapLayers(val hidden: Set<MapElement> = emptySet()) {
 
     fun isVisible(element: MapElement) = element !in hidden
 
-    fun with(element: MapElement, visible: Boolean) =
-        MapLayers(if (visible) hidden - element else hidden + element)
+    fun with(element: MapElement, visible: Boolean) = MapLayers(if (visible) hidden - element else hidden + element)
 
     val isComplete get() = hidden.isEmpty()
 

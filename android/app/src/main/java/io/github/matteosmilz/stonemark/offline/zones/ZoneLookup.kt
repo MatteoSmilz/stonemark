@@ -14,5 +14,6 @@ object ZoneLookup {
         return DrawnAreas.find(context, id)?.let { ResolvedZone(it.toZone(), it.searchFiles(catalog)) }
     }
 
-    fun all(context: Context, catalog: Catalog): List<Zone> = catalog.zones + DrawnAreas.load(context).map { it.toZone() }
+    fun all(context: Context, catalog: Catalog): List<Zone> =
+        catalog.zones + DrawnAreas.load(context).map { it.toZone() }
 }

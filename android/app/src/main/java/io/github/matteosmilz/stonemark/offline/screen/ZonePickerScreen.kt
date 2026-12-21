@@ -109,7 +109,10 @@ fun ZonePickerScreen(session: MapSession?, kind: PickerKind, onBack: () -> Unit,
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
             modifier = Modifier.statusBarsPadding().padding(Spacing.m),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
                 Surface(
                     onClick = { if (level != null) goUp() else onBack() },
                     shape = MaterialTheme.shapes.medium,
@@ -119,7 +122,11 @@ fun ZonePickerScreen(session: MapSession?, kind: PickerKind, onBack: () -> Unit,
                         Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = "Indietro")
                     }
                 }
-                Surface(shape = MaterialTheme.shapes.extraLarge, shadowElevation = 6.dp, modifier = Modifier.weight(1f)) {
+                Surface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    shadowElevation = 6.dp,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Text(
                         level?.let(byId::get)?.name ?: kind.prompt,
                         style = MaterialTheme.typography.titleMedium,
@@ -165,7 +172,12 @@ fun ZonePickerScreen(session: MapSession?, kind: PickerKind, onBack: () -> Unit,
     }
 }
 
-private fun zoneItem(zone: Zone, kind: ZoneKind, downloaded: List<ZoneItem>, active: Map<String, DownloadProgress>): ZoneItem {
+private fun zoneItem(
+    zone: Zone,
+    kind: ZoneKind,
+    downloaded: List<ZoneItem>,
+    active: Map<String, DownloadProgress>,
+): ZoneItem {
     val existing = downloaded.find { it.id == zone.id }
     val download = active[zone.id]
     val status = when {

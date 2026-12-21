@@ -88,7 +88,7 @@ fun RecordingPanel(
                         meters(stats.gainM.takeIf { distance != NONE }),
                         "m",
                         "Salita",
-                        Modifier.weight(1f)
+                        Modifier.weight(1f),
                     )
                     StatCard(
                         meters(stats.currentEleM),
@@ -102,7 +102,15 @@ fun RecordingPanel(
                     listOf(
                         "Discesa ${meters(stats.lossM)} m",
                         "In movimento ${hoursMinutes(stats.movingMs)}",
-                        speed(stats.distanceM, stats.movingMs).let { if (it == NONE) "Media $it" else "Media $it km/h" },
+                        speed(stats.distanceM, stats.movingMs).let {
+                            if (it ==
+                                NONE
+                            ) {
+                                "Media $it"
+                            } else {
+                                "Media $it km/h"
+                            }
+                        },
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -117,7 +125,7 @@ fun RecordingPanel(
                         "m",
                         "Salita",
                         Modifier.weight(1f),
-                        compact = true
+                        compact = true,
                     )
                 }
             }

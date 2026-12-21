@@ -45,7 +45,11 @@ internal fun RecordingControls(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.onSurface),
             modifier = Modifier.weight(1f).height(TouchTarget.primary),
         ) {
-            Icon(if (paused) StonemarkIcons.Play else StonemarkIcons.Pause, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(
+                if (paused) StonemarkIcons.Play else StonemarkIcons.Pause,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
             Spacer(Modifier.width(Spacing.s))
             Text(if (paused) "Riprendi" else "Pausa", style = MaterialTheme.typography.titleLarge)
         }

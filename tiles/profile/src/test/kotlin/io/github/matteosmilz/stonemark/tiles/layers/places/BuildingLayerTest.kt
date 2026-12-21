@@ -45,5 +45,4 @@ class BuildingLayerTest {
         val feature = tinyBuilding(StonemarkProfile()).single()
         assertTrue(feature.getMinPixelSizeAtZoom(14) < BuildingLayer.MIN_PIXEL_SIZE_IN_VILLAGES)
     }
-
 }

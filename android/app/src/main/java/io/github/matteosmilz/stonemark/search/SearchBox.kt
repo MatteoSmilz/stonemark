@@ -33,8 +33,8 @@ import io.github.matteosmilz.stonemark.ui.components.SearchShell
 import kotlinx.coroutines.delay
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
-import uniffi.stonemark_ffi.SearchHit
 import org.maplibre.android.maps.MapLibreMap as MapController
+import uniffi.stonemark_ffi.SearchHit
 
 private data class Shown(val results: SearchResults, val origin: LatLng?, val fromYou: Boolean)
 
@@ -90,7 +90,10 @@ fun SearchBox(
                             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             ResultRow(hit, content.origin) {
                                 map?.animateCamera(
-                                    CameraUpdateFactory.newLatLngZoom(LatLng(hit.lat, hit.lon), SearchService.zoomFor(hit)),
+                                    CameraUpdateFactory.newLatLngZoom(
+                                        LatLng(hit.lat, hit.lon),
+                                        SearchService.zoomFor(hit),
+                                    ),
                                     object : MapController.CancelableCallback {
                                         override fun onFinish() = onPick(hit)
                                         override fun onCancel() = onPick(hit)

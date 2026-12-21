@@ -6,7 +6,6 @@ import com.onthegomap.planetiler.reader.SourceFeature
 import io.github.matteosmilz.stonemark.tiles.layers.Layer
 import io.github.matteosmilz.stonemark.tiles.utils.LineMerging
 
-
 class BoundaryLayer : Layer {
 
     override val name = NAME

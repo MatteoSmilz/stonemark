@@ -30,10 +30,13 @@ fun DownloadActions(size: Long, free: Long, network: NetworkKind, onDownload: (w
                 Notice("Servono ${formatBytes(required)} liberi, sul telefono ne restano ${formatBytes(free)}.")
                 DisabledButton("Spazio insufficiente")
             }
+
             network == NetworkKind.METERED -> {
                 Notice("Sei sulla rete mobile. Puoi scaricare ora o aspettare il Wi-Fi: il download partirà da solo.")
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    OutlinedButton(onClick = { onDownload(true) }, modifier = Modifier.weight(1f).height(TouchTarget.field)) {
+                    OutlinedButton(onClick = {
+                        onDownload(true)
+                    }, modifier = Modifier.weight(1f).height(TouchTarget.field)) {
                         Text("Aspetta il Wi-Fi")
                     }
                     Button(onClick = { onDownload(false) }, modifier = Modifier.weight(1f).height(TouchTarget.field)) {
@@ -41,7 +44,9 @@ fun DownloadActions(size: Long, free: Long, network: NetworkKind, onDownload: (w
                     }
                 }
             }
+
             network == NetworkKind.NONE -> WideButton("Scarica quando c'è rete") { onDownload(false) }
+
             else -> WideButton("Scarica") { onDownload(false) }
         }
     }

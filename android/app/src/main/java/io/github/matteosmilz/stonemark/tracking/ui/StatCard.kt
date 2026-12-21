@@ -41,7 +41,12 @@ internal fun StatCard(
                 modifier = Modifier.alignByBaseline(),
             )
             if (unit.isNotEmpty() && value != NONE) {
-                Text(" $unit", style = StatTextStyles.unit, color = colors.onSurface, modifier = Modifier.alignByBaseline())
+                Text(
+                    " $unit",
+                    style = StatTextStyles.unit,
+                    color = colors.onSurface,
+                    modifier = Modifier.alignByBaseline(),
+                )
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {

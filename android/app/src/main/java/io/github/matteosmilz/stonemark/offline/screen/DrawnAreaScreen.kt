@@ -56,9 +56,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap as MapController
 import uniffi.stonemark_ffi.AreaEstimator
 import uniffi.stonemark_ffi.OfflineException
-import org.maplibre.android.maps.MapLibreMap as MapController
 
 sealed interface WeightState {
     data object Idle : WeightState
@@ -104,10 +104,17 @@ fun DrawAreaScreen(session: MapSession?, onBack: () -> Unit, onDownloadStarted: 
         delay(ESTIMATE_DELAY_MS)
         weight = try {
             WeightState.Ready(
-                withContext(Dispatchers.IO) { AreaEstimates.weigh(context, estimator, state.client, state.catalog, current) },
+                withContext(Dispatchers.IO) {
+                    AreaEstimates.weigh(context, estimator, state.client, state.catalog, current)
+                },
             )
         } catch (error: OfflineException) {
-            WeightState.Failed(if (error is OfflineException.Network) "Serve la rete per calcolare il peso" else "Calcolo non riuscito")
+            WeightState.Failed(
+                when (error) {
+                    is OfflineException.Network -> "Serve la rete per calcolare il peso"
+                    else -> "Calcolo non riuscito"
+                },
+            )
         }
     }
 

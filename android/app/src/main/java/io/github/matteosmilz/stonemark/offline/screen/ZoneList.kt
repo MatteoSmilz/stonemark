@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,7 +46,7 @@ fun StorageRow(zones: Int, storage: Storage, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                "${zones} ${if (zones == 1) "zona" else "zone"} · ${formatBytes(storage.used)}",
+                "$zones ${if (zones == 1) "zona" else "zone"} · ${formatBytes(storage.used)}",
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
             )
@@ -99,7 +99,13 @@ fun ZoneList(
 }
 
 @Composable
-private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onStartNow: (String) -> Unit, onDelete: (ZoneItem) -> Unit, onClick: (String) -> Unit) {
+private fun ZoneRow(
+    zone: ZoneItem,
+    onCancel: (String) -> Unit,
+    onStartNow: (String) -> Unit,
+    onDelete: (ZoneItem) -> Unit,
+    onClick: (String) -> Unit,
+) {
     val color = statusColor(zone.status)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -112,14 +118,21 @@ private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onStartNow: (Str
         Column(Modifier.weight(1f).padding(start = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(zone.name, style = MaterialTheme.typography.titleMedium)
             val details = when (zone.status) {
-                ZoneStatus.DOWNLOADED -> "${kindName(zone.kind)} · ${formatBytes(zone.size)} · ${formatDay(zone.downloadedAt)}"
+                ZoneStatus.DOWNLOADED -> "${kindName(
+                    zone.kind,
+                )} · ${formatBytes(zone.size)} · ${formatDay(zone.downloadedAt)}"
+
                 ZoneStatus.NEEDS_UPDATE -> "${kindName(zone.kind)} · aggiornamento disponibile"
+
                 ZoneStatus.DOWNLOADING -> {
                     val done = (zone.size * (zone.progress ?: 0f)).toLong()
                     "In corso · ${formatBytes(done)} di ${formatBytes(zone.size)}"
                 }
+
                 ZoneStatus.QUEUED -> "In attesa · ${formatBytes(zone.size)}"
+
                 ZoneStatus.WAITING_WIFI -> "In attesa del Wi-Fi · ${formatBytes(zone.size)}"
+
                 ZoneStatus.AVAILABLE -> formatBytes(zone.size)
             }
             val highlighted = zone.status != ZoneStatus.DOWNLOADED
@@ -143,8 +156,11 @@ private fun ZoneRow(zone: ZoneItem, onCancel: (String) -> Unit, onStartNow: (Str
                 TextButton(onClick = { onStartNow(zone.id) }, contentPadding = COMPACT_BUTTON) { Text("Scarica ora") }
                 TextButton(onClick = { onCancel(zone.id) }, contentPadding = COMPACT_BUTTON) { Text("Annulla") }
             }
+
             ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> TextButton(onClick = { onCancel(zone.id) }) { Text("Annulla") }
+
             ZoneStatus.DOWNLOADED, ZoneStatus.NEEDS_UPDATE -> ZoneMenu(zone, onDelete)
+
             else -> Unit
         }
     }
@@ -176,15 +192,25 @@ fun AddZoneRow(icon: Int, title: String, description: String, onClick: () -> Uni
         ) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small),
+                modifier = Modifier.size(
+                    40.dp,
+                ).background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small),
             ) {
                 Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
             Column(Modifier.weight(1f).padding(start = Spacing.m)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, modifier = Modifier.rotate(180f))
+            Icon(
+                painterResource(R.drawable.ic_chevron_left),
+                contentDescription = null,
+                modifier = Modifier.rotate(180f),
+            )
         }
     }
 }

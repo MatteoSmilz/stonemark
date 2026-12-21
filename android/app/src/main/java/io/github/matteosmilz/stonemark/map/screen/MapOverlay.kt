@@ -25,7 +25,9 @@ fun MapOverlay(
     Box(modifier.fillMaxSize()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
-            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = Spacing.m, vertical = Spacing.s),
+            modifier = Modifier.align(
+                Alignment.TopCenter,
+            ).statusBarsPadding().padding(horizontal = Spacing.m, vertical = Spacing.s),
             content = top,
         )
         Column(

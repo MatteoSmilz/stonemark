@@ -7,8 +7,7 @@ import kotlin.test.assertNull
 
 class HikingRoutesTest {
 
-    private fun route(ref: String?, network: String? = null, name: String? = null) =
-        RouteInfo(1, ref, name, network)
+    private fun route(ref: String?, network: String? = null, name: String? = null) = RouteInfo(1, ref, name, network)
 
     @Test
     fun `refs are distinct, sorted and joined`() {
@@ -35,7 +34,11 @@ class HikingRoutesTest {
 
     @Test
     fun `a hiking relation becomes a route`() {
-        val relation = OsmElement.Relation(42, mapOf("type" to "route", "route" to "hiking", "ref" to "1"), mutableListOf())
+        val relation = OsmElement.Relation(
+            42,
+            mapOf("type" to "route", "route" to "hiking", "ref" to "1"),
+            mutableListOf(),
+        )
         assertEquals("1", HikingRoutes.fromRelation(relation)?.ref())
     }
 

@@ -16,11 +16,7 @@ data class Catalog(
 )
 
 @Serializable
-data class CatalogFile(
-    val url: String,
-    val size: Long,
-    val sha256: String,
-)
+data class CatalogFile(val url: String, val size: Long, val sha256: String)
 
 @Serializable
 data class Zone(

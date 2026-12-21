@@ -25,7 +25,8 @@ object PointDeduplication {
         for (item in items) {
             val itemKey = key(item)
             val position = item.geometry().decode().centroid.coordinate
-            val duplicate = itemKey != null && kept.any { it.key == itemKey && it.position.distance(position) <= maxDistance }
+            val duplicate =
+                itemKey != null && kept.any { it.key == itemKey && it.position.distance(position) <= maxDistance }
             if (!duplicate) kept += Kept(item, itemKey, position)
         }
         return kept.map { it.item }

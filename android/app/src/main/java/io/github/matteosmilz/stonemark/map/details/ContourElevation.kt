@@ -6,13 +6,13 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap as MapController
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.sources.VectorSource
 import org.maplibre.geojson.Geometry
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.MultiLineString
 import org.maplibre.geojson.Point
-import org.maplibre.android.maps.MapLibreMap as MapController
 
 sealed interface Elevation {
     data class Known(val meters: Int) : Elevation
@@ -65,7 +65,14 @@ object ContourElevation {
         return summit(map, at, first, abs(first - second), nearest, rough) ?: Elevation.Above(first)
     }
 
-    private fun summit(map: MapController, at: LatLng, contour: Int, interval: Int, toContour: Nearest, rough: Boolean): Elevation? {
+    private fun summit(
+        map: MapController,
+        at: LatLng,
+        contour: Int,
+        interval: Int,
+        toContour: Nearest,
+        rough: Boolean,
+    ): Elevation? {
         val source = map.style?.getSourceAs<VectorSource>(PEAK_SOURCE) ?: return null
         val (ele, toPeak) = source.querySourceFeatures(arrayOf(PEAK_SOURCE_LAYER), Expression.has(ELEVATION))
             .mapNotNull { feature ->

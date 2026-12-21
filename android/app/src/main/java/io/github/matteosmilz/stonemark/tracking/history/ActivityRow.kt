@@ -45,7 +45,11 @@ internal fun ActivityRow(entry: ActivityEntry, onClick: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(activityMoment(entry.info.startedMs), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text(
+                activityMoment(entry.info.startedMs),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
         }
         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
             Text("${kilometers(entry.distanceM)} km", style = MaterialTheme.typography.titleMedium)

@@ -63,9 +63,13 @@ fun ZonePanel(
                     Notice("Partirà da sola con il Wi-Fi. Se ti va bene la rete mobile, puoi scaricarla subito.")
                     WideButton("Scarica ora", onStartNow)
                 }
+
                 ZoneStatus.AVAILABLE -> DownloadActions(size, free, network, onDownload)
+
                 ZoneStatus.DOWNLOADING, ZoneStatus.QUEUED -> DisabledButton("In corso")
+
                 ZoneStatus.NEEDS_UPDATE -> DisabledButton("Già scaricata, da aggiornare")
+
                 ZoneStatus.DOWNLOADED -> DisabledButton("Già scaricata")
             }
         }

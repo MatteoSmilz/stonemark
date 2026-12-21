@@ -124,7 +124,9 @@ internal fun ReadyScreen(
         location.request {
             if (!hasPreciseLocation(context)) {
                 scope.launch {
-                    snackbar.showSnackbar("Per registrare serve la posizione precisa: consentila nelle impostazioni dell'app")
+                    snackbar.showSnackbar(
+                        "Per registrare serve la posizione precisa: consentila nelle impostazioni dell'app",
+                    )
                 }
             } else {
                 notifications.request {
@@ -209,7 +211,14 @@ internal fun ReadyScreen(
         if (shown == null) {
             SearchMarker.clear(current)
         } else {
-            SearchMarker.show(current, shown.position.latitude, shown.position.longitude, shown.name, markerColor, markerHalo)
+            SearchMarker.show(
+                current,
+                shown.position.latitude,
+                shown.position.longitude,
+                shown.name,
+                markerColor,
+                markerHalo,
+            )
         }
     }
 
@@ -272,7 +281,11 @@ internal fun ReadyScreen(
         ) {
             when {
                 active != null -> Box(Modifier.fillMaxWidth()) { RecordingBadge(active.paused) }
-                searching -> SearchBox(service, map, onPick = { place = Place.from(it) }, onClose = { searching = false })
+
+                searching -> SearchBox(service, map, onPick = {
+                    place = Place.from(it)
+                }, onClose = { searching = false })
+
                 else -> SearchBar(onClick = {
                     place = null
                     map?.let(SearchMarker::clear)

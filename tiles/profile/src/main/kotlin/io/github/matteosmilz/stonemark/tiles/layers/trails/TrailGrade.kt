@@ -23,17 +23,25 @@ object TrailGrade {
     )
 
     private val FROM_SURFACE = listOf(
-        "asphalt", "concrete", "paved", "paving_stones", "sett", "compacted", "fine_gravel",
+        "asphalt",
+        "concrete",
+        "paved",
+        "paving_stones",
+        "sett",
+        "compacted",
+        "fine_gravel",
     ).associateWith { Grade.EASY } + listOf(
         "gravel", "ground", "dirt", "earth", "grass", "unpaved", "mud", "sand", "wood", "woodchips",
     ).associateWith { Grade.MEDIUM } + listOf(
-        "rock", "rocks", "stone", "scree",
+        "rock",
+        "rocks",
+        "stone",
+        "scree",
     ).associateWith { Grade.HARD }
 
-    fun of(difficulty: String?, visibility: String?, surface: String?): Grade? =
-        listOfNotNull(
-            difficulty?.let { FROM_DIFFICULTY[it] },
-            visibility?.let { FROM_VISIBILITY[it] },
-            surface?.let { FROM_SURFACE[it] },
-        ).maxOrNull()
+    fun of(difficulty: String?, visibility: String?, surface: String?): Grade? = listOfNotNull(
+        difficulty?.let { FROM_DIFFICULTY[it] },
+        visibility?.let { FROM_VISIBILITY[it] },
+        surface?.let { FROM_SURFACE[it] },
+    ).maxOrNull()
 }

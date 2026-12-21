@@ -68,6 +68,7 @@ object LocationTracking {
             if (!component.isLocationComponentActivated) return@getStyle
             when (mode) {
                 Follow.Off -> component.cameraMode = CameraMode.NONE
+
                 Follow.Position -> component.setCameraMode(
                     CameraMode.TRACKING,
                     TRANSITION_MS,
@@ -76,6 +77,7 @@ object LocationTracking {
                     null,
                     null,
                 )
+
                 Follow.Heading -> component.cameraMode = CameraMode.TRACKING_COMPASS
             }
         }

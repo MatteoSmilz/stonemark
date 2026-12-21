@@ -17,7 +17,8 @@ class ZoneDownloadWorker(context: Context, params: WorkerParameters) : Coroutine
     override suspend fun doWork(): Result {
         val zoneId = inputData.getString(KEY_ZONE) ?: return Result.failure()
         val version = inputData.getString(KEY_VERSION) ?: return Result.failure()
-        val catalog = CatalogStore(applicationContext).load(version)?.let(CatalogClient::parse) ?: return Result.failure()
+        val catalog =
+            CatalogStore(applicationContext).load(version)?.let(CatalogClient::parse) ?: return Result.failure()
         val resolved = ZoneLookup.find(applicationContext, catalog, zoneId) ?: return Result.failure()
         val zone = resolved.zone
         val total = zone.downloadSize + resolved.search.sumOf { it.size }

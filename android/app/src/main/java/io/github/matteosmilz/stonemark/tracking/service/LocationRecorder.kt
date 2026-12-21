@@ -96,6 +96,8 @@ private fun point(location: Location) = RecordedPoint(
 private fun elevation(location: Location): Double? = when {
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && location.hasMslAltitude() ->
         location.mslAltitudeMeters
+
     location.hasAltitude() -> location.altitude
+
     else -> null
 }

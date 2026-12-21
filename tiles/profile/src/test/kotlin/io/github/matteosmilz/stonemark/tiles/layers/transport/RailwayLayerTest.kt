@@ -27,7 +27,10 @@ class RailwayLayerTest {
 
     @Test
     fun `a railway tunnel keeps its structure`() {
-        assertEquals("tunnel", railway(mapOf("railway" to "rail", "tunnel" to "yes"))[0].getAttrsAtZoom(14)["structure"])
+        assertEquals(
+            "tunnel",
+            railway(mapOf("railway" to "rail", "tunnel" to "yes"))[0].getAttrsAtZoom(14)["structure"],
+        )
     }
 
     @Test

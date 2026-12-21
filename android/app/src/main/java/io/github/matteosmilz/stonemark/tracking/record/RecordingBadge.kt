@@ -49,7 +49,11 @@ internal fun RecordingBadge(paused: Boolean, modifier: Modifier = Modifier) {
                 .alpha(if (paused) 1f else pulse)
                 .background(if (paused) Stone300 else StonemarkTheme.colors.recording, CircleShape),
         )
-        Text(if (paused) "In pausa" else "In registrazione", style = MaterialTheme.typography.titleMedium, color = White)
+        Text(
+            if (paused) "In pausa" else "In registrazione",
+            style = MaterialTheme.typography.titleMedium,
+            color = White,
+        )
     }
 }
 

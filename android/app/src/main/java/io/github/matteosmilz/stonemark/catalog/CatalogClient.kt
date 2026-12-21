@@ -1,6 +1,7 @@
 package io.github.matteosmilz.stonemark.catalog
 
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -8,12 +9,8 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.util.concurrent.TimeUnit
 
-class CatalogClient(
-    private val catalogUrl: String,
-    private val http: OkHttpClient = defaultClient,
-) {
+class CatalogClient(private val catalogUrl: String, private val http: OkHttpClient = defaultClient) {
     suspend fun fetchText(): String = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(catalogUrl).build()
         http.newCall(request).execute().use { response ->

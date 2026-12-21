@@ -7,8 +7,13 @@ import kotlin.test.assertTrue
 
 class BoundaryLayerTest {
 
-    private fun boundary(tags: Map<String, Any>, vararg levels: Int) =
-        TestFeatures.lineInRelations(BoundaryLayer.NAME, tags, levels.mapIndexed { i, level -> BoundaryInfo(i.toLong(), level) })
+    private fun boundary(tags: Map<String, Any>, vararg levels: Int) = TestFeatures.lineInRelations(
+        BoundaryLayer.NAME,
+        tags,
+        levels.mapIndexed { i, level ->
+            BoundaryInfo(i.toLong(), level)
+        },
+    )
 
     @Test
     fun `a country border is visible from zoom 0`() {
@@ -19,7 +24,10 @@ class BoundaryLayerTest {
 
     @Test
     fun `a segment of both a region and a country is a country border`() {
-        assertEquals("country", boundary(emptyMap(), Boundaries.REGION, Boundaries.COUNTRY)[0].getAttrsAtZoom(14)["class"])
+        assertEquals(
+            "country",
+            boundary(emptyMap(), Boundaries.REGION, Boundaries.COUNTRY)[0].getAttrsAtZoom(14)["class"],
+        )
     }
 
     @Test

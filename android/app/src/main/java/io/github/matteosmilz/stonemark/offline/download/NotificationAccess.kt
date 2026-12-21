@@ -22,7 +22,8 @@ class NotificationAccess(val request: (then: () -> Unit) -> Unit)
 @Composable
 fun rememberNotificationAccess(
     title: String = "Avanzamento dei download",
-    text: String = "Stonemark ti mostra una notifica con l'avanzamento, così puoi chiudere l'app mentre la zona si scarica.",
+    text: String =
+        "Stonemark ti mostra una notifica con l'avanzamento, così puoi chiudere l'app mentre la zona si scarica.",
 ): NotificationAccess {
     val context = LocalContext.current
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -60,10 +61,10 @@ fun rememberNotificationAccess(
     }
 }
 
-private fun needsAsking(context: Context): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-        !preferences(context).getBoolean(ASKED, false)
+private fun needsAsking(context: Context): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+    PackageManager.PERMISSION_GRANTED &&
+    !preferences(context).getBoolean(ASKED, false)
 
 private fun markAsked(context: Context) = preferences(context).edit().putBoolean(ASKED, true).apply()
 

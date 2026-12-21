@@ -18,6 +18,8 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.MapLibreMap as MapController
+import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression.get
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
@@ -25,10 +27,8 @@ import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
-import org.maplibre.android.maps.Style
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
-import org.maplibre.android.maps.MapLibreMap as MapController
 
 @Composable
 fun statusColor(status: ZoneStatus): Color = when (status) {
@@ -50,13 +50,7 @@ internal object ZoneOverlay {
     private const val LABEL_NEAR = "offline-zones-label-near"
     const val PADDING_PX = 48
 
-    fun show(
-        map: MapController,
-        zones: List<ZoneItem>,
-        colors: Map<ZoneStatus, Int>,
-        halo: Int,
-        selected: String?,
-    ) {
+    fun show(map: MapController, zones: List<ZoneItem>, colors: Map<ZoneStatus, Int>, halo: Int, selected: String?) {
         MapLayers(hidden = setOf(MapElement.TRAILS, MapElement.BUILDINGS)).applyTo(map)
         map.getStyle { style ->
             for (layer in style.layers) {
@@ -181,6 +175,7 @@ internal object ZoneOverlay {
 
     private fun coordinates(element: JsonElement): List<LatLng> = when (element) {
         is JsonObject -> element["coordinates"]?.let(::coordinates).orEmpty()
+
         is JsonArray -> {
             val numbers = element.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }
             if (numbers.size >= 2 && numbers.size == element.size) {
@@ -189,6 +184,7 @@ internal object ZoneOverlay {
                 element.flatMap(::coordinates)
             }
         }
+
         else -> emptyList()
     }
 

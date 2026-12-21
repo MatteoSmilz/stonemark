@@ -30,7 +30,10 @@ class NaturalLabelLayerTest {
 
     @Test
     fun `a named glacier is labelled`() {
-        assertEquals("glacier", area(mapOf("natural" to "glacier", "name" to "Ghiacciaio del Lys"))[0].getAttrsAtZoom(14)["class"])
+        assertEquals(
+            "glacier",
+            area(mapOf("natural" to "glacier", "name" to "Ghiacciaio del Lys"))[0].getAttrsAtZoom(14)["class"],
+        )
     }
 
     @Test
@@ -42,7 +45,10 @@ class NaturalLabelLayerTest {
 
     @Test
     fun `a valley mapped as a point is labelled here`() {
-        assertEquals("valley", point(mapOf("natural" to "valley", "name" to "Val Fiscalina"))[0].getAttrsAtZoom(14)["class"])
+        assertEquals(
+            "valley",
+            point(mapOf("natural" to "valley", "name" to "Val Fiscalina"))[0].getAttrsAtZoom(14)["class"],
+        )
     }
 
     @Test

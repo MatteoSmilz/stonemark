@@ -81,7 +81,10 @@ fun rememberLocationAccess(onGranted: () -> Unit): LocationAccess {
                 TextButton(onClick = {
                     denied = false
                     context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", context.packageName, null),
+                        ),
                     )
                 }) { Text("Apri impostazioni") }
             },

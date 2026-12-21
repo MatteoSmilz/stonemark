@@ -8,8 +8,8 @@ import io.github.matteosmilz.stonemark.offline.download.Overview
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloader
 import io.github.matteosmilz.stonemark.offline.download.ZoneUpdater
 import io.github.matteosmilz.stonemark.util.Connectivity
-import kotlinx.coroutines.Dispatchers
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -12,8 +12,7 @@ object HutNames {
         "self", "snack", "restaurant", "gasthaus", "gaststube",
     )
 
-    fun words(name: String?): List<String> =
-        name?.lowercase()?.split(NON_LETTERS)?.filter { it.isNotEmpty() }.orEmpty()
+    fun words(name: String?): List<String> = name?.lowercase()?.split(NON_LETTERS)?.filter { it.isNotEmpty() }.orEmpty()
 
     fun isBivouac(words: List<String>): Boolean = words.any { it in BIVOUAC_WORDS }
 

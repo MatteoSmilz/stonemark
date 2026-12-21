@@ -70,7 +70,9 @@ fun ActivitiesScreen(onOpen: (Long) -> Unit, onOpenMap: () -> Unit, modifier: Mo
             ongoing?.let { item(key = "ongoing") { OngoingCard(it, onOpenMap) } }
             when {
                 shown == null -> item(key = "loading") { Loading() }
+
                 shown.isEmpty() && ongoing == null -> item(key = "empty") { Empty() }
+
                 else -> shown.groupBy { monthTitle(it.info.startedMs) }.forEach { (month, group) ->
                     item(key = month) { MonthHeader(month) }
                     items(group, key = { it.info.id }) { entry ->
@@ -148,7 +150,12 @@ private fun Empty() {
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
         modifier = Modifier.fillMaxWidth().padding(Spacing.xl),
     ) {
-        Icon(StonemarkIcons.TabActivities, contentDescription = null, tint = colors.primary, modifier = Modifier.size(48.dp))
+        Icon(
+            StonemarkIcons.TabActivities,
+            contentDescription = null,
+            tint = colors.primary,
+            modifier = Modifier.size(48.dp),
+        )
         Text("Ancora nessuna escursione", style = MaterialTheme.typography.titleMedium)
         Text(
             "Sulla mappa, il pallino rosso fa partire la registrazione della prima.",

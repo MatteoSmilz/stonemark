@@ -21,7 +21,13 @@ class ParkLayerTest {
 
     @Test
     fun `a protected area of class 5 is a regional park`() {
-        val features = park(mapOf("boundary" to "protected_area", "protect_class" to "5", "name" to "Parco Regionale delle Alpi Apuane"))
+        val features = park(
+            mapOf(
+                "boundary" to "protected_area",
+                "protect_class" to "5",
+                "name" to "Parco Regionale delle Alpi Apuane",
+            ),
+        )
         assertEquals("regional_park", features[0].getAttrsAtZoom(14)["class"])
     }
 

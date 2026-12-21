@@ -10,10 +10,7 @@ import io.github.matteosmilz.stonemark.tiles.utils.PointDeduplication
 import io.github.matteosmilz.stonemark.tiles.utils.SearchName
 import io.github.matteosmilz.stonemark.tiles.utils.Tags
 
-class PoiLayer(
-    private val settlements: Settlements,
-    private val names: NameSink = NameSink.NONE,
-) : Layer {
+class PoiLayer(private val settlements: Settlements, private val names: NameSink = NameSink.NONE) : Layer {
 
     override val name = NAME
 

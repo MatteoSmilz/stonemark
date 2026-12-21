@@ -41,7 +41,10 @@ data class DrawnArea(
 
 object DrawnAreas {
     private const val FILE = "areas.json"
-    private val json = Json { ignoreUnknownKeys = true; prettyPrint = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        prettyPrint = true
+    }
 
     @Synchronized
     fun load(context: Context): List<DrawnArea> {

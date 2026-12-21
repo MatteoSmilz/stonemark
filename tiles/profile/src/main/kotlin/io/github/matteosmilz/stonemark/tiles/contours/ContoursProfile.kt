@@ -26,8 +26,7 @@ class ContoursProfile : Profile {
 
     override fun description(): String = "Curve di livello di Stonemark"
 
-    override fun attribution(): String =
-        """<a href="https://tinitaly.pi.ingv.it/">TINITALY/1.1, INGV (CC BY 4.0)</a>"""
+    override fun attribution(): String = """<a href="https://tinitaly.pi.ingv.it/">TINITALY/1.1, INGV (CC BY 4.0)</a>"""
 
     companion object {
         val LAYER_ZOOMS = mapOf(

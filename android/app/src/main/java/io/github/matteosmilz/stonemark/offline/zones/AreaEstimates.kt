@@ -34,7 +34,13 @@ data class AreaWeight(val total: Long, val download: Long, val regions: List<Str
 object AreaEstimates {
     const val MAX_AREA_KM2 = 5_000.0
 
-    fun weigh(context: Context, estimator: AreaEstimator, client: CatalogClient, catalog: Catalog, area: AreaBounds): AreaWeight {
+    fun weigh(
+        context: Context,
+        estimator: AreaEstimator,
+        client: CatalogClient,
+        catalog: Catalog,
+        area: AreaBounds,
+    ): AreaWeight {
         val root = ZoneDownloader.offlineRoot(context)
         val files = catalog.files.map { (layer, file) ->
             ZoneFile(layer = layer, url = client.fileUrl(file).toString(), size = file.size.toULong())
@@ -49,7 +55,9 @@ object AreaEstimates {
         val searchDir = File(root, "${catalog.version}/search")
         val search = regions.filter { it.id in touched }.mapNotNull { it.search }
         val searchTotal = search.sumOf { it.size }
-        val searchMissing = search.filterNot { File(searchDir, it.url.substringAfterLast('/')).exists() }.sumOf { it.size }
+        val searchMissing = search.filterNot {
+            File(searchDir, it.url.substringAfterLast('/')).exists()
+        }.sumOf { it.size }
 
         return AreaWeight(
             total = estimate.total.toLong() + searchTotal,

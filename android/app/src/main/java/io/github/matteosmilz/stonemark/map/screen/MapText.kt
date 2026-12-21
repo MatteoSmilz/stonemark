@@ -1,10 +1,10 @@
 package io.github.matteosmilz.stonemark.map.screen
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.material3.MaterialTheme
 
 object MapText {
     @Composable

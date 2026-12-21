@@ -20,6 +20,7 @@ fun LocationButton(follow: Follow, onClick: () -> Unit, modifier: Modifier = Mod
     MapButton(onClick, description, modifier) {
         when (follow) {
             Follow.Heading -> CompassNeedle(rotation = 0f, north = active)
+
             else -> Icon(
                 painterResource(R.drawable.ic_locate_fixed),
                 contentDescription = null,

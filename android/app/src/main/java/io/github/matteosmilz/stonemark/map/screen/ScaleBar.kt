@@ -34,7 +34,12 @@ fun ScaleBar(latitude: Double, zoom: Double, modifier: Modifier = Modifier) {
                     val y = size.height - stroke / 2
                     drawLine(color, Offset(0f, y), Offset(size.width, y), stroke)
                     drawLine(color, Offset(stroke / 2, 0f), Offset(stroke / 2, size.height), stroke)
-                    drawLine(color, Offset(size.width - stroke / 2, 0f), Offset(size.width - stroke / 2, size.height), stroke)
+                    drawLine(
+                        color,
+                        Offset(size.width - stroke / 2, 0f),
+                        Offset(size.width - stroke / 2, size.height),
+                        stroke,
+                    )
                 },
         )
         Spacer(Modifier.width(Spacing.s))

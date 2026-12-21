@@ -11,10 +11,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import uniffi.stonemark_ffi.OfflineException
 import uniffi.stonemark_ffi.OfflineStore
 
-class OfflineInterceptor(
-    private val files: Map<String, String>,
-    private val store: OfflineStore,
-) : Interceptor {
+class OfflineInterceptor(private val files: Map<String, String>, private val store: OfflineStore) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
@@ -27,7 +24,10 @@ class OfflineInterceptor(
             null
         }
         if (BuildConfig.DEBUG) {
-            Log.v(ZoneDownloader.TAG, "${if (local != null) "locale" else "rete  "} $fileName ${range.first}-${range.last}")
+            Log.v(
+                ZoneDownloader.TAG,
+                "${if (local != null) "locale" else "rete  "} $fileName ${range.first}-${range.last}",
+            )
         }
         if (local == null) return chain.proceed(request)
 

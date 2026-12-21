@@ -11,7 +11,8 @@ import android.widget.Toast
 import java.util.Locale
 
 object PlaceActions {
-    fun call(context: Context, phone: String) = start(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phone)}")))
+    fun call(context: Context, phone: String) =
+        start(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phone)}")))
 
     fun open(context: Context, url: String) = start(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
@@ -38,8 +39,8 @@ object PlaceActions {
         return "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=16/$lat/$lon"
     }
 
-    private fun coordinates(place: Place) =
-        String.format(Locale.ROOT, "%.5f", place.position.latitude) to String.format(Locale.ROOT, "%.5f", place.position.longitude)
+    private fun coordinates(place: Place) = String.format(Locale.ROOT, "%.5f", place.position.latitude) to
+        String.format(Locale.ROOT, "%.5f", place.position.longitude)
 
     private fun start(context: Context, intent: Intent) {
         try {

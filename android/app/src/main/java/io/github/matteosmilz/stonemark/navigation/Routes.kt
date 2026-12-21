@@ -17,6 +17,7 @@ data object DrawAreaRoute : NavKey
 
 @Serializable
 data object GroupPickerRoute : NavKey
+
 @Serializable
 data object ActivitiesRoute : NavKey
 

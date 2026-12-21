@@ -22,10 +22,9 @@ class WaterLayer : Layer {
             .setAttr("class", waterClass(source))
     }
 
-    private fun isWater(source: SourceFeature): Boolean =
-        source.hasTag("natural", "water") ||
-            source.hasTag("waterway", "riverbank") ||
-            source.hasTag("landuse", "reservoir")
+    private fun isWater(source: SourceFeature): Boolean = source.hasTag("natural", "water") ||
+        source.hasTag("waterway", "riverbank") ||
+        source.hasTag("landuse", "reservoir")
 
     private fun waterClass(source: SourceFeature): String =
         if (source.hasTag("water", "river") || source.hasTag("waterway", "riverbank")) "river" else "lake"

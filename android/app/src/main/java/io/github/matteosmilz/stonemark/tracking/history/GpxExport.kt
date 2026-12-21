@@ -7,11 +7,11 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import io.github.matteosmilz.stonemark.tracking.Activities
 import java.io.File
+import java.io.IOException
 import java.text.Normalizer
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 object GpxExport {
     private const val FOLDER = "exports"

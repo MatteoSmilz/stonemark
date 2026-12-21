@@ -14,15 +14,18 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.MapLibreMap as MapController
 import org.maplibre.android.maps.Style
 import uniffi.stonemark_ffi.TrackSegment
-import org.maplibre.android.maps.MapLibreMap as MapController
 
 @Composable
 internal fun ActivityMap(style: Style.Builder, track: List<TrackSegment>, modifier: Modifier = Modifier) {
     val trackColor = StonemarkTheme.colors.track.toArgb()
     val halo = MaterialTheme.colorScheme.surface.toArgb()
-    val ends = TrackLine.Ends(start = MaterialTheme.colorScheme.primary.toArgb(), finish = StonemarkTheme.colors.recording.toArgb())
+    val ends = TrackLine.Ends(
+        start = MaterialTheme.colorScheme.primary.toArgb(),
+        finish = StonemarkTheme.colors.recording.toArgb(),
+    )
     val padding = with(LocalDensity.current) { FIT_PADDING.toPx().toInt() }
     val points = remember(track) { track.flatMap { s -> s.lat.indices.map { LatLng(s.lat[it], s.lon[it]) } } }
     val initial = remember(points) {
@@ -43,8 +46,12 @@ internal fun ActivityMap(style: Style.Builder, track: List<TrackSegment>, modifi
 private fun fit(map: MapController, points: List<LatLng>, padding: Int) {
     when {
         points.isEmpty() -> Unit
+
         points.distinct().size == 1 -> map.moveCamera(CameraUpdateFactory.newLatLngZoom(points[0], SINGLE_POINT_ZOOM))
-        else -> map.moveCamera(CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().includes(points).build(), padding))
+
+        else -> map.moveCamera(
+            CameraUpdateFactory.newLatLngBounds(LatLngBounds.Builder().includes(points).build(), padding),
+        )
     }
 }
 

@@ -113,12 +113,18 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit) {
                 }
             },
             onSave = {
-                (shown as? Loaded.Ready)?.let { saveAs.launch(GpxExport.fileName(activityTitle(it.info)))}
-            }
+                (shown as? Loaded.Ready)?.let { saveAs.launch(GpxExport.fileName(activityTitle(it.info))) }
+            },
         )
         when (shown) {
-            Loaded.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            Loaded.Missing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Attività non trovata") }
+            Loaded.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+
+            Loaded.Missing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Attività non trovata")
+            }
+
             is Loaded.Ready -> {
                 if (style != null && shown.summary.track.isNotEmpty()) {
                     ActivityMap(style, shown.summary.track, Modifier.fillMaxWidth().height(MAP_HEIGHT))
@@ -158,7 +164,15 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Header(title: String, actions: Boolean, onBack: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
+private fun Header(
+    title: String,
+    actions: Boolean,
+    onBack: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+    onShare: () -> Unit,
+    onSave: () -> Unit,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Spacing.xs, vertical = Spacing.xs),

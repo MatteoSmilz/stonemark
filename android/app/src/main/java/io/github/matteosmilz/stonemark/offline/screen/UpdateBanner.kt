@@ -19,19 +19,37 @@ import io.github.matteosmilz.stonemark.util.formatBytes
 import io.github.matteosmilz.stonemark.util.formatVersionDate
 
 @Composable
-fun UpdateBanner(update: PendingUpdate, free: Long, updating: Boolean, onUpdate: () -> Unit, modifier: Modifier = Modifier) {
+fun UpdateBanner(
+    update: PendingUpdate,
+    free: Long,
+    updating: Boolean,
+    onUpdate: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val required = OfflineZones.requiredSpace(update.size)
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer, modifier = modifier.fillMaxWidth()) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        modifier = modifier.fillMaxWidth(),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(Spacing.m)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dpSmall)) {
                 Text("Aggiornamento disponibile", style = MaterialTheme.typography.titleMedium)
                 val zones = update.visibleCount
                 val details = when {
                     updating -> "Aggiornamento in corso: si passa alla mappa nuova quando ci sono tutte le zone"
+
                     free < required -> "Servono ${formatBytes(required)} liberi, ne restano ${formatBytes(free)}"
-                    else -> "Mappa del ${formatVersionDate(update.version)} · $zones ${if (zones == 1) "zona" else "zone"}, ${formatBytes(update.size)}"
+
+                    else -> "Mappa del ${formatVersionDate(
+                        update.version,
+                    )} · $zones ${if (zones == 1) "zona" else "zone"}, ${formatBytes(update.size)}"
                 }
-                Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(
+                    details,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             }
             if (!updating && free >= required) {
                 Button(onClick = onUpdate, modifier = Modifier.padding(start = Spacing.s)) { Text("Aggiorna") }

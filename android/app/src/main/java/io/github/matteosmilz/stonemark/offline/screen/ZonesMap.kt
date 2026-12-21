@@ -24,8 +24,8 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
-import org.maplibre.android.maps.Style
 import org.maplibre.android.maps.MapLibreMap as MapController
+import org.maplibre.android.maps.Style
 
 data class ZoneFocus(val zoneId: String, val request: Int, val bounds: LatLngBounds? = null)
 
@@ -62,7 +62,8 @@ fun ZonesMap(
     LaunchedEffect(map, focus) {
         val current = map ?: return@LaunchedEffect
         val request = focus ?: return@LaunchedEffect
-        val target = request.bounds ?: zones.find { it.id == request.zoneId }?.let(ZoneOverlay::bounds) ?: return@LaunchedEffect
+        val target =
+            request.bounds ?: zones.find { it.id == request.zoneId }?.let(ZoneOverlay::bounds) ?: return@LaunchedEffect
         current.animateCamera(CameraUpdateFactory.newLatLngBounds(target, ZoneOverlay.PADDING_PX))
     }
 

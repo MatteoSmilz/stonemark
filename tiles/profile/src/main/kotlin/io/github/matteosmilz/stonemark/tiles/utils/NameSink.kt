@@ -13,7 +13,9 @@ fun interface NameSink {
     }
 }
 
-class SearchNamesFile(path: Path) : NameSink, Closeable {
+class SearchNamesFile(path: Path) :
+    NameSink,
+    Closeable {
     private val writer: BufferedWriter = Files.newBufferedWriter(path)
 
     init {

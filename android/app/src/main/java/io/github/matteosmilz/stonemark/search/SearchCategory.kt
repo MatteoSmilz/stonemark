@@ -11,7 +11,8 @@ enum class SearchCategory(@DrawableRes val icon: Int) {
     PLACE(R.drawable.ic_building),
     TRANSPORT(R.drawable.ic_train_front),
     NATURE(R.drawable.ic_trees),
-    OTHER(R.drawable.ic_map_pin);
+    OTHER(R.drawable.ic_map_pin),
+    ;
 
     companion object {
         fun of(hit: SearchHit): SearchCategory = of(hit.layer, hit.featureClass)

@@ -117,12 +117,11 @@ class SearchService(
 
     private fun searchDir() = File(ZoneDownloader.offlineRoot(context), "${catalog.version}/search")
 
-    private fun zoneNames(): List<String> =
-        downloadedZones(ZoneDownloader.offlineRoot(context).absolutePath)
-            .filter { it.version == catalog.version && it.kind != ZoneKind.OVERVIEW }
-            .map { it.name }
-            .distinct()
-            .sorted()
+    private fun zoneNames(): List<String> = downloadedZones(ZoneDownloader.offlineRoot(context).absolutePath)
+        .filter { it.version == catalog.version && it.kind != ZoneKind.OVERVIEW }
+        .map { it.name }
+        .distinct()
+        .sorted()
 
     companion object {
         private const val TAG = "StonemarkSearch"
@@ -130,10 +129,15 @@ class SearchService(
 
         fun zoomFor(hit: SearchHit): Double = when (hit.featureClass) {
             "city" -> 11.0
+
             "town", "mountain_range", "national_park", "regional_park", "sea" -> 12.0
+
             "village", "lake", "glacier", "valley", "river" -> 13.0
+
             "alpine_hut", "wilderness_hut", "farm_hut", "shelter", "spring", "drinking_water", "chapel",
-            "shrine", "ruins", "cave", "waterfall", "ford", "parking", "camp_site" -> 15.0
+            "shrine", "ruins", "cave", "waterfall", "ford", "parking", "camp_site",
+            -> 15.0
+
             else -> 14.0
         }
     }

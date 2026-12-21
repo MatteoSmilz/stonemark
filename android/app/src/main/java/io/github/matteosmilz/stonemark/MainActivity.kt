@@ -8,11 +8,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import io.github.matteosmilz.stonemark.map.local.MapBenchmark
-import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import io.github.matteosmilz.stonemark.map.engine.MapSource
+import io.github.matteosmilz.stonemark.map.local.MapBenchmark
 import io.github.matteosmilz.stonemark.map.local.TestAreas
 import io.github.matteosmilz.stonemark.tracking.Recording
+import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import io.github.matteosmilz.stonemark.util.DevServer
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng

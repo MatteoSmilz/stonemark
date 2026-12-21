@@ -23,7 +23,9 @@ fun OnlineMap(
         OnlineState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("Carico il catalogo…")
         }
+
         is OnlineState.Ready -> ReadyScreen(current, session, camera, modifier, onOpenOfflineMaps, onActivityFinished)
+
         is OnlineState.Failed -> FirstLaunchScreen(session, current, modifier)
     }
 }

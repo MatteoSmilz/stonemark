@@ -1,10 +1,10 @@
 package io.github.matteosmilz.stonemark.tiles.layers.places
 
-import org.locationtech.jts.io.WKTReader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.locationtech.jts.io.WKTReader
 
 class SettlementsTest {
 

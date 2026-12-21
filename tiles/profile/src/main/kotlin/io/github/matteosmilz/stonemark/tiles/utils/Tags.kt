@@ -6,11 +6,9 @@ import kotlin.math.roundToInt
 object Tags {
     private val NUMBER = Regex("""\d+(\.\d+)?""")
 
-    fun meters(value: String?): Int? =
-        value?.let { NUMBER.find(it)?.value?.toDoubleOrNull()?.roundToInt() }
+    fun meters(value: String?): Int? = value?.let { NUMBER.find(it)?.value?.toDoubleOrNull()?.roundToInt() }
 
-    fun digits(value: String?): Int? =
-        value?.filter { it.isDigit() }?.toIntOrNull()
+    fun digits(value: String?): Int? = value?.filter { it.isDigit() }?.toIntOrNull()
 
     fun firstOf(source: SourceFeature, vararg keys: String): String? =
         keys.firstNotNullOfOrNull { source.getString(it) }

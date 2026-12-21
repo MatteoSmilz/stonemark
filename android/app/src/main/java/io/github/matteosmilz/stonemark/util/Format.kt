@@ -16,8 +16,7 @@ fun formatBytes(bytes: Long): String = when {
     else -> "${(bytes / KB).toLong()} kB"
 }
 
-fun formatDay(epochSeconds: Long): String =
-    SimpleDateFormat("d MMM", Locale.ITALIAN).format(Date(epochSeconds * 1000))
+fun formatDay(epochSeconds: Long): String = SimpleDateFormat("d MMM", Locale.ITALIAN).format(Date(epochSeconds * 1000))
 
 fun formatVersionDate(version: String): String = try {
     val date = SimpleDateFormat("yyyy-MM-dd", Locale.ITALIAN).parse(version.take(10)) ?: return version

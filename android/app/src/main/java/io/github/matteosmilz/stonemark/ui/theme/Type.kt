@@ -46,7 +46,9 @@ val StonemarkTypography = Typography(
 )
 
 object StatTextStyles {
-    val large = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Bold, fontSize = 46.sp, lineHeight = 46.sp)
-    val medium = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 28.sp)
+    val large =
+        TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Bold, fontSize = 46.sp, lineHeight = 46.sp)
+    val medium =
+        TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 28.sp)
     val unit = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
 }

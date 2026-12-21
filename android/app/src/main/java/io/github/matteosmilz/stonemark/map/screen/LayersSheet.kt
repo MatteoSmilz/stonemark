@@ -54,7 +54,12 @@ fun LayersSheet(
                     section.title,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = Spacing.l, end = Spacing.l, top = Spacing.m, bottom = Spacing.xs),
+                    modifier = Modifier.padding(
+                        start = Spacing.l,
+                        end = Spacing.l,
+                        top = Spacing.m,
+                        bottom = Spacing.xs,
+                    ),
                 )
                 for (element in MapElement.entries.filter { it.section == section }) {
                     ElementRow(

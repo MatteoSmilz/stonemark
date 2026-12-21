@@ -117,12 +117,17 @@ class TrailLayerTest {
     @Test
     fun `access no is restricted unless foot is allowed`() {
         assertEquals(true, trail(mapOf("highway" to "path", "access" to "no"))[0].getAttrsAtZoom(14)["restricted"])
-        assertNull(trail(mapOf("highway" to "path", "access" to "no", "foot" to "yes"))[0].getAttrsAtZoom(14)["restricted"])
+        assertNull(
+            trail(mapOf("highway" to "path", "access" to "no", "foot" to "yes"))[0].getAttrsAtZoom(14)["restricted"],
+        )
     }
 
     @Test
     fun `a private track is restricted`() {
-        assertEquals(true, trail(mapOf("highway" to "track", "access" to "private"))[0].getAttrsAtZoom(14)["restricted"])
+        assertEquals(
+            true,
+            trail(mapOf("highway" to "track", "access" to "private"))[0].getAttrsAtZoom(14)["restricted"],
+        )
     }
 
     @Test

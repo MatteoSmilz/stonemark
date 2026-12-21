@@ -26,15 +26,12 @@ object HikingRoutes {
             .distinct()
             .sortedWith(NATURAL_ORDER)
 
-    fun refs(routes: List<RouteInfo>): String? =
-        sortedRefs(routes).joinToString(";").ifEmpty { null }
+    fun refs(routes: List<RouteInfo>): String? = sortedRefs(routes).joinToString(";").ifEmpty { null }
 
-    fun firstRef(routes: List<RouteInfo>): String? =
-        sortedRefs(routes).firstOrNull()
+    fun firstRef(routes: List<RouteInfo>): String? = sortedRefs(routes).firstOrNull()
 
     fun network(routes: List<RouteInfo>): String? =
         routes.mapNotNull { it.network() }.minByOrNull { NETWORK_RANK[it] ?: Int.MAX_VALUE }
 
-    fun name(routes: List<RouteInfo>): String? =
-        routes.singleOrNull()?.name()
+    fun name(routes: List<RouteInfo>): String? = routes.singleOrNull()?.name()
 }

@@ -61,7 +61,16 @@ class PoiLayerTest {
 
     @Test
     fun `a bivouac mapped as a shelter is a wilderness hut`() {
-        assertEquals("wilderness_hut", classOf(mapOf("amenity" to "shelter", "shelter_type" to "basic_hut", "name" to "Bivacco Fanton")))
+        assertEquals(
+            "wilderness_hut",
+            classOf(
+                mapOf(
+                    "amenity" to "shelter",
+                    "shelter_type" to "basic_hut",
+                    "name" to "Bivacco Fanton",
+                ),
+            ),
+        )
         assertEquals("wilderness_hut", classOf(mapOf("amenity" to "shelter", "name" to "Biv. Musatti")))
     }
 
@@ -72,7 +81,15 @@ class PoiLayerTest {
 
     @Test
     fun `a restaurant named rifugio is a mountain hut`() {
-        assertEquals("alpine_hut", classOf(mapOf("amenity" to "restaurant", "name" to "Dürrensteinhütte - Rifugio Vallandro")))
+        assertEquals(
+            "alpine_hut",
+            classOf(
+                mapOf(
+                    "amenity" to "restaurant",
+                    "name" to "Dürrensteinhütte - Rifugio Vallandro",
+                ),
+            ),
+        )
     }
 
     @Test
@@ -214,6 +231,8 @@ class PoiLayerTest {
     fun `a cave with a wikipedia link is notable`() {
         val features = poi(mapOf("natural" to "cave_entrance", "name" to "Antro del Corchia", "wikidata" to "Q3620386"))
         assertEquals(true, features.single().getAttrsAtZoom(14)["notable"])
-        assertNull(poi(mapOf("natural" to "cave_entrance", "name" to "Buca del Fagiolo"))[0].getAttrsAtZoom(14)["notable"])
+        assertNull(
+            poi(mapOf("natural" to "cave_entrance", "name" to "Buca del Fagiolo"))[0].getAttrsAtZoom(14)["notable"],
+        )
     }
 }

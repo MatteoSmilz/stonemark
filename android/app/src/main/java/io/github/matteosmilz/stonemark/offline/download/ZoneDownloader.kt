@@ -9,6 +9,8 @@ import io.github.matteosmilz.stonemark.catalog.CatalogFile
 import io.github.matteosmilz.stonemark.catalog.Zone
 import io.github.matteosmilz.stonemark.offline.storage.OfflineFiles
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
@@ -20,11 +22,9 @@ import uniffi.stonemark_ffi.OfflineException
 import uniffi.stonemark_ffi.ZoneDownload
 import uniffi.stonemark_ffi.ZoneDownloadListener
 import uniffi.stonemark_ffi.ZoneFile
-import uniffi.stonemark_ffi.ZoneRequest
 import uniffi.stonemark_ffi.ZoneKind
+import uniffi.stonemark_ffi.ZoneRequest
 import uniffi.stonemark_ffi.pruneOffline
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.coroutines.cancellation.CancellationException
 
 object ZoneDownloader {
     const val TAG = "StonemarkOffline"
@@ -56,7 +56,7 @@ object ZoneDownloader {
                 ZoneFile(
                     layer = layer,
                     url = client.fileUrl(file).toString(),
-                    size = file.size.toULong()
+                    size = file.size.toULong(),
                 )
             }
             val request = ZoneRequest(
@@ -68,7 +68,11 @@ object ZoneDownloader {
                 files = files,
                 search = search.map { file ->
                     val name = file.url.substringAfterLast('/')
-                    ZoneFile(layer = "$SEARCH_LAYER:$name", url = client.fileUrl(file).toString(), size = file.size.toULong())
+                    ZoneFile(
+                        layer = "$SEARCH_LAYER:$name",
+                        url = client.fileUrl(file).toString(),
+                        size = file.size.toULong(),
+                    )
                 },
                 boundaryGeojson = zone.boundary.toString(),
                 maxZoom = zone.maxZoom?.toUByte(),

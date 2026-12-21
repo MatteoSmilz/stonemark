@@ -41,12 +41,18 @@ import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.util.compassDirection
 import io.github.matteosmilz.stonemark.util.formatDistance
 import io.github.matteosmilz.stonemark.util.formatElevation
-import uniffi.stonemark_ffi.formatCoordinates
 import org.maplibre.android.maps.MapLibreMap as MapController
+import uniffi.stonemark_ffi.formatCoordinates
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PlacePanel(place: Place, map: MapController?, service: SearchService, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun PlacePanel(
+    place: Place,
+    map: MapController?,
+    service: SearchService,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val label by produceState<String?>(null, place.featureClass) {
         value = place.featureClass?.let { service.classLabel(it) }
@@ -70,7 +76,9 @@ fun PlacePanel(place: Place, map: MapController?, service: SearchService, onClos
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small),
+                    modifier = Modifier.size(
+                        40.dp,
+                    ).background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small),
                 ) {
                     Icon(
                         painterResource(SearchCategory.of(place.layer, place.featureClass).icon),
@@ -81,7 +89,11 @@ fun PlacePanel(place: Place, map: MapController?, service: SearchService, onClos
                 Column(Modifier.weight(1f).padding(start = Spacing.m)) {
                     Text(title, style = MaterialTheme.typography.titleLarge)
                     if (place.name != null && label != null) {
-                        Text(label.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            label.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 IconButton(onClick = onClose) {
@@ -102,9 +114,15 @@ fun PlacePanel(place: Place, map: MapController?, service: SearchService, onClos
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Column {
-                Text("Coordinate · tocca per copiare", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Coordinate · tocca per copiare",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 Coordinate("Decimali", coordinates.decimal) { PlaceActions.copy(context, coordinates.decimal) }
-                Coordinate("Gradi", coordinates.degreesMinutesSeconds) { PlaceActions.copy(context, coordinates.degreesMinutesSeconds) }
+                Coordinate("Gradi", coordinates.degreesMinutesSeconds) {
+                    PlaceActions.copy(context, coordinates.degreesMinutesSeconds)
+                }
                 Coordinate("UTM", coordinates.utm) { PlaceActions.copy(context, coordinates.utm) }
             }
         }
@@ -114,7 +132,12 @@ fun PlacePanel(place: Place, map: MapController?, service: SearchService, onClos
 @Composable
 private fun Fact(name: String, value: String) {
     Row {
-        Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.35f))
+        Text(
+            name,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(0.35f),
+        )
         Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.65f))
     }
 }
@@ -122,7 +145,12 @@ private fun Fact(name: String, value: String) {
 @Composable
 private fun Coordinate(name: String, value: String, onCopy: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onCopy).padding(vertical = Spacing.s)) {
-        Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.35f))
+        Text(
+            name,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(0.35f),
+        )
         Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.65f))
     }
 }
@@ -169,9 +197,13 @@ private fun ActionChip(icon: Int, label: String, primary: Boolean, onClick: () -
 
 private fun elevationText(elevation: Elevation): String = when (elevation) {
     is Elevation.Known -> formatElevation(elevation.meters.toLong())
+
     is Elevation.About ->
-        "circa ${formatElevation(elevation.meters.toLong())}" + if (elevation.rough) ", avvicinati per una stima migliore" else ""
+        "circa ${formatElevation(elevation.meters.toLong())}" +
+            if (elevation.rough) ", avvicinati per una stima migliore" else ""
+
     is Elevation.Above -> "sopra i ${formatElevation(elevation.meters.toLong())}"
+
     is Elevation.Below -> "sotto i ${formatElevation(elevation.meters.toLong())}"
 }
 

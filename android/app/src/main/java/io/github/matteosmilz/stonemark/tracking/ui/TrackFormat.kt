@@ -28,16 +28,20 @@ internal fun hoursMinutes(ms: Long): String {
     return String.format(Locale.ITALIAN, "%d:%02d", minutes / 60, minutes % 60)
 }
 
-internal fun kilometers(meters: Double): String =
-    if (meters < 100_000) String.format(Locale.ITALIAN, "%.1f", meters / 1000) else (meters / 1000).roundToLong().toString()
+internal fun kilometers(meters: Double): String = if (meters <
+    100_000
+) {
+    String.format(Locale.ITALIAN, "%.1f", meters / 1000)
+} else {
+    (meters / 1000).roundToLong().toString()
+}
 
 internal fun meters(value: Double?): String = value?.roundToLong()?.toString() ?: NONE
 
 internal fun speed(distanceM: Double, movingMs: Long): String =
     if (movingMs < 60_000) NONE else String.format(Locale.ITALIAN, "%.1f", distanceM / 1000 / (movingMs / 3_600_000.0))
 
-internal fun minutesOrHours(ms: Long): String =
-    if (ms < 3_600_000) "${ms / 60_000} min" else "${hoursMinutes(ms)} h"
+internal fun minutesOrHours(ms: Long): String = if (ms < 3_600_000) "${ms / 60_000} min" else "${hoursMinutes(ms)} h"
 
 internal fun splitTime(ms: Long): String {
     if (ms >= 3_600_000) return clock(ms)

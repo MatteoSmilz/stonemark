@@ -4,9 +4,9 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.util.Log
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap as MapController
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.sources.VectorSource
-import org.maplibre.android.maps.MapLibreMap as MapController
 
 object PlaceFinder {
     private const val TAG = "StonemarkPlace"
@@ -25,7 +25,10 @@ object PlaceFinder {
             .mapNotNull { feature -> Place.from(feature)?.let { feature to it } }
             .minByOrNull { (_, place) -> distance(screen, map.projection.toScreenLocation(place.position)) }
             ?: return null
-        Log.d(TAG, "toccato ${nearest.second.name} (${nearest.second.featureClass}), id del tassello ${nearest.first.id()}")
+        Log.d(
+            TAG,
+            "toccato ${nearest.second.name} (${nearest.second.featureClass}), id del tassello ${nearest.first.id()}",
+        )
         return nearest.second
     }
 

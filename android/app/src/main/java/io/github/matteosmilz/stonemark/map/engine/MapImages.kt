@@ -7,8 +7,8 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import io.github.matteosmilz.stonemark.R
-import org.maplibre.android.maps.Style
 import kotlin.collections.iterator
+import org.maplibre.android.maps.Style
 
 object MapImages {
     private val TRAIL_NUMBERED = Color.parseColor("#C0392B")

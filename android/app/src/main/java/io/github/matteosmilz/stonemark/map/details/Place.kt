@@ -84,7 +84,14 @@ data class Place(
                 website = feature.text("website")?.let(::withScheme),
                 capacity = feature.integer("capacity"),
                 openingHours = feature.text("opening_hours"),
-                drinkable = if (feature.hasNonNullValueForProperty("drinkable")) feature.getBooleanProperty("drinkable") else null,
+                drinkable = if (feature.hasNonNullValueForProperty(
+                        "drinkable",
+                    )
+                ) {
+                    feature.getBooleanProperty("drinkable")
+                } else {
+                    null
+                },
                 osm = OsmRef.fromTileId(feature.id()),
             )
         }
@@ -97,7 +104,13 @@ data class Place(
             else -> "poi"
         }
 
-        private fun withScheme(url: String) = if (url.startsWith("http://") || url.startsWith("https://")) url else "https://$url"
+        private fun withScheme(url: String) = if (url.startsWith("http://") ||
+            url.startsWith("https://")
+        ) {
+            url
+        } else {
+            "https://$url"
+        }
 
         private fun Feature.text(key: String): String? =
             if (hasNonNullValueForProperty(key)) getStringProperty(key)?.takeIf { it.isNotBlank() } else null

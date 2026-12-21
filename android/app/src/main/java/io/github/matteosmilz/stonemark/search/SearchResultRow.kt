@@ -31,11 +31,15 @@ import uniffi.stonemark_ffi.SearchHit
 fun ResultRow(hit: SearchHit, origin: LatLng?, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.m, vertical = Spacing.s),
+        modifier = Modifier.fillMaxWidth().clickable(
+            onClick = onClick,
+        ).padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(36.dp).background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small),
+            modifier = Modifier.size(
+                36.dp,
+            ).background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small),
         ) {
             Icon(
                 painterResource(SearchCategory.of(hit).icon),
@@ -68,7 +72,13 @@ private fun where(origin: LatLng, hit: SearchHit): String {
     val result = FloatArray(2)
     Location.distanceBetween(origin.latitude, origin.longitude, hit.lat, hit.lon, result)
     val (meters, bearing) = result[0] to result[1]
-    return if (meters < NEAR_METERS) formatDistance(meters) else "${formatDistance(meters)} a ${compassDirection(bearing)}"
+    return if (meters <
+        NEAR_METERS
+    ) {
+        formatDistance(meters)
+    } else {
+        "${formatDistance(meters)} a ${compassDirection(bearing)}"
+    }
 }
 
 @Composable
@@ -86,18 +96,34 @@ fun ScopeLine(scope: SearchScope, area: String, fromYou: Boolean, hasResults: Bo
     val searching = scope is SearchScope.Zones && scope.reason == SearchScope.Reason.SEARCHING_EVERYWHERE
     val where = when (scope) {
         SearchScope.Everywhere -> "In tutta $area"
+
         is SearchScope.Zones -> when (scope.reason) {
             SearchScope.Reason.SEARCHING_EVERYWHERE -> "Cerco in tutta $area…"
+
             SearchScope.Reason.NEEDS_MORE_LETTERS -> "Scrivi un'altra lettera per cercare in tutta $area"
+
             SearchScope.Reason.OFFLINE ->
-                if (scope.names.isEmpty()) "Senza rete, e nessuna zona scaricata in cui cercare"
-                else "Senza rete: cerco in ${list(scope.names)}"
+                if (scope.names.isEmpty()) {
+                    "Senza rete, e nessuna zona scaricata in cui cercare"
+                } else {
+                    "Senza rete: cerco in ${list(scope.names)}"
+                }
+
             SearchScope.Reason.UNAVAILABLE ->
-                if (scope.names.isEmpty()) "Rete assente: non riesco a cercare in tutta $area"
-                else "Rete assente: cerco solo in ${list(scope.names)}"
+                if (scope.names.isEmpty()) {
+                    "Rete assente: non riesco a cercare in tutta $area"
+                } else {
+                    "Rete assente: cerco solo in ${list(scope.names)}"
+                }
         }
     }
-    val distances = if (!hasResults) null else if (fromYou) "distanze da te" else "distanze dal centro della mappa"
+    val distances = if (!hasResults) {
+        null
+    } else if (fromYou) {
+        "distanze da te"
+    } else {
+        "distanze dal centro della mappa"
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),

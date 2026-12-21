@@ -22,7 +22,10 @@ class PointDeduplicationTest {
     fun `a hut mapped as a point and as a building becomes one`() {
         val node = tilePoint(mapOf("class" to "alpine_hut", "name" to "Rifugio Brioschi"), 100.0, 100.0)
         val building = tilePoint(mapOf("class" to "alpine_hut", "name" to "Rifugio Brioschi"), 103.0, 101.0)
-        assertEquals(listOf(node), PointDeduplication.dropDuplicates(listOf(node, building), 14, 150.0, ::byClassAndName))
+        assertEquals(
+            listOf(node),
+            PointDeduplication.dropDuplicates(listOf(node, building), 14, 150.0, ::byClassAndName),
+        )
     }
 
     @Test

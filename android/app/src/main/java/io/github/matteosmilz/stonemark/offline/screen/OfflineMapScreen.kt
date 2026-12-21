@@ -63,7 +63,13 @@ import org.maplibre.android.geometry.LatLngBounds
 import uniffi.stonemark_ffi.OfflineException
 
 @Composable
-fun OfflineMapsScreen(session: MapSession?, onBack: () -> Unit, onAddRegion: () -> Unit, onAddArea: () -> Unit, onAddGroup: () -> Unit) {
+fun OfflineMapsScreen(
+    session: MapSession?,
+    onBack: () -> Unit,
+    onAddRegion: () -> Unit,
+    onAddArea: () -> Unit,
+    onAddGroup: () -> Unit,
+) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar("Mappe offline", onBack = onBack)
         val state = session?.state?.collectAsState()?.value
@@ -173,17 +179,31 @@ private fun Content(state: OnlineState.Ready, onAddRegion: () -> Unit, onAddArea
                         },
                         onStartNow = { id ->
                             ZoneLookup.find(context, state.catalog, id)?.let { resolved ->
-                                ZoneDownloads.enqueue(context, state.catalog, resolved.zone, waitForWifi = false, replace = true)
+                                ZoneDownloads.enqueue(
+                                    context,
+                                    state.catalog,
+                                    resolved.zone,
+                                    waitForWifi = false,
+                                    replace = true,
+                                )
                             }
                         },
                         onDelete = { deleting = it },
                         onZoneClick = { id -> focus = ZoneFocus(id, (focus?.request ?: 0) + 1) },
                     )
                 }
-                SectionTitle("Aggiungi una zona", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))
+                SectionTitle(
+                    "Aggiungi una zona",
+                    Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s),
+                )
                 AddZoneRow(R.drawable.ic_map, "Una regione", "Tocca la regione sulla mappa", onAddRegion)
                 Box(Modifier.height(Spacing.s))
-                AddZoneRow(R.drawable.ic_mountain, "Un gruppo montuoso", "Le Grigne, il Brenta, il Gran Sasso…", onAddGroup)
+                AddZoneRow(
+                    R.drawable.ic_mountain,
+                    "Un gruppo montuoso",
+                    "Le Grigne, il Brenta, il Gran Sasso…",
+                    onAddGroup,
+                )
                 Box(Modifier.height(Spacing.s))
                 AddZoneRow(R.drawable.ic_square, "Un'area", "Inquadra sulla mappa la zona che ti serve", onAddArea)
                 SectionTitle("Aggiornamenti", Modifier.padding(start = Spacing.xs, top = Spacing.l, bottom = Spacing.s))

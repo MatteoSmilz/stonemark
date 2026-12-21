@@ -1,5 +1,6 @@
 package io.github.matteosmilz.stonemark.search
 
+import org.maplibre.android.maps.MapLibreMap as MapController
 import org.maplibre.android.style.expressions.Expression.get
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.Property
@@ -9,7 +10,6 @@ import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
-import org.maplibre.android.maps.MapLibreMap as MapController
 
 object SearchMarker {
     private const val SOURCE = "search-pick"
@@ -19,7 +19,9 @@ object SearchMarker {
 
     fun show(map: MapController, lat: Double, lon: Double, name: String?, color: Int, halo: Int) {
         map.getStyle { style ->
-            val feature = Feature.fromGeometry(Point.fromLngLat(lon, lat)).apply { addStringProperty("name", name.orEmpty()) }
+            val feature = Feature.fromGeometry(Point.fromLngLat(lon, lat)).apply {
+                addStringProperty("name", name.orEmpty())
+            }
             val source = style.getSourceAs<GeoJsonSource>(SOURCE) ?: GeoJsonSource(SOURCE).also(style::addSource)
             source.setGeoJson(feature)
             if (style.getLayer(DOT) != null) return@getStyle

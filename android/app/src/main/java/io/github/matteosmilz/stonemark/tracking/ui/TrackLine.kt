@@ -1,5 +1,6 @@
 package io.github.matteosmilz.stonemark.tracking.ui
 
+import org.maplibre.android.maps.MapLibreMap as MapController
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
@@ -19,7 +20,6 @@ import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.MultiLineString
 import org.maplibre.geojson.Point
 import uniffi.stonemark_ffi.TrackSegment
-import org.maplibre.android.maps.MapLibreMap as MapController
 
 object TrackLine {
     private const val SOURCE = "recorded-track"

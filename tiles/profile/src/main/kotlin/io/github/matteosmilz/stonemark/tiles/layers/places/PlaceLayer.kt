@@ -32,7 +32,10 @@ class PlaceLayer(private val names: NameSink = NameSink.NONE) : Layer {
             .setAttr("name", placeName)
             .setAttr("population", population)
         SearchName.of(
-            source, NAME, place.placeClass, placeName,
+            source,
+            NAME,
+            place.placeClass,
+            placeName,
             population = population?.toLong(),
             importance = -sortKey,
         )?.let(names::record)
@@ -66,7 +69,6 @@ class PlaceLayer(private val names: NameSink = NameSink.NONE) : Layer {
             return place.rank * 1_000 - thousands
         }
 
-        internal fun parsePopulation(value: String?): Int? =
-            value?.filter { it.isDigit() }?.toIntOrNull()
+        internal fun parsePopulation(value: String?): Int? = value?.filter { it.isDigit() }?.toIntOrNull()
     }
 }
