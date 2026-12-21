@@ -91,7 +91,31 @@ Bozze delle schermate: `docs/design/mockups/recording.webp` e `activity-summary.
   - [x] 7d. **Condivisione del GPX**.
 
   Rimandati (issue): profilo interattivo, nomi dei luoghi, pendenza massima.
-- [ ] 8. **Prove sul telefono**: la frequenza dei punti (vedi Misure), un'escursione intera con lo
+- [ ] 8. **Rifiniture della registrazione**: quello che serve prima di dare l'app a qualcuno.
+  - [ ] 8a. **Backup delle attività**: nel backup automatico di Android le attività sì, mappe e
+    cataloghi no (si riscaricano, e superano il limite di 25 MB che farebbe saltare tutto).
+  - [ ] 8b. **Registrazione interrotta**: se il telefono si è spento a metà, all'apertura
+    dell'app "Hai una registrazione interrotta: riprendi o termina?".
+  - [ ] 8c. **`just check`**: gli stessi controlli della CI (formattazione, clippy con
+    `-D warnings`, test), da lanciare prima del push.
+  - [ ] 8d. **Registrazione dimenticata**:
+    - in auto: sopra i 25 km/h per 5 minuti, una notifica "Sembri in auto: terminare?";
+    - in pausa: dopo 30 minuti di pausa, una notifica "Registrazione in pausa da 30 minuti:
+      riprendere o terminare?";
+    - pausa automatica: da fermi il pannello mostra "Fermo" e il tempo in movimento si ferma,
+      senza spegnere il GPS (serve ad accorgersi della ripartenza) e senza dividere la traccia;
+    - nel riepilogo, "Taglia la fine" per togliere la parte in più.
+  - [ ] 8e. **Attività troppo brevi**: sotto i 100 m e i 2 minuti, alla fine l'app chiede se
+    scartarla.
+  - [ ] 8f. **Stato del GPS**: nel badge la precisione ("GPS ±8 m") o "Cerco il GPS…"; il
+    pallino diventa arancione se il segnale manca da più di un minuto.
+  - [ ] 8g. **Riepilogo** (issue): profilo interattivo con il punto sulla mappa; partenza,
+    arrivo e punto più alto con il nome del luogo più vicino; pendenza massima su tratti di
+    almeno 100 m.
+  - [ ] 8h. **Documentazione**: `docs/app/tracking.md` su come funziona l'analisi (pulizia,
+    fonti della quota e aggancio, isteresi, soste, parziali, soglie e perché); in
+    `docs/recipes.md` la nota sui 47 m del replay e la ricetta `activity-stats`.
+- [ ] 9. **Prove sul telefono**: la frequenza dei punti (vedi Misure), un'escursione intera con lo
   schermo spento, il consumo di batteria.
 
 Verifica: un'escursione intera registrata senza buchi e con consumo di batteria accettabile.
