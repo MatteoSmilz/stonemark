@@ -1,6 +1,7 @@
 package io.github.matteosmilz.stonemark.tracking.ui
 
 import org.maplibre.android.maps.MapLibreMap as MapController
+import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
@@ -25,6 +26,8 @@ object TrackLine {
     private const val SOURCE = "recorded-track"
     private const val HALO = "recorded-track-halo"
     private const val LINE = "recorded-track-line"
+    private const val REMOVED_SOURCE = "recorded-track-removed"
+    private const val REMOVED = "recorded-track-removed"
     private const val ENDS_SOURCE = "recorded-track-ends"
     private const val ENDS = "recorded-track-ends"
     private const val KIND = "kind"
@@ -40,38 +43,55 @@ object TrackLine {
 
     fun show(map: MapController, track: List<TrackSegment>, color: Int, haloColor: Int, ends: Ends? = null) {
         map.getStyle { style ->
-            val lines = track
-                .filter { it.lat.size >= 2 }
-                .map { segment -> segment.lat.indices.map { Point.fromLngLat(segment.lon[it], segment.lat[it]) } }
-            val source = style.getSourceAs<GeoJsonSource>(SOURCE) ?: GeoJsonSource(SOURCE).also(style::addSource)
-            source.setGeoJson(Feature.fromGeometry(MultiLineString.fromLngLats(lines)))
+            val lines = lines(track)
+            source(style, SOURCE).setGeoJson(Feature.fromGeometry(MultiLineString.fromLngLats(lines)))
             if (style.getLayer(LINE) == null) {
                 val above = style.layers.lastOrNull { it !is SymbolLayer }?.id
-                val halo = line(HALO, haloColor, HALO_WIDTH)
+                val halo = line(HALO, SOURCE, haloColor, HALO_WIDTH)
                 if (above != null) style.addLayerAbove(halo, above) else style.addLayer(halo)
-                style.addLayerAbove(line(LINE, color, LINE_WIDTH), HALO)
+                style.addLayerAbove(line(LINE, SOURCE, color, LINE_WIDTH), HALO)
             }
             if (ends != null) showEnds(style, lines, ends, haloColor)
+        }
+    }
+
+    fun showRemoved(map: MapController, removed: List<TrackSegment>, color: Int) {
+        map.getStyle { style ->
+            source(style, REMOVED_SOURCE).setGeoJson(Feature.fromGeometry(MultiLineString.fromLngLats(lines(removed))))
+            if (style.getLayer(REMOVED) == null && style.getLayer(HALO) != null) {
+                style.addLayerBelow(line(REMOVED, REMOVED_SOURCE, color, LINE_WIDTH), HALO)
+            }
         }
     }
 
     fun clear(map: MapController) {
         map.getStyle { style ->
             val empty = FeatureCollection.fromFeatures(emptyList())
-            style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(empty)
-            style.getSourceAs<GeoJsonSource>(ENDS_SOURCE)?.setGeoJson(empty)
+            for (id in listOf(
+                SOURCE,
+                REMOVED_SOURCE,
+                ENDS_SOURCE,
+            )) {
+                style.getSourceAs<GeoJsonSource>(id)?.setGeoJson(empty)
+            }
         }
     }
 
-    private fun showEnds(style: org.maplibre.android.maps.Style, lines: List<List<Point>>, ends: Ends, haloColor: Int) {
+    private fun lines(track: List<TrackSegment>): List<List<Point>> = track
+        .filter { it.lat.size >= 2 }
+        .map { segment -> segment.lat.indices.map { Point.fromLngLat(segment.lon[it], segment.lat[it]) } }
+
+    private fun source(style: Style, id: String): GeoJsonSource =
+        style.getSourceAs(id) ?: GeoJsonSource(id).also(style::addSource)
+
+    private fun showEnds(style: Style, lines: List<List<Point>>, ends: Ends, haloColor: Int) {
         val first = lines.firstOrNull()?.firstOrNull() ?: return
         val last = lines.last().last()
         val features = listOf(
             Feature.fromGeometry(first).apply { addStringProperty(KIND, START) },
             Feature.fromGeometry(last).apply { addStringProperty(KIND, FINISH) },
         )
-        val source = style.getSourceAs<GeoJsonSource>(ENDS_SOURCE) ?: GeoJsonSource(ENDS_SOURCE).also(style::addSource)
-        source.setGeoJson(FeatureCollection.fromFeatures(features))
+        source(style, ENDS_SOURCE).setGeoJson(FeatureCollection.fromFeatures(features))
         if (style.getLayer(ENDS) != null) return
         style.addLayerAbove(
             CircleLayer(ENDS, ENDS_SOURCE).withProperties(
@@ -90,7 +110,7 @@ object TrackLine {
         )
     }
 
-    private fun line(id: String, color: Int, width: Float) = LineLayer(id, SOURCE).withProperties(
+    private fun line(id: String, source: String, color: Int, width: Float) = LineLayer(id, source).withProperties(
         lineColor(color),
         lineWidth(width),
         lineCap(Property.LINE_CAP_ROUND),

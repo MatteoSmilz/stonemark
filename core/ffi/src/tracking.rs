@@ -202,6 +202,7 @@ impl From<tracking::ElevationSource> for ElevationSource {
 pub struct TrackSegment {
     pub lat: Vec<f64>,
     pub lon: Vec<f64>,
+    pub time_ms: Vec<i64>,
 }
 
 #[derive(uniffi::Record)]
@@ -227,8 +228,9 @@ impl From<tracking::Analysis> for ActivitySummary {
                 .track
                 .into_iter()
                 .map(|line| TrackSegment {
-                    lat: line.iter().map(|p| p.0).collect(),
-                    lon: line.iter().map(|p| p.1).collect(),
+                    lat: line.iter().map(|p| p.lat).collect(),
+                    lon: line.iter().map(|p| p.lon).collect(),
+                    time_ms: line.iter().map(|p| p.time_ms).collect(),
                 })
                 .collect(),
             profile: a

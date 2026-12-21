@@ -280,7 +280,9 @@ internal fun ReadyScreen(
             },
         ) {
             when {
-                active != null -> Box(Modifier.fillMaxWidth()) { RecordingBadge(active.paused) }
+                active != null -> Box(Modifier.fillMaxWidth()) {
+                    RecordingBadge(active.paused, active.summary.stats.stoppedSinceMs)
+                }
 
                 searching -> SearchBox(service, map, onPick = {
                     place = Place.from(it)
@@ -304,10 +306,7 @@ internal fun ReadyScreen(
                 state = shown,
                 onPause = { Recording.pause(context) },
                 onResume = { Recording.resume(context) },
-                onFinish = {
-                    Recording.finish(context)
-                    onActivityFinished(shown.id)
-                },
+                onFinish = { Recording.requestFinish(shown.drivingSinceMs) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .onSizeChanged { panelHeight = with(density) { it.height.toDp() } },

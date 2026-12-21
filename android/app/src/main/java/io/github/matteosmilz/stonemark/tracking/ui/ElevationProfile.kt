@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -23,7 +24,11 @@ import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import uniffi.stonemark_ffi.ProfilePoint
 
 @Composable
-internal fun ElevationProfile(profile: List<ProfilePoint>, modifier: Modifier = Modifier) {
+internal fun ElevationProfile(
+    profile: List<ProfilePoint>,
+    modifier: Modifier = Modifier,
+    keep: ClosedFloatingPointRange<Double>? = null,
+) {
     val colors = MaterialTheme.colorScheme
     val line = StonemarkTheme.colors.track
     val halo = colors.surface
@@ -81,11 +86,35 @@ internal fun ElevationProfile(profile: List<ProfilePoint>, modifier: Modifier = 
             area.lineTo(x(profile.last()), size.height)
             area.close()
 
-            drawPath(area, line.copy(alpha = AREA_ALPHA))
-            drawPath(outline, line, style = Stroke(LINE_WIDTH.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            val here = Offset(x(profile.last()), y(profile.last()))
-            drawCircle(halo, radius = dot + 2.dp.toPx(), center = here)
-            drawCircle(line, radius = dot, center = here)
+            if (keep == null) {
+                drawPath(area, line.copy(alpha = AREA_ALPHA))
+                drawPath(
+                    outline,
+                    line,
+                    style = Stroke(LINE_WIDTH.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+                val here = Offset(x(profile.last()), y(profile.last()))
+                drawCircle(halo, radius = dot + 2.dp.toPx(), center = here)
+                drawCircle(line, radius = dot, center = here)
+            } else {
+                val removed = colors.outline
+                drawPath(area, removed.copy(alpha = AREA_ALPHA))
+                drawPath(
+                    outline,
+                    removed,
+                    style = Stroke(LINE_WIDTH.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+                val left = dot + (keep.start / distance * (size.width - 2 * dot)).toFloat()
+                val right = dot + (keep.endInclusive / distance * (size.width - 2 * dot)).toFloat()
+                clipRect(left = left, right = right) {
+                    drawPath(area, line.copy(alpha = AREA_ALPHA))
+                    drawPath(
+                        outline,
+                        line,
+                        style = Stroke(LINE_WIDTH.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                    )
+                }
+            }
         }
     }
 }

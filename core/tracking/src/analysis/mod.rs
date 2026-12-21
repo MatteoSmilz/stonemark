@@ -41,10 +41,17 @@ pub struct ProfilePoint {
     pub time_ms: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TrackPoint {
+    pub lat: f64,
+    pub lon: f64,
+    pub time_ms: i64,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Analysis {
     pub stats: Stats,
-    pub track: Vec<Vec<(f64, f64)>>,
+    pub track: Vec<Vec<TrackPoint>>,
     pub profile: Vec<ProfilePoint>,
     pub insights: Insights,
 }
@@ -72,7 +79,11 @@ pub fn analyze(
                 .first()
                 .into_iter()
                 .chain(steps.iter().map(|step| &smoothed[step.to_index]))
-                .map(|p| (p.lat, p.lon))
+                .map(|p| TrackPoint {
+                    lat: p.lat,
+                    lon: p.lon,
+                    time_ms: p.time_ms,
+                })
                 .collect(),
         );
         let heights = elevation::smoothed(&altitude::altitudes(segment, pressure));
@@ -510,8 +521,8 @@ mod tests {
         let track = walk.analysis(&[pause]).track;
         assert_eq!(track.len(), 2);
         let north = |lat: f64| (lat - 45.5) * METERS_PER_DEGREE;
-        assert!(north(track[0][0].0).abs() < 5.0, "{:?}", track[0][0]);
-        assert!(close(north(track[1].last().unwrap().0), 2700.0, 0.01));
+        assert!(north(track[0][0].lat).abs() < 5.0, "{:?}", track[0][0]);
+        assert!(close(north(track[1].last().unwrap().lat), 2700.0, 0.01));
     }
 
     #[test]

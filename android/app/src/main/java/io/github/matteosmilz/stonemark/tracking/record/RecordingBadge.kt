@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
+import io.github.matteosmilz.stonemark.tracking.ui.minutesOrHours
+import io.github.matteosmilz.stonemark.tracking.ui.rememberElapsedMs
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.Stone300
 import io.github.matteosmilz.stonemark.ui.theme.Stone900
@@ -28,13 +30,20 @@ import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import io.github.matteosmilz.stonemark.ui.theme.White
 
 @Composable
-internal fun RecordingBadge(paused: Boolean, modifier: Modifier = Modifier) {
+internal fun RecordingBadge(paused: Boolean, stoppedSinceMs: Long?, modifier: Modifier = Modifier) {
     val pulse by rememberInfiniteTransition(label = "registrazione").animateFloat(
         initialValue = 1f,
         targetValue = 0.35f,
         animationSpec = infiniteRepeatable(tween(PULSE_MS), RepeatMode.Reverse),
         label = "pallino",
     )
+    val stoppedMs = stoppedSinceMs?.let { rememberElapsedMs(it) }
+    val still = paused || stoppedMs != null
+    val text = when {
+        paused -> "In pausa"
+        stoppedMs != null -> "Fermo da ${minutesOrHours(stoppedMs)}"
+        else -> "In registrazione"
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -46,14 +55,10 @@ internal fun RecordingBadge(paused: Boolean, modifier: Modifier = Modifier) {
         Box(
             Modifier
                 .size(10.dp)
-                .alpha(if (paused) 1f else pulse)
-                .background(if (paused) Stone300 else StonemarkTheme.colors.recording, CircleShape),
+                .alpha(if (still) 1f else pulse)
+                .background(if (still) Stone300 else StonemarkTheme.colors.recording, CircleShape),
         )
-        Text(
-            if (paused) "In pausa" else "In registrazione",
-            style = MaterialTheme.typography.titleMedium,
-            color = White,
-        )
+        Text(text, style = MaterialTheme.typography.titleMedium, color = White)
     }
 }
 

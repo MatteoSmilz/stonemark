@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
             Log.d(MapBenchmark.TAG, "area=${source.area.name}")
         }
         if (BuildConfig.TEST_AREAS) intent.getStringExtra("record")?.let(::recordCommand)
+        if (savedInstanceState == null) askAboutDriving(intent)
         setContent {
             StonemarkTheme(darkTheme = false) {
                 StonemarkApp(
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (BuildConfig.TEST_AREAS) intent.getStringExtra("record")?.let(::recordCommand)
+        askAboutDriving(intent)
     }
 
     private fun mapSource(): MapSource {
@@ -74,6 +76,13 @@ class MainActivity : ComponentActivity() {
             "finish" -> Recording.finish(this)
             else -> Log.w("StonemarkTracking", "Comando sconosciuto: $command")
         }
+    }
+
+    private fun askAboutDriving(intent: Intent) {
+        val since = intent.getLongExtra(Recording.EXTRA_DRIVING_SINCE, -1)
+        if (since < 0) return
+        intent.removeExtra(Recording.EXTRA_DRIVING_SINCE)
+        Recording.requestFinish(since)
     }
 }
 

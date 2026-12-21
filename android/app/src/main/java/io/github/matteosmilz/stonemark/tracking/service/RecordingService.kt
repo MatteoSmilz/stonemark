@@ -44,6 +44,9 @@ class RecordingService : Service() {
     @Volatile
     private var gap: Gap? = null
 
+    @Volatile
+    private var drivingSinceMs: Long? = null
+
     private var drivingNotified = false
     private var drivingIgnored = false
     private var pauseDrivingNotified = false
@@ -269,6 +272,7 @@ class RecordingService : Service() {
         val current = activity ?: return
         try {
             store.addPoints(current.id, points)
+            checkAlerts(current.id)
             refresh()
             checkAlerts(current.id)
         } catch (error: TrackingException) {
@@ -287,6 +291,7 @@ class RecordingService : Service() {
 
     private fun checkAlerts(id: Long) {
         val alerts = store.alerts(id)
+        drivingSinceMs = if (paused) null else alerts.drivingSinceMs
         if (!paused) {
             val since = alerts.drivingSinceMs ?: return
             if (drivingNotified || drivingIgnored) return
@@ -332,7 +337,7 @@ class RecordingService : Service() {
     private fun refresh() {
         val current = activity ?: return
         val summary = store.summary(current.id)
-        Recording.publish(RecordingState.Active(current.id, current.startedMs, paused, summary, gap))
+        Recording.publish(RecordingState.Active(current.id, current.startedMs, paused, summary, gap, drivingSinceMs))
         notification.update(current.startedMs, paused, summary.stats)
     }
 

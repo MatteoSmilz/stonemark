@@ -1,19 +1,15 @@
 package io.github.matteosmilz.stonemark
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.NavKey
@@ -30,14 +26,19 @@ import io.github.matteosmilz.stonemark.navigation.GroupPickerRoute
 import io.github.matteosmilz.stonemark.navigation.MapRoute
 import io.github.matteosmilz.stonemark.navigation.OfflineMapsRoute
 import io.github.matteosmilz.stonemark.navigation.RegionPickerRoute
+import io.github.matteosmilz.stonemark.navigation.TrimRoute
 import io.github.matteosmilz.stonemark.offline.download.AutoUpdates
 import io.github.matteosmilz.stonemark.offline.download.ZoneDownloads
 import io.github.matteosmilz.stonemark.offline.screen.DrawAreaScreen
 import io.github.matteosmilz.stonemark.offline.screen.OfflineMapsScreen
 import io.github.matteosmilz.stonemark.offline.screen.PickerKind
 import io.github.matteosmilz.stonemark.offline.screen.ZonePickerScreen
+import io.github.matteosmilz.stonemark.tracking.Recording
+import io.github.matteosmilz.stonemark.tracking.RecordingState
 import io.github.matteosmilz.stonemark.tracking.history.ActivitiesScreen
 import io.github.matteosmilz.stonemark.tracking.history.ActivityScreen
+import io.github.matteosmilz.stonemark.tracking.history.TrimScreen
+import io.github.matteosmilz.stonemark.tracking.record.FinishDialog
 import io.github.matteosmilz.stonemark.ui.components.TabBar
 import io.github.matteosmilz.stonemark.ui.components.TabRoutes
 import io.github.matteosmilz.stonemark.util.findActivity
@@ -63,6 +64,8 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
     val backStack = rememberNavBackStack(MapRoute)
     val top = backStack.lastOrNull()
     val showBar = top in TabRoutes
+    val recording by Recording.state.collectAsState()
+    val finishRequest by Recording.finishRequest.collectAsState()
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -84,10 +87,7 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                         camera = camera,
                         runBenchmark = runBenchmark,
                         onOpenOfflineMaps = { backStack.add(OfflineMapsRoute) },
-                        onActivityFinished = { id ->
-                            select(backStack, ActivitiesRoute)
-                            backStack.add(ActivityRoute(id))
-                        },
+                        onActivityFinished = { id -> openSummary(backStack, id) },
                     )
                 }
                 entry<ActivitiesRoute> {
@@ -97,7 +97,15 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
                     )
                 }
                 entry<ActivityRoute> { route ->
-                    ActivityScreen(route.id, session, onBack = { backStack.removeLastOrNull() })
+                    ActivityScreen(
+                        route.id,
+                        session,
+                        onBack = { backStack.removeLastOrNull() },
+                        onTrim = { backStack.add(TrimRoute(route.id)) },
+                    )
+                }
+                entry<TrimRoute> { route ->
+                    TrimScreen(route.id, session, onBack = { backStack.removeLastOrNull() })
                 }
                 entry<OfflineMapsRoute> {
                     OfflineMapsScreen(
@@ -134,9 +142,32 @@ fun StonemarkApp(source: MapSource, camera: CameraPosition?, runBenchmark: Boole
             },
         )
     }
+
+    finishRequest?.let { request ->
+        val active = recording as? RecordingState.Active
+        if (active == null) {
+            LaunchedEffect(request) { Recording.clearFinishRequest() }
+        } else {
+            FinishDialog(
+                state = active,
+                drivingSinceMs = request.drivingSinceMs ?: active.drivingSinceMs,
+                onFinish = { cutMs ->
+                    Recording.clearFinishRequest()
+                    Recording.finish(context, cutMs)
+                    openSummary(backStack, active.id)
+                },
+                onDismiss = { Recording.clearFinishRequest() },
+            )
+        }
+    }
 }
 
 private fun select(backStack: MutableList<NavKey>, tab: NavKey) {
     while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     if (tab != MapRoute) backStack.add(tab)
+}
+
+private fun openSummary(backStack: MutableList<NavKey>, id: Long) {
+    select(backStack, ActivitiesRoute)
+    backStack.add(ActivityRoute(id))
 }

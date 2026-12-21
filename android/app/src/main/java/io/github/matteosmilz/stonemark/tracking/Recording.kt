@@ -9,6 +9,8 @@ import uniffi.stonemark_ffi.ActivitySummary
 
 data class Gap(val fromMs: Long, val toMs: Long)
 
+data class FinishRequest(val drivingSinceMs: Long?)
+
 sealed interface RecordingState {
     data object Idle : RecordingState
 
@@ -18,6 +20,7 @@ sealed interface RecordingState {
         val paused: Boolean,
         val summary: ActivitySummary,
         val gap: Gap? = null,
+        val drivingSinceMs: Long? = null,
     ) : RecordingState
 }
 
@@ -31,13 +34,28 @@ object Recording {
 
     private var noticed: Gap? = null
 
+    private val mutableFinishRequest = MutableStateFlow<FinishRequest?>(null)
+    val finishRequest: StateFlow<FinishRequest?> = mutableFinishRequest.asStateFlow()
+
+    fun requestFinish(drivingSinceMs: Long?) {
+        mutableFinishRequest.value = FinishRequest(drivingSinceMs)
+    }
+
+    fun clearFinishRequest() {
+        mutableFinishRequest.value = null
+    }
+
     fun start(context: Context) = RecordingService.send(context, RecordingService.ACTION_START)
 
     fun pause(context: Context) = RecordingService.send(context, RecordingService.ACTION_PAUSE)
 
     fun resume(context: Context) = RecordingService.send(context, RecordingService.ACTION_RESUME)
 
-    fun finish(context: Context) = RecordingService.send(context, RecordingService.ACTION_FINISH)
+    fun finish(context: Context, cutMs: Long? = null) = if (cutMs == null) {
+        RecordingService.send(context, RecordingService.ACTION_FINISH)
+    } else {
+        RecordingService.send(context, RecordingService.ACTION_FINISH_AT, cutMs)
+    }
 
     fun notice(gap: Gap): Boolean = (gap != noticed).also { noticed = gap }
 

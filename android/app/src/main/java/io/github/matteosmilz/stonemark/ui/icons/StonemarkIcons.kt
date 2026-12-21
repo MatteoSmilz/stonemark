@@ -16,7 +16,6 @@ object StonemarkIcons {
     val TabMap: Painter @Composable get() = painterResource(R.drawable.ic_map)
     val TabRoutes: Painter @Composable get() = painterResource(R.drawable.ic_route)
     val TabActivities: Painter @Composable get() = painterResource(R.drawable.ic_mountain)
-    val TabMore: Painter @Composable get() = painterResource(R.drawable.ic_ellipsis)
 
     val Back: Painter @Composable get() = painterResource(R.drawable.ic_chevron_left)
     val Share: Painter @Composable get() = painterResource(R.drawable.ic_share)
@@ -27,4 +26,5 @@ object StonemarkIcons {
     val Pause: Painter @Composable get() = painterResource(R.drawable.ic_pause)
     val Play: Painter @Composable get() = painterResource(R.drawable.ic_play)
     val Stop: Painter @Composable get() = painterResource(R.drawable.ic_square)
+    val More: Painter @Composable get() = painterResource(R.drawable.ic_ellipsis)
 }

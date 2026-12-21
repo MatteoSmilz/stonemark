@@ -23,3 +23,6 @@ data object ActivitiesRoute : NavKey
 
 @Serializable
 data class ActivityRoute(val id: Long) : NavKey
+
+@Serializable
+data class TrimRoute(val id: Long) : NavKey

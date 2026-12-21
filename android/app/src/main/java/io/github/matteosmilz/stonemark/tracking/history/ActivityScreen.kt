@@ -57,7 +57,7 @@ private sealed interface Loaded {
 }
 
 @Composable
-fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit) {
+fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit, onTrim: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val recording by Recording.state.collectAsState()
@@ -115,6 +115,7 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit) {
             onSave = {
                 (shown as? Loaded.Ready)?.let { saveAs.launch(GpxExport.fileName(activityTitle(it.info))) }
             },
+            onTrim,
         )
         when (shown) {
             Loaded.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -172,6 +173,7 @@ private fun Header(
     onDelete: () -> Unit,
     onShare: () -> Unit,
     onSave: () -> Unit,
+    onTrim: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -187,8 +189,7 @@ private fun Header(
         )
         if (actions) {
             ExportMenu(onShare = onShare, onSave = onSave)
-            IconButton(onClick = onRename) { Icon(StonemarkIcons.Edit, contentDescription = "Rinomina") }
-            IconButton(onClick = onDelete) { Icon(StonemarkIcons.Delete, contentDescription = "Elimina") }
+            MoreMenu(onRename = onRename, onTrim = onTrim, onDelete = onDelete)
         }
     }
 }
@@ -208,6 +209,28 @@ private fun ExportMenu(onShare: () -> Unit, onSave: () -> Unit) {
             DropdownMenuItem(text = { Text("Salva nel telefono…") }, onClick = {
                 open = false
                 onSave()
+            })
+        }
+    }
+}
+
+@Composable
+private fun MoreMenu(onRename: () -> Unit, onTrim: () -> Unit, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(StonemarkIcons.More, contentDescription = "Altre azioni") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text("Rinomina") }, onClick = {
+                open = false
+                onRename()
+            })
+            DropdownMenuItem(text = { Text("Taglia…") }, onClick = {
+                open = false
+                onTrim()
+            })
+            DropdownMenuItem(text = { Text("Elimina") }, onClick = {
+                open = false
+                onDelete()
             })
         }
     }
