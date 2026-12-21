@@ -34,3 +34,6 @@ docs = [
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint.isort]
+known-first-party = ["stonemark_tiles"]

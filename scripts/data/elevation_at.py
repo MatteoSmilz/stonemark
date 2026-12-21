@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
 from stonemark_tiles.terrain.elevation import MAX_ZOOM, TILE_SIZE, decode
 
 
