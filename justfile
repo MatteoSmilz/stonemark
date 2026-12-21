@@ -126,6 +126,15 @@ activity-stats:
     adb exec-out run-as {{app_id}} cat files/activities.sqlite-wal > /tmp/activities.sqlite-wal
     cd core && cargo run -q -p stonemark-tracking --bin activity-stats -- /tmp/activities.sqlite
 
+# Cattura lo schermo così com'è, in WebP: per i documenti (cartella: docs/app/img, se non la indichi)
+[group('app')]
+capture name dir="docs/app/img":
+    mkdir -p {{ dir }}
+    adb exec-out screencap -p > /tmp/capture.png
+    cwebp -quiet -q 85 /tmp/capture.png -o {{ dir }}/{{ name }}.webp
+    rm /tmp/capture.png
+    @echo "{{ dir }}/{{ name }}.webp"
+
 # Elenca le aree di prova e le regioni
 [group('mappe')]
 areas:

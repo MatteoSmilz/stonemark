@@ -1,27 +1,25 @@
-# Ricette di just
-
-Tutte le ricette del `justfile`, raggruppate per cosa si vuole fare. L'elenco sempre aggiornato, con
-i commenti presi dal justfile, è `just --list`; qui ci sono anche quando usarle e in che ordine.
-Chi aggiunge o cambia una ricetta aggiorna anche questo file.
-
 ## L'app sull'emulatore o sul telefono
-Le ricette che usano l'emulatore lo accendono da sole (`emu`). Con un telefono collegato via cavo
-parlano con il telefono: l'emulatore va spento, o va scelto il dispositivo con `ANDROID_SERIAL`.
+
+Con un telefono collegato via USB, `adb` usa quello; altrimenti l'emulatore, che `emu` accende.
 
 | Ricetta | Cosa fa |
 |---|---|
 | `emu` | accende l'emulatore se è spento e aspetta che Android sia pronto |
-| `run` | installa e avvia l'app di sviluppo (Stonemark dev, `….stonemark.dev`) |
-| `run-profile` | installa e avvia la build per le misure di velocità (stesso id dell'app di sviluppo) |
-| `run-release` | installa e avvia la versione di rilascio, firmata e ridotta da R8 |
-| `logs` / `logs-release` | i messaggi dell'app di sviluppo o di rilascio; l'app deve essere aperta |
-| `stop-app` | chiude l'app di sviluppo senza far cadere l'emulatore |
-| `screenshot nome lat lon zoom [area]` | apre l'app in un punto e salva `docs/map/img/<nome>.webp` |
-| `geo lat lon` | sposta il GPS dell'emulatore; l'app deve avere la posizione attiva |
-| `replay file [velocità] [opzioni]` | fa scorrere una traccia GPX sull'emulatore; senza orari, un punto ogni 5 s |
+| `run` | installa la build di debug e la riavvia |
+| `run-profile` | installa la build per le prove di velocità (non di debug) e la riavvia |
+| `run-release` | installa la versione di rilascio, firmata con la chiave vera, e la riavvia |
+| `stop-app` | chiude l'app senza far cadere l'emulatore |
+| `logs` | i messaggi dell'app di sviluppo, compresi quelli di MapLibre (l'app deve essere aperta) |
+| `logs-release` | i messaggi della versione di rilascio (l'app deve essere aperta) |
+| `geo lat lon` | mette l'emulatore in un punto, come se il GPS lo trovasse lì |
 | `airplane on\|off` | accende o spegne la modalità aereo dell'emulatore |
+| `record start\|pause\|resume\|finish` | comanda la registrazione senza la schermata (build di sviluppo) |
+| `replay file [velocità] [opzioni]` | fa scorrere una traccia GPX sull'emulatore; senza orari, un punto ogni 5 s |
+| `activity-stats` | le statistiche dell'ultima attività, con il barometro e senza |
+| `screenshot nome lat lon zoom [area]` | una schermata della mappa: con un'area di prova dai suoi file, altrimenti online (serve `serve`) |
 | `reset-release` | cancella i dati della versione di rilascio, come appena installata |
 | `apk` | prepara `dist/stonemark-<versione>.apk` per chi prova l'app e ne stampa l'impronta |
+| `capture nome [cartella]` | cattura lo schermo così com'è in WebP, per i documenti (di solito `docs/app/img`) |
 
 Nota: `serve` passa da `adb reverse`, non dalla rete del telefono. Per provare la schermata "senza
 rete" serve la modalità aereo con `serve` spento.
@@ -78,6 +76,9 @@ poi `upload`.
 | `fix-tiles` / `check-tiles` | pipeline e script Python: ruff, test |
 | `check-profile` | test del profilo Planetiler |
 | `fmt` | solo la formattazione di core e pipeline |
+| `check-android` | formato del Kotlin e APK di debug, come la CI (veloce se `run` è appena passato) |
+| `fix-android` | corregge il formato del Kotlin dell'app, poi compila l'APK |
+| `fix-profile` | corregge il formato del profilo Planetiler, poi lo controlla |
 
 ## Misure
 | Ricetta | Cosa fa |
