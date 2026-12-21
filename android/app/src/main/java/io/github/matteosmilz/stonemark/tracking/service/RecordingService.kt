@@ -16,6 +16,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import io.github.matteosmilz.stonemark.tracking.Activities
 import io.github.matteosmilz.stonemark.tracking.Gap
+import io.github.matteosmilz.stonemark.tracking.GpsStatus
 import io.github.matteosmilz.stonemark.tracking.Recording
 import io.github.matteosmilz.stonemark.tracking.RecordingState
 import java.util.concurrent.Executors
@@ -273,6 +274,7 @@ class RecordingService : Service() {
         recorder = null
         pressure?.stop()
         pressure = null
+        Recording.publishGps(GpsStatus())
     }
 
     private fun setVisible(value: Boolean) {

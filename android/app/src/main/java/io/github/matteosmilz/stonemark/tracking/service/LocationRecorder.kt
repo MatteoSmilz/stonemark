@@ -9,6 +9,8 @@ import android.os.SystemClock
 import androidx.core.location.LocationListenerCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.location.LocationRequestCompat
+import io.github.matteosmilz.stonemark.tracking.GpsStatus
+import io.github.matteosmilz.stonemark.tracking.Recording
 import java.util.concurrent.Executor
 import uniffi.stonemark_ffi.RecordedPoint
 
@@ -25,18 +27,33 @@ class LocationRecorder(
 
     private val listener = object : LocationListenerCompat {
         override fun onLocationChanged(location: Location) {
+            publish(location)
             buffer.add(point(location))
             val every = if (visible && !light) FLUSH_VISIBLE_MS else FLUSH_HIDDEN_MS
             if (SystemClock.elapsedRealtime() - lastFlushMs >= every) flush()
         }
 
         override fun onLocationChanged(locations: List<Location>) {
+            locations.lastOrNull()?.let(::publish)
             locations.mapTo(buffer, ::point)
             flush()
         }
+
+        override fun onProviderEnabled(provider: String) {
+            Recording.publishGps(Recording.gps.value.copy(enabled = true))
+        }
+
+        override fun onProviderDisabled(provider: String) {
+            Recording.publishGps(Recording.gps.value.copy(enabled = false))
+        }
     }
 
-    fun start() = request()
+    fun start() {
+        val enabled = LocationManagerCompat.isLocationEnabled(manager) &&
+            manager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        Recording.publishGps(GpsStatus(enabled = enabled))
+        request()
+    }
 
     fun setVisible(value: Boolean) {
         if (value == visible) return
@@ -67,6 +84,16 @@ class LocationRecorder(
             buffer.clear()
         }
         lastFlushMs = SystemClock.elapsedRealtime()
+    }
+
+    private fun publish(location: Location) {
+        Recording.publishGps(
+            GpsStatus(
+                enabled = true,
+                fixElapsedMs = location.elapsedRealtimeNanos / 1_000_000,
+                accuracyM = if (location.hasAccuracy()) location.accuracy else null,
+            ),
+        )
     }
 
     @SuppressLint("MissingPermission")

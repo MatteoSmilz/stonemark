@@ -103,6 +103,7 @@ internal fun ReadyScreen(
     var place by remember { mutableStateOf<Place?>(null) }
     var interrupted by remember { mutableStateOf<InterruptedActivity?>(null) }
     val recording by Recording.state.collectAsState()
+    val gps by Recording.gps.collectAsState()
     val active = recording as? RecordingState.Active
     var panelHeight by remember { mutableStateOf(0.dp) }
     val bottomSpace = if (active != null) panelHeight else 0.dp
@@ -281,7 +282,7 @@ internal fun ReadyScreen(
         ) {
             when {
                 active != null -> Box(Modifier.fillMaxWidth()) {
-                    RecordingBadge(active.paused, active.summary.stats.stoppedSinceMs)
+                    RecordingBadge(active.paused, active.summary.stats.stoppedSinceMs, gps)
                 }
 
                 searching -> SearchBox(service, map, onPick = {

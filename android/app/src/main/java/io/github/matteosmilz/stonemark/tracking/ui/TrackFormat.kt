@@ -1,5 +1,6 @@
 package io.github.matteosmilz.stonemark.tracking.ui
 
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -16,6 +17,17 @@ internal fun rememberElapsedMs(startedMs: Long): Long {
         }
     }
     return (now - startedMs).coerceAtLeast(0)
+}
+
+@Composable
+internal fun rememberElapsedRealtimeMs(): Long {
+    val now by produceState(SystemClock.elapsedRealtime()) {
+        while (true) {
+            delay(1000)
+            value = SystemClock.elapsedRealtime()
+        }
+    }
+    return now
 }
 
 internal fun clock(ms: Long): String {

@@ -11,6 +11,8 @@ data class Gap(val fromMs: Long, val toMs: Long)
 
 data class FinishRequest(val drivingSinceMs: Long?)
 
+data class GpsStatus(val enabled: Boolean = true, val fixElapsedMs: Long? = null, val accuracyM: Float? = null)
+
 sealed interface RecordingState {
     data object Idle : RecordingState
 
@@ -36,6 +38,9 @@ object Recording {
 
     private val mutableFinishRequest = MutableStateFlow<FinishRequest?>(null)
     val finishRequest: StateFlow<FinishRequest?> = mutableFinishRequest.asStateFlow()
+
+    private val mutableGps = MutableStateFlow(GpsStatus())
+    val gps: StateFlow<GpsStatus> = mutableGps.asStateFlow()
 
     fun requestFinish(drivingSinceMs: Long?) {
         mutableFinishRequest.value = FinishRequest(drivingSinceMs)
@@ -63,5 +68,9 @@ object Recording {
 
     internal fun publish(state: RecordingState) {
         mutableState.value = state
+    }
+
+    internal fun publishGps(status: GpsStatus) {
+        mutableGps.value = status
     }
 }
