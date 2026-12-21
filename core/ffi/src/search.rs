@@ -41,6 +41,21 @@ pub struct NationalIndexFile {
     pub cache_dir: String,
 }
 
+#[derive(uniffi::Enum)]
+pub enum PlaceRole {
+    Endpoint,
+    Summit,
+}
+
+#[derive(uniffi::Record)]
+pub struct NearbyPlace {
+    pub osm: String,
+    pub name: String,
+    pub feature_class: String,
+    pub class_label: Option<String>,
+    pub distance_m: f64,
+}
+
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum SearchError {
     #[error("indice di ricerca: {detail}")]
@@ -129,6 +144,26 @@ impl SearchEngine {
     pub fn class_label(&self, class: String) -> Option<String> {
         let searcher = self.searcher.lock().unwrap_or_else(PoisonError::into_inner);
         searcher.describe_class(&class)
+    }
+
+    pub fn place_near(
+        &self,
+        lon: f64,
+        lat: f64,
+        role: PlaceRole,
+    ) -> Result<Option<NearbyPlace>, SearchError> {
+        let searcher = self.searcher.lock().unwrap_or_else(PoisonError::into_inner);
+        let role = match role {
+            PlaceRole::Endpoint => stonemark_search::Role::Endpoint,
+            PlaceRole::Summit => stonemark_search::Role::Summit,
+        };
+        Ok(searcher.nearest(lon, lat, role)?.map(|nearby| NearbyPlace {
+            class_label: searcher.class_label(&nearby.feature.class),
+            osm: nearby.feature.osm,
+            name: nearby.feature.name,
+            feature_class: nearby.feature.class,
+            distance_m: nearby.distance_m,
+        }))
     }
 }
 

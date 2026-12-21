@@ -37,6 +37,7 @@ import uniffi.stonemark_ffi.Split
 internal fun ActivityDetails(
     info: ActivityInfo,
     summary: ActivitySummary,
+    places: ActivityPlaces?,
     selected: Int?,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -56,6 +57,7 @@ internal fun ActivityDetails(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            places?.route()?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 StatCard(kilometers(stats.distanceM), "km", "Distanza", Modifier.weight(1f))
                 StatCard(meters(stats.gainM), "m", "Salita", Modifier.weight(1f))
@@ -70,7 +72,10 @@ internal fun ActivityDetails(
             Fact("Velocità di discesa", rate(insights.descentRate))
             steepest(insights.steepestAscent, insights.steepestDescent)?.let { Fact("Pendenza massima", it) }
             Fact("Discesa", "${meters(stats.lossM)} m")
-            insights.highest?.let { Fact("Punto più alto", "${meters(it.eleM)} m alle ${clockTime(it.timeMs)}") }
+            insights.highest?.let { highest ->
+                val name = places?.highest?.name?.let { " · $it" }.orEmpty()
+                Fact("Punto più alto", "${meters(highest.eleM)} m alle ${clockTime(highest.timeMs)}$name")
+            }
             if (stats.minEleM != null && stats.maxEleM != null) {
                 Fact("Quote", "da ${meters(stats.minEleM)} a ${meters(stats.maxEleM)} m")
             }

@@ -18,6 +18,13 @@ WHERE feature_search MATCH ?1
 ORDER BY f.weight DESC, f.importance DESC
 LIMIT ?2";
 
+const METERS_PER_DEGREE: f64 = 111_320.0;
+
+const AROUND_SQL: &str = "
+SELECT osm, layer, class, name, other_names, lon, lat, ele, population, weight, importance
+FROM feature
+WHERE lat BETWEEN ?1 AND ?2 AND lon BETWEEN ?3 AND ?4";
+
 pub struct Index {
     connection: Connection,
     importance_ranges: HashMap<String, (i64, i64)>,
@@ -76,6 +83,17 @@ impl Index {
     pub fn candidates(&self, query: &Query) -> Result<Vec<Feature>> {
         let mut statement = self.connection.prepare_cached(CANDIDATES_SQL)?;
         let rows = statement.query_map(params![query.fts(), CANDIDATES], feature)?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn around(&self, lon: f64, lat: f64, radius_m: f64) -> Result<Vec<Feature>> {
+        let dlat = radius_m / METERS_PER_DEGREE;
+        let dlon = dlat / lat.to_radians().cos().max(0.01);
+        let mut statement = self.connection.prepare_cached(AROUND_SQL)?;
+        let rows = statement.query_map(
+            params![lat - dlat, lat + dlat, lon - dlon, lon + dlon],
+            feature,
+        )?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 

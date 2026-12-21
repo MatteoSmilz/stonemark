@@ -79,6 +79,10 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit, onTrim: (
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var selected by remember(id) { mutableStateOf<Int?>(null) }
+    val places by produceState<ActivityPlaces?>(null, (loaded as? Loaded.Ready)?.summary) {
+        val ready = loaded as? Loaded.Ready
+        value = ready?.let { ActivityPlaces.of(context, it.summary) }
+    }
 
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(GpxExport.MIME)) { uri ->
         val ready = loaded as? Loaded.Ready
@@ -134,7 +138,7 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit, onTrim: (
                         ?.let { positionAt(shown.summary.track, it.timeMs) }
                     ActivityMap(style, shown.summary.track, Modifier.fillMaxWidth().height(MAP_HEIGHT), marker = marker)
                 }
-                ActivityDetails(shown.info, shown.summary, selected, { selected = it }, Modifier.weight(1f))
+                ActivityDetails(shown.info, shown.summary, places, selected, { selected = it }, Modifier.weight(1f))
             }
         }
     }

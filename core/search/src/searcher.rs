@@ -5,6 +5,7 @@ use crate::error::Result;
 use crate::index::Index;
 use crate::index::feature::Feature;
 use crate::index::national::{Lookup, NationalIndex};
+use crate::nearby::{self, Nearby, Role};
 use crate::query::Query;
 use crate::ranking::name_match::name_score;
 use crate::ranking::score::{distance_km, score};
@@ -123,6 +124,14 @@ impl Searcher {
                 .as_ref()
                 .and_then(|national| national.load_class_label(class))
         })
+    }
+
+    pub fn nearest(&self, lon: f64, lat: f64, role: Role) -> Result<Option<Nearby>> {
+        let mut candidates = Vec::new();
+        for index in &self.indexes {
+            candidates.extend(index.around(lon, lat, role.radius_m())?);
+        }
+        Ok(nearby::nearest(candidates, lon, lat, role))
     }
 }
 
