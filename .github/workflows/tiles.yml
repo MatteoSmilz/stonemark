@@ -3,9 +3,9 @@ name: tiles
 on:
     push:
         branches: [main]
-        paths: ["tiles/**", "scripts/**", ".github/workflows/tiles.yml"]
+        paths: ["tiles/**", "scripts/**", ".github/workflows/tiles.yml", ".editorconfig"]
     pull_request:
-        paths: ["tiles/**", "scripts/**", ".github/workflows/tiles.yml"]
+        paths: ["tiles/**", "scripts/**", ".github/workflows/tiles.yml", ".editorconfif"]
 
 jobs:
     pipeline:
@@ -39,5 +39,5 @@ jobs:
                   distribution: temurin
                   java-version: 21
             - uses: gradle/actions/setup-gradle@v4
-            - name: Test
-              run: ./gradlew test
+            - name: Format and test
+              run: ./gradlew spotlessCheck test

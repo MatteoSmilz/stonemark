@@ -3,9 +3,9 @@ name: android
 on:
     push:
         branches: [main]
-        paths: ["android/**", "core/**", ".github/workflows/android.yml"]
+        paths: ["android/**", "core/**", ".github/workflows/android.yml", ".editorconfig"]
     pull_request:
-        paths: ["android/**", "core/**", ".github/workflows/android.yml"]
+        paths: ["android/**", "core/**", ".github/workflows/android.yml", ".editorconfig"]
 
 jobs:
     build:
@@ -27,6 +27,9 @@ jobs:
               run: cargo install cargo-ndk --locked
             - name: Android NDK
               run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370"'
+            - name: Format
+              working-directory: android
+              run: ./gradlew spotlessCheck
             - name: Build
               working-directory: android
               run: ./gradlew assembleDebug
