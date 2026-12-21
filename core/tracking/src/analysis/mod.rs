@@ -1,3 +1,4 @@
+mod alerts;
 mod altitude;
 mod clean;
 mod distance;
@@ -7,6 +8,7 @@ mod moving;
 mod smooth;
 mod thresholds;
 
+pub use alerts::{Alerts, alerts};
 pub use altitude::Source as ElevationSource;
 pub use clean::clean;
 pub use insights::{Highest, Insights, Split};
@@ -29,12 +31,14 @@ pub struct Stats {
     pub min_ele_m: Option<f64>,
     pub current_ele_m: Option<f64>,
     pub current_source: Option<ElevationSource>,
+    pub stopped_since_ms: Option<i64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ProfilePoint {
     pub distance_m: f64,
     pub ele_m: f64,
+    pub time_ms: i64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -59,6 +63,7 @@ pub fn analyze(
     let mut track = Vec::with_capacity(segments.len());
     let mut profile = Vec::new();
     let mut parts = Vec::with_capacity(segments.len());
+    let mut last_moving_ms: Option<i64> = None;
     for segment in &segments {
         let smoothed = smooth::smooth(segment);
         let steps = distance::steps(&smoothed);
@@ -76,6 +81,9 @@ pub fn analyze(
         current = heights.last().copied().or(current);
         distance_m += steps.iter().map(|step| step.meters).sum::<f64>();
         moving_ms += moving::moving_ms(&steps);
+        if let Some(step) = steps.iter().rev().find(|step| moving::is_moving(step)) {
+            last_moving_ms = Some(step.to_ms);
+        }
         parts.push(insights::Segment { steps, heights });
     }
     let insights = insights::insights(
@@ -90,6 +98,11 @@ pub fn analyze(
         .ended_ms
         .or_else(|| points.last().map(|p| p.time_ms))
         .unwrap_or(activity.started_ms);
+    let stopped_since_ms = segments.last().and_then(|segment| {
+        let last_seen = segment.last()?.time_ms;
+        let since = last_moving_ms.unwrap_or(segments[0].first()?.time_ms);
+        (last_seen - since >= thresholds::STOPPED_AFTER_MS).then_some(since)
+    });
     Analysis {
         stats: Stats {
             distance_m,
@@ -101,6 +114,7 @@ pub fn analyze(
             min_ele_m: climb.min_m,
             current_ele_m: current.map(|s| s.ele_m),
             current_source: current.map(|s| s.source),
+            stopped_since_ms,
         },
         track,
         profile: thin(profile),
@@ -154,6 +168,7 @@ fn profile_of(steps: &[Step], heights: &[Sample], start_m: f64) -> Vec<ProfilePo
         points.push(ProfilePoint {
             distance_m: walked_m + within_m,
             ele_m: height.ele_m,
+            time_ms: height.time_ms,
         });
     }
     points
@@ -620,5 +635,24 @@ mod tests {
             "{splits:?}"
         );
         assert!(splits[2].distance_m < 1000.0, "{splits:?}");
+    }
+
+    #[test]
+    fn stopped_after_a_minute_without_moving() {
+        let mut walk = Walk::new();
+        walk.go(300, 1.0, 0.0);
+        assert_eq!(walk.stats(&[]).stopped_since_ms, None);
+        walk.stay(120);
+        let since = walk.stats(&[]).stopped_since_ms.unwrap();
+        assert!((since - 300_000).abs() <= 15_000, "{since}");
+    }
+
+    #[test]
+    fn profile_points_carry_their_time() {
+        let mut walk = Walk::new();
+        walk.go(600, 1.0, 0.1);
+        let profile = walk.analysis(&[]).profile;
+        assert!(profile.windows(2).all(|w| w[1].time_ms >= w[0].time_ms));
+        assert_eq!(profile.last().unwrap().time_ms, walk.time_ms);
     }
 }

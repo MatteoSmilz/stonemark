@@ -191,13 +191,59 @@ impl Store {
     pub fn finish(&mut self, id: i64, ended_ms: i64) -> Result<()> {
         self.ensure_recording(id)?;
         let tx = self.conn.transaction()?;
+        let open: Option<i64> = tx
+            .query_row(
+                "SELECT start_ms FROM pause WHERE activity = ?1 AND end_ms IS NULL",
+                [id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let ended_ms = open.unwrap_or(ended_ms);
         tx.execute(
-            "UPDATE pause SET end_ms = ?2 WHERE activity = ?1 AND end_ms IS NULL",
+            "DELETE FROM pause WHERE activity = ?1 AND end_ms IS NULL",
+            [id],
+        )?;
+        tx.execute(
+            "DELETE FROM point WHERE activity = ?1 AND time_ms > ?2",
+            [id, ended_ms],
+        )?;
+        tx.execute(
+            "DELETE FROM pressure WHERE activity = ?1 AND time_ms > ?2",
             [id, ended_ms],
         )?;
         tx.execute(
             "UPDATE activity SET ended_ms = ?2 WHERE id = ?1",
             [id, ended_ms],
+        )?;
+        tx.commit()?;
+        self.checkpoint();
+        Ok(())
+    }
+
+    pub fn trim(&mut self, id: i64, from_ms: i64, to_ms: i64) -> Result<()> {
+        if self.activity(id)?.is_none() {
+            return Err(Error::NotFound(id));
+        }
+        let tx = self.conn.transaction()?;
+        tx.execute(
+            "DELETE FROM point WHERE activity = ?1 AND (time_ms < ?2 OR time_ms > ?3)",
+            [id, from_ms, to_ms],
+        )?;
+        tx.execute(
+            "DELETE FROM pressure WHERE activity = ?1 AND (time_ms < ?2 OR time_ms > ?3)",
+            [id, from_ms, to_ms],
+        )?;
+        tx.execute(
+            "DELETE FROM pause WHERE activity = ?1 AND (end_ms <= ?2 OR start_ms >= ?3)",
+            [id, from_ms, to_ms],
+        )?;
+        tx.execute(
+            "UPDATE pause SET start_ms = max(start_ms, ?2), end_ms = min(end_ms, ?3) WHERE activity = ?1",
+            [id, from_ms, to_ms],
+        )?;
+        tx.execute(
+            "UPDATE activity SET started_ms = ?2, ended_ms = ?3 WHERE id = ?1",
+            [id, from_ms, to_ms],
         )?;
         tx.commit()?;
         self.checkpoint();
@@ -455,37 +501,6 @@ mod tests {
     }
 
     #[test]
-    fn finishing_closes_the_open_pause_and_lists_the_activity() {
-        let mut store = Store::open(database("finish")).unwrap();
-        let id = store.start(0).unwrap();
-        store.pause(id, 1000).unwrap();
-        store.pause(id, 1500).unwrap();
-        store.resume(id, 2000).unwrap();
-        store.pause(id, 3000).unwrap();
-        store.finish(id, 4000).unwrap();
-
-        assert_eq!(
-            store.pauses(id).unwrap(),
-            [
-                Pause {
-                    start_ms: 1000,
-                    end_ms: Some(2000)
-                },
-                Pause {
-                    start_ms: 3000,
-                    end_ms: Some(4000)
-                },
-            ]
-        );
-        assert!(store.current().unwrap().is_none());
-        assert_eq!(store.activities().unwrap()[0].ended_ms, Some(4000));
-        assert!(matches!(
-            store.add_points(id, &[point(5000)]),
-            Err(Error::Finished(_))
-        ));
-    }
-
-    #[test]
     fn deleting_removes_points_pressure_and_pauses() {
         let mut store = Store::open(database("delete")).unwrap();
         let id = store.start(0).unwrap();
@@ -601,5 +616,78 @@ mod tests {
         assert_eq!(store.last_point_ms(id).unwrap(), None);
         store.add_points(id, &[point(2000), point(1000)]).unwrap();
         assert_eq!(store.last_point_ms(id).unwrap(), Some(2000));
+    }
+
+    #[test]
+    fn finishing_while_paused_ends_where_the_pause_began() {
+        let mut store = Store::open(database("finish")).unwrap();
+        let id = store.start(0).unwrap();
+        store.add_points(id, &[point(500)]).unwrap();
+        store.pause(id, 1000).unwrap();
+        store.pause(id, 1500).unwrap();
+        store.resume(id, 2000).unwrap();
+        store.add_points(id, &[point(2500)]).unwrap();
+        store.pause(id, 3000).unwrap();
+        store.add_points(id, &[point(3500)]).unwrap();
+        store.finish(id, 4000).unwrap();
+
+        assert_eq!(
+            store.pauses(id).unwrap(),
+            [Pause {
+                start_ms: 1000,
+                end_ms: Some(2000)
+            }]
+        );
+        assert_eq!(store.activity(id).unwrap().unwrap().ended_ms, Some(3000));
+        let times: Vec<i64> = store
+            .points(id)
+            .unwrap()
+            .iter()
+            .map(|p| p.time_ms)
+            .collect();
+        assert_eq!(times, [500, 2500]);
+        assert!(store.current().unwrap().is_none());
+        assert!(matches!(
+            store.add_points(id, &[point(5000)]),
+            Err(Error::Finished(_))
+        ));
+    }
+
+    #[test]
+    fn trimming_keeps_only_the_interval() {
+        let mut store = Store::open(database("trim")).unwrap();
+        let id = store.start(0).unwrap();
+        let points: Vec<Point> = (1..=10).map(|i| point(i * 1000)).collect();
+        store.add_points(id, &points).unwrap();
+        store.pause(id, 2000).unwrap();
+        store.resume(id, 3000).unwrap();
+        store.pause(id, 8000).unwrap();
+        store.resume(id, 9500).unwrap();
+        store.finish(id, 10_000).unwrap();
+
+        store.trim(id, 2500, 9000).unwrap();
+
+        let times: Vec<i64> = store
+            .points(id)
+            .unwrap()
+            .iter()
+            .map(|p| p.time_ms)
+            .collect();
+        assert_eq!(times, [3000, 4000, 5000, 6000, 7000, 8000, 9000]);
+        assert_eq!(
+            store.pauses(id).unwrap(),
+            [
+                Pause {
+                    start_ms: 2500,
+                    end_ms: Some(3000)
+                },
+                Pause {
+                    start_ms: 8000,
+                    end_ms: Some(9000)
+                },
+            ]
+        );
+        let activity = store.activity(id).unwrap().unwrap();
+        assert_eq!((activity.started_ms, activity.ended_ms), (2500, Some(9000)));
     }
 }

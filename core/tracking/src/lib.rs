@@ -6,8 +6,8 @@ mod model;
 mod storage;
 
 pub use analysis::{
-    Analysis, ElevationSource, Highest, Insights, ProfilePoint, Split, Stats, analyze, clean,
-    elevated_segments,
+    Alerts, Analysis, ElevationSource, Highest, Insights, ProfilePoint, Split, Stats, alerts,
+    analyze, clean, elevated_segments,
 };
 pub use error::{Error, Result};
 pub use gpx::gpx;

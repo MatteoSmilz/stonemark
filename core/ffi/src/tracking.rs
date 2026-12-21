@@ -132,6 +132,13 @@ pub struct RecordedPoint {
 }
 
 #[derive(uniffi::Record)]
+pub struct RecordingAlerts {
+    pub driving_since_ms: Option<i64>,
+    pub walking_in_pause_since_ms: Option<i64>,
+    pub driving_in_pause_since_ms: Option<i64>,
+}
+
+#[derive(uniffi::Record)]
 pub struct PressureSample {
     pub time_ms: i64,
     pub hpa: f64,
@@ -154,6 +161,7 @@ pub struct ActivityStats {
     pub min_ele_m: Option<f64>,
     pub current_ele_m: Option<f64>,
     pub current_source: Option<ElevationSource>,
+    pub stopped_since_ms: Option<i64>,
 }
 
 impl From<tracking::Stats> for ActivityStats {
@@ -168,6 +176,7 @@ impl From<tracking::Stats> for ActivityStats {
             min_ele_m: s.min_ele_m,
             current_ele_m: s.current_ele_m,
             current_source: s.current_source.map(Into::into),
+            stopped_since_ms: s.stopped_since_ms,
         }
     }
 }
@@ -199,6 +208,7 @@ pub struct TrackSegment {
 pub struct ProfilePoint {
     pub distance_m: f64,
     pub ele_m: f64,
+    pub time_ms: i64,
 }
 
 #[derive(uniffi::Record)]
@@ -227,6 +237,7 @@ impl From<tracking::Analysis> for ActivitySummary {
                 .map(|p| ProfilePoint {
                     distance_m: p.distance_m,
                     ele_m: p.ele_m,
+                    time_ms: p.time_ms,
                 })
                 .collect(),
             insights: a.insights.into(),
@@ -415,6 +426,24 @@ impl ActivityStore {
                 .unwrap_or(activity.started_ms)
         };
         self.finish(id, ended_ms)
+    }
+
+    pub fn alerts(&self, id: i64) -> Result<RecordingAlerts, TrackingError> {
+        let store = self.lock();
+        let a = tracking::alerts(&store.points(id)?, &store.pauses(id)?);
+        Ok(RecordingAlerts {
+            driving_since_ms: a.driving_since_ms,
+            walking_in_pause_since_ms: a.walking_in_pause_since_ms,
+            driving_in_pause_since_ms: a.driving_in_pause_since_ms,
+        })
+    }
+
+    pub fn trim(&self, id: i64, from_ms: i64, to_ms: i64) -> Result<(), TrackingError> {
+        let mut store = self.lock();
+        store.trim(id, from_ms, to_ms)?;
+        let activity = store.activity(id)?.ok_or(TrackingError::NotFound)?;
+        tracking::summarize(&mut store, &activity)?;
+        Ok(())
     }
 }
 
