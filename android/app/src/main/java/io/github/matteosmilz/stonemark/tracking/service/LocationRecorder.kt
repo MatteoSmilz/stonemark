@@ -16,6 +16,7 @@ class LocationRecorder(
     context: Context,
     private val executor: Executor,
     private var visible: Boolean,
+    private var light: Boolean,
     private val onPoints: (List<RecordedPoint>) -> Unit,
 ) {
     private val manager = context.getSystemService(LocationManager::class.java)
@@ -25,7 +26,7 @@ class LocationRecorder(
     private val listener = object : LocationListenerCompat {
         override fun onLocationChanged(location: Location) {
             buffer.add(point(location))
-            val every = if (visible) FLUSH_VISIBLE_MS else FLUSH_HIDDEN_MS
+            val every = if (visible && !light) FLUSH_VISIBLE_MS else FLUSH_HIDDEN_MS
             if (SystemClock.elapsedRealtime() - lastFlushMs >= every) flush()
         }
 
@@ -40,14 +41,24 @@ class LocationRecorder(
     fun setVisible(value: Boolean) {
         if (value == visible) return
         visible = value
-        LocationManagerCompat.removeUpdates(manager, listener)
-        request()
+        restart()
         if (value) flush()
+    }
+
+    fun setLight(value: Boolean) {
+        if (value == light) return
+        light = value
+        restart()
     }
 
     fun stop() {
         LocationManagerCompat.removeUpdates(manager, listener)
         flush()
+    }
+
+    private fun restart() {
+        LocationManagerCompat.removeUpdates(manager, listener)
+        request()
     }
 
     private fun flush() {
@@ -60,10 +71,11 @@ class LocationRecorder(
 
     @SuppressLint("MissingPermission")
     private fun request() {
-        val request = LocationRequestCompat.Builder(INTERVAL_MS)
+        val interval = if (light) LIGHT_INTERVAL_MS else INTERVAL_MS
+        val request = LocationRequestCompat.Builder(interval)
             .setQuality(LocationRequestCompat.QUALITY_HIGH_ACCURACY)
-            .setMinUpdateIntervalMillis(INTERVAL_MS)
-            .setMaxUpdateDelayMillis(if (visible) 0 else BATCH_MS)
+            .setMinUpdateIntervalMillis(interval)
+            .setMaxUpdateDelayMillis(if (visible && !light) 0 else BATCH_MS)
             .build()
         LocationManagerCompat.requestLocationUpdates(
             manager,
@@ -76,6 +88,7 @@ class LocationRecorder(
 
     private companion object {
         const val INTERVAL_MS = 2_000L
+        const val LIGHT_INTERVAL_MS = 10_000L
 
         const val BATCH_MS = 60_000L
 

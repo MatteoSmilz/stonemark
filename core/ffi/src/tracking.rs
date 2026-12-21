@@ -445,6 +445,10 @@ impl ActivityStore {
         tracking::summarize(&mut store, &activity)?;
         Ok(())
     }
+
+    pub fn delete_points(&self, id: i64, from_ms: i64, to_ms: i64) -> Result<(), TrackingError> {
+        Ok(self.lock().delete_points(id, from_ms, to_ms)?)
+    }
 }
 
 impl ActivityStore {

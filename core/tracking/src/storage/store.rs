@@ -364,6 +364,20 @@ impl Store {
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
+
+    pub fn delete_points(&mut self, id: i64, from_ms: i64, to_ms: i64) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        tx.execute(
+            "DELETE FROM point WHERE activity = ?1 AND time_ms >= ?2 AND time_ms < ?3",
+            [id, from_ms, to_ms],
+        )?;
+        tx.execute(
+            "DELETE FROM pressure WHERE activity = ?1 AND time_ms >= ?2 AND time_ms < ?3",
+            [id, from_ms, to_ms],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
 }
 
 fn activity(row: &Row) -> rusqlite::Result<Activity> {
@@ -689,5 +703,21 @@ mod tests {
         );
         let activity = store.activity(id).unwrap().unwrap();
         assert_eq!((activity.started_ms, activity.ended_ms), (2500, Some(9000)));
+    }
+
+    #[test]
+    fn deleting_points_in_an_interval() {
+        let mut store = Store::open(database("delete-points")).unwrap();
+        let id = store.start(0).unwrap();
+        let points: Vec<Point> = (1..=5).map(|i| point(i * 1000)).collect();
+        store.add_points(id, &points).unwrap();
+        store.delete_points(id, 2000, 4000).unwrap();
+        let times: Vec<i64> = store
+            .points(id)
+            .unwrap()
+            .iter()
+            .map(|p| p.time_ms)
+            .collect();
+        assert_eq!(times, [1000, 4000, 5000]);
     }
 }

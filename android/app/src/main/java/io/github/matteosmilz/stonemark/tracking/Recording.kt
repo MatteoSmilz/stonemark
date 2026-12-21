@@ -24,6 +24,8 @@ sealed interface RecordingState {
 object Recording {
     const val RESUME_WITHIN_MS = 60 * 60 * 1000L
 
+    const val EXTRA_DRIVING_SINCE = "driving_since"
+
     private val mutableState = MutableStateFlow<RecordingState>(RecordingState.Idle)
     val state: StateFlow<RecordingState> = mutableState.asStateFlow()
 

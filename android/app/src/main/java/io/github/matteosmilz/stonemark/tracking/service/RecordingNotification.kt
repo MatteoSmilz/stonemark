@@ -10,6 +10,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.matteosmilz.stonemark.MainActivity
 import io.github.matteosmilz.stonemark.R
+import io.github.matteosmilz.stonemark.tracking.Recording
+import io.github.matteosmilz.stonemark.tracking.history.clockTime
 import io.github.matteosmilz.stonemark.tracking.history.whenAt
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -21,11 +23,13 @@ class RecordingNotification(private val context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.deleteNotificationChannel(OLD_CHANNEL)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Registrazione", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "L'escursione in registrazione"
-                setSound(null, null)
-                enableVibration(false)
-                setShowBadge(false)
+            NotificationChannel(
+                ALERTS_CHANNEL,
+                "Avvisi della registrazione",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = "Una registrazione dimenticata: in auto, o ripartiti durante una pausa"
+                enableVibration(true)
             },
         )
     }
@@ -70,16 +74,71 @@ class RecordingNotification(private val context: Context) {
         }
     }
 
+    fun driving(sinceMs: Long) = alert(
+        "Sembri in auto",
+        "Ti muovi veloce dalle ${clockTime(sinceMs)}. Terminare l'escursione?",
+        NotificationCompat.Action(0, "Termina…", openToFinishDriving(sinceMs)),
+        NotificationCompat.Action(0, "Continua", command(RecordingService.ACTION_IGNORE_DRIVING)),
+    )
+
+    fun walkingInPause(sinceMs: Long) = alert(
+        "Ti sei dimenticato di riprendere?",
+        "La registrazione è in pausa, ma ti muovi dalle ${clockTime(sinceMs)}. " +
+            "Riprendere da allora, da adesso, o restare in pausa?",
+        NotificationCompat.Action(
+            0,
+            "Dalle ${clockTime(sinceMs)}",
+            command(RecordingService.ACTION_RESUME_FROM, sinceMs),
+        ),
+        NotificationCompat.Action(0, "Da adesso", command(RecordingService.ACTION_RESUME)),
+        NotificationCompat.Action(0, "Non riprendere", command(RecordingService.ACTION_STAY_PAUSED)),
+    )
+    fun drivingInPause() = alert(
+        "In pausa e in auto",
+        "Terminare l'escursione? Finirà dove l'hai messa in pausa.",
+        NotificationCompat.Action(0, "Termina", command(RecordingService.ACTION_FINISH)),
+        NotificationCompat.Action(0, "Ignora", command(RecordingService.ACTION_IGNORE_DRIVING)),
+    )
+
+    fun clearAlert() = NotificationManagerCompat.from(context).cancel(ALERT_ID)
+
+    private fun alert(title: String, text: String, vararg actions: NotificationCompat.Action) {
+        val builder = NotificationCompat.Builder(context, ALERTS_CHANNEL)
+            .setSmallIcon(R.drawable.ic_footprints)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(openApp())
+            .setAutoCancel(true)
+        actions.forEach(builder::addAction)
+        try {
+            NotificationManagerCompat.from(context).notify(ALERT_ID, builder.build())
+        } catch (_: SecurityException) {
+        }
+    }
+
+    private fun openToFinishDriving(sinceMs: Long): PendingIntent = PendingIntent.getActivity(
+        context,
+        1,
+        Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(Recording.EXTRA_DRIVING_SINCE, sinceMs),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
     fun clearInterrupted() = NotificationManagerCompat.from(context).cancel(INTERRUPTED_ID)
 
     private fun summary(stats: ActivityStats): String =
         String.format(Locale.ITALY, "%.1f km · salita %d m", stats.distanceM / 1000, stats.gainM.roundToInt())
 
-    private fun command(action: String): PendingIntent = PendingIntent.getService(
+    private fun command(action: String, timeMs: Long = 0): PendingIntent = PendingIntent.getService(
         context,
         action.hashCode(),
-        Intent(context, RecordingService::class.java).setAction(action),
-        PendingIntent.FLAG_IMMUTABLE,
+        Intent(context, RecordingService::class.java)
+            .setAction(action)
+            .putExtra(RecordingService.EXTRA_TIME, timeMs),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
     private fun openApp(): PendingIntent = PendingIntent.getActivity(
@@ -94,5 +153,7 @@ class RecordingNotification(private val context: Context) {
         private const val CHANNEL = "recording_v2"
         private const val OLD_CHANNEL = "recording"
         private const val INTERRUPTED_ID = ID + 1
+        private const val ALERT_ID = ID + 2
+        private const val ALERTS_CHANNEL = "recording_alerts"
     }
 }

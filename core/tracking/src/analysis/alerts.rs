@@ -224,7 +224,7 @@ mod tests {
     #[test]
     fn walking_during_a_pause_is_noticed_and_standing_is_not() {
         let mut points = Vec::new();
-        go(&mut points, 300, 2, 1.0);
+        go(&mut points, 420, 10, 1.0);
         let pause = Pause {
             start_ms: points.last().unwrap().time_ms,
             end_ms: None,
