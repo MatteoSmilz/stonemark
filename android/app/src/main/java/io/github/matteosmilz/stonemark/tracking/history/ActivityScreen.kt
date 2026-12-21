@@ -78,6 +78,7 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit, onTrim: (
     val style = (mapState?.value as? OnlineState.Ready)?.style
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var selected by remember(id) { mutableStateOf<Int?>(null) }
 
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(GpxExport.MIME)) { uri ->
         val ready = loaded as? Loaded.Ready
@@ -128,9 +129,12 @@ fun ActivityScreen(id: Long, session: MapSession?, onBack: () -> Unit, onTrim: (
 
             is Loaded.Ready -> {
                 if (style != null && shown.summary.track.isNotEmpty()) {
-                    ActivityMap(style, shown.summary.track, Modifier.fillMaxWidth().height(MAP_HEIGHT))
+                    val marker = selected
+                        ?.let { shown.summary.profile.getOrNull(it) }
+                        ?.let { positionAt(shown.summary.track, it.timeMs) }
+                    ActivityMap(style, shown.summary.track, Modifier.fillMaxWidth().height(MAP_HEIGHT), marker = marker)
                 }
-                ActivityDetails(shown.info, shown.summary, Modifier.weight(1f))
+                ActivityDetails(shown.info, shown.summary, selected, { selected = it }, Modifier.weight(1f))
             }
         }
     }

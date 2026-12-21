@@ -93,6 +93,8 @@ pub struct ActivityInsights {
     pub highest: Option<HighestPoint>,
     pub splits: Vec<Split>,
     pub standard_ms: Option<i64>,
+    pub steepest_ascent: Option<f64>,
+    pub steepest_descent: Option<f64>,
 }
 
 impl From<tracking::Insights> for ActivityInsights {
@@ -117,6 +119,8 @@ impl From<tracking::Insights> for ActivityInsights {
                 })
                 .collect(),
             standard_ms: i.standard_ms,
+            steepest_ascent: i.steepest_ascent,
+            steepest_descent: i.steepest_descent,
         }
     }
 }

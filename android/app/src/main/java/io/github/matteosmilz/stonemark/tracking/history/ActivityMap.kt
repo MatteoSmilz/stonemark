@@ -30,6 +30,7 @@ internal fun ActivityMap(
     track: List<TrackSegment>,
     modifier: Modifier = Modifier,
     keep: LongRange? = null,
+    marker: Pair<Double, Double>? = null,
 ) {
     val trackColor = StonemarkTheme.colors.track.toArgb()
     val removedColor = Stone500.toArgb()
@@ -63,6 +64,28 @@ internal fun ActivityMap(
         TrackLine.show(current, kept, trackColor, halo, ends)
         if (keep != null) TrackLine.showRemoved(current, removed, removedColor)
     }
+
+    LaunchedEffect(map, marker) {
+        val current = map ?: return@LaunchedEffect
+        TrackLine.showMarker(current, marker?.first, marker?.second, trackColor, halo)
+    }
+}
+
+internal fun positionAt(track: List<TrackSegment>, timeMs: Long): Pair<Double, Double>? {
+    var best: Pair<Double, Double>? = null
+    var bestGap = Long.MAX_VALUE
+    for (segment in track) {
+        val i = segment.timeMs.binarySearch(timeMs).let { if (it < 0) -it - 1 else it }
+        for (k in listOf(i - 1, i)) {
+            val time = segment.timeMs.getOrNull(k) ?: continue
+            val gap = kotlin.math.abs(time - timeMs)
+            if (gap < bestGap) {
+                bestGap = gap
+                best = segment.lat[k] to segment.lon[k]
+            }
+        }
+    }
+    return best
 }
 
 private fun splitTrack(track: List<TrackSegment>, keep: LongRange?): Pair<List<TrackSegment>, List<TrackSegment>> {

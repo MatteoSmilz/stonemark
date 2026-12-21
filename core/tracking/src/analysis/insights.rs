@@ -4,8 +4,8 @@ use super::altitude::Sample;
 use super::distance::Step;
 use super::moving::is_moving;
 use super::thresholds::{
-    MIN_LAST_SPLIT_M, MIN_RATE_MS, MIN_STOP_MS, SPLIT_M, STANDARD_ASCENT_M_PER_H,
-    STANDARD_DESCENT_M_PER_H, STANDARD_FLAT_KM_PER_H,
+    GRADE_MIN_DISTANCE_M, MIN_LAST_SPLIT_M, MIN_RATE_MS, MIN_STOP_MS, SPLIT_M,
+    STANDARD_ASCENT_M_PER_H, STANDARD_DESCENT_M_PER_H, STANDARD_FLAT_KM_PER_H,
 };
 use crate::model::{Activity, Pause};
 
@@ -32,11 +32,14 @@ pub struct Insights {
     pub highest: Option<Highest>,
     pub splits: Vec<Split>,
     pub standard_ms: Option<i64>,
+    pub steepest_ascent: Option<f64>,
+    pub steepest_descent: Option<f64>,
 }
 
 pub struct Segment {
     pub steps: Vec<Step>,
     pub heights: Vec<Sample>,
+    pub profile: Vec<super::ProfilePoint>,
 }
 
 pub fn insights(
@@ -49,6 +52,7 @@ pub fn insights(
 ) -> Insights {
     let (ascent_rate, descent_rate) = rates(segments);
     let (stops, stopped_ms) = stops(segments);
+    let (steepest_ascent, steepest_descent) = grades(segments);
     Insights {
         ascent_rate,
         descent_rate,
@@ -58,7 +62,34 @@ pub fn insights(
         highest: highest(segments),
         splits: splits(segments),
         standard_ms: standard_ms(distance_m, gain_m, loss_m),
+        steepest_ascent,
+        steepest_descent,
     }
+}
+
+fn grades(segments: &[Segment]) -> (Option<f64>, Option<f64>) {
+    let (mut up, mut down): (Option<f64>, Option<f64>) = (None, None);
+    for segment in segments {
+        let profile = &segment.profile;
+        let mut j = 0;
+        for i in 0..profile.len() {
+            j = j.max(i);
+            while j < profile.len()
+                && profile[j].distance_m - profile[i].distance_m < GRADE_MIN_DISTANCE_M
+            {
+                j += 1;
+            }
+            let Some(end) = profile.get(j) else { break };
+            let grade =
+                (end.ele_m - profile[i].ele_m) / (end.distance_m - profile[i].distance_m) * 100.0;
+            if grade > 0.0 {
+                up = Some(up.map_or(grade, |u| u.max(grade)));
+            } else {
+                down = Some(down.map_or(-grade, |d| d.max(-grade)));
+            }
+        }
+    }
+    (up, down)
 }
 
 fn rates(segments: &[Segment]) -> (Option<f64>, Option<f64>) {

@@ -34,7 +34,13 @@ import uniffi.stonemark_ffi.ActivitySummary
 import uniffi.stonemark_ffi.Split
 
 @Composable
-internal fun ActivityDetails(info: ActivityInfo, summary: ActivitySummary, modifier: Modifier = Modifier) {
+internal fun ActivityDetails(
+    info: ActivityInfo,
+    summary: ActivitySummary,
+    selected: Int?,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val stats = summary.stats
     val insights = summary.insights
     Column(
@@ -62,6 +68,7 @@ internal fun ActivityDetails(info: ActivityInfo, summary: ActivitySummary, modif
         Section("Salita e discesa") {
             Fact("Velocità di salita", rate(insights.ascentRate))
             Fact("Velocità di discesa", rate(insights.descentRate))
+            steepest(insights.steepestAscent, insights.steepestDescent)?.let { Fact("Pendenza massima", it) }
             Fact("Discesa", "${meters(stats.lossM)} m")
             insights.highest?.let { Fact("Punto più alto", "${meters(it.eleM)} m alle ${clockTime(it.timeMs)}") }
             if (stats.minEleM != null && stats.maxEleM != null) {
@@ -77,7 +84,7 @@ internal fun ActivityDetails(info: ActivityInfo, summary: ActivitySummary, modif
             Fact("Velocità media", speed(stats.distanceM, stats.movingMs).let { if (it == NONE) it else "$it km/h" })
             insights.standardMs?.let { Fact("Tempo dei cartelli", standard(it, stats)) }
         }
-        ElevationProfile(summary.profile)
+        ElevationProfile(summary.profile, selected = selected, onSelect = onSelect)
         if (insights.splits.size >= 2) {
             Section("Parziali") { Splits(insights.splits) }
         }
@@ -152,3 +159,8 @@ private fun standard(standardMs: Long, stats: ActivityStats): String {
     }
     return "${hoursMinutes(standardMs)} h · $comparison"
 }
+
+private fun steepest(ascent: Double?, descent: Double?): String? = listOfNotNull(
+    ascent?.let { "${it.roundToInt()}% in salita" },
+    descent?.let { "${it.roundToInt()}% in discesa" },
+).joinToString(" · ").ifEmpty { null }

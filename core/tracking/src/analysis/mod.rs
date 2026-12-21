@@ -88,14 +88,19 @@ pub fn analyze(
         );
         let heights = elevation::smoothed(&altitude::altitudes(segment, pressure));
         climb.add(elevation::from_samples(&heights));
-        profile.extend(profile_of(&steps, &heights, distance_m));
+        let segment_profile = profile_of(&steps, &heights, distance_m);
+        profile.extend(segment_profile.iter().copied());
         current = heights.last().copied().or(current);
         distance_m += steps.iter().map(|step| step.meters).sum::<f64>();
         moving_ms += moving::moving_ms(&steps);
         if let Some(step) = steps.iter().rev().find(|step| moving::is_moving(step)) {
             last_moving_ms = Some(step.to_ms);
         }
-        parts.push(insights::Segment { steps, heights });
+        parts.push(insights::Segment {
+            steps,
+            heights,
+            profile: segment_profile,
+        });
     }
     let insights = insights::insights(
         &parts,
@@ -665,5 +670,22 @@ mod tests {
         let profile = walk.analysis(&[]).profile;
         assert!(profile.windows(2).all(|w| w[1].time_ms >= w[0].time_ms));
         assert_eq!(profile.last().unwrap().time_ms, walk.time_ms);
+    }
+
+    #[test]
+    fn the_steepest_grades() {
+        let mut walk = Walk::new();
+        walk.terrain = true;
+        walk.go(600, 1.0, 0.2); // 20% in salita
+        walk.go(600, 1.0, -0.3); // 30% in discesa
+        let insights = walk.analysis(&[]).insights;
+        assert!(
+            close(insights.steepest_ascent.unwrap(), 20.0, 0.15),
+            "{insights:?}"
+        );
+        assert!(
+            close(insights.steepest_descent.unwrap(), 30.0, 0.15),
+            "{insights:?}"
+        );
     }
 }

@@ -52,3 +52,5 @@ pub const WALKING_MINUTE_M: f64 = 20.0;
 pub const WALKING_MAX_MPS: f64 = 12.0 / 3.6;
 
 pub const STOPPED_AFTER_MS: i64 = 60_000;
+
+pub const GRADE_MIN_DISTANCE_M: f64 = 100.0;

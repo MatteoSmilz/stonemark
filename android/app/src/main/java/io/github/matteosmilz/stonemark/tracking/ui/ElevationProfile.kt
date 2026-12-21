@@ -1,6 +1,8 @@
 package io.github.matteosmilz.stonemark.tracking.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,9 +18,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.matteosmilz.stonemark.tracking.history.clockTime
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
 import uniffi.stonemark_ffi.ProfilePoint
@@ -28,6 +32,8 @@ internal fun ElevationProfile(
     profile: List<ProfilePoint>,
     modifier: Modifier = Modifier,
     keep: ClosedFloatingPointRange<Double>? = null,
+    selected: Int? = null,
+    onSelect: ((Int) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val line = StonemarkTheme.colors.track
@@ -41,8 +47,13 @@ internal fun ElevationProfile(
                 modifier = Modifier.weight(1f),
             )
             if (profile.size >= 2) {
+                val chosen = selected?.let { profile.getOrNull(it) }
                 Text(
-                    "${meters(profile.first().eleM)} → ${meters(profile.last().eleM)} m",
+                    if (chosen != null) {
+                        "${kilometers(chosen.distanceM)} km · ${meters(chosen.eleM)} m · ${clockTime(chosen.timeMs)}"
+                    } else {
+                        "${meters(profile.first().eleM)} → ${meters(profile.last().eleM)} m"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -62,6 +73,7 @@ internal fun ElevationProfile(
                 .fillMaxWidth()
                 .height(PROFILE_HEIGHT)
                 .padding(top = Spacing.s)
+                .then(if (onSelect != null) Modifier.selectable(profile, onSelect) else Modifier)
                 .semantics { contentDescription = "Profilo altimetrico" },
         ) {
             val dot = DOT_RADIUS.toPx()
@@ -96,6 +108,17 @@ internal fun ElevationProfile(
                 val here = Offset(x(profile.last()), y(profile.last()))
                 drawCircle(halo, radius = dot + 2.dp.toPx(), center = here)
                 drawCircle(line, radius = dot, center = here)
+                selected?.let { profile.getOrNull(it) }?.let { point ->
+                    val at = Offset(x(point), y(point))
+                    drawLine(
+                        colors.onSurfaceVariant,
+                        Offset(at.x, 0f),
+                        Offset(at.x, size.height),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                    drawCircle(halo, radius = dot + 2.dp.toPx(), center = at)
+                    drawCircle(line, radius = dot, center = at)
+                }
             } else {
                 val removed = colors.outline
                 drawPath(area, removed.copy(alpha = AREA_ALPHA))
@@ -117,6 +140,24 @@ internal fun ElevationProfile(
             }
         }
     }
+}
+
+private fun Modifier.selectable(profile: List<ProfilePoint>, onSelect: (Int) -> Unit): Modifier {
+    fun indexAt(x: Float, width: Int, dot: Float): Int {
+        val total = profile.last().distanceM.coerceAtLeast(1.0)
+        val distance = ((x - dot) / (width - 2 * dot)).coerceIn(0f, 1f) * total
+        val i = profile.binarySearchBy(distance) { it.distanceM }.let { if (it < 0) -it - 1 else it }
+        return i.coerceIn(0, profile.lastIndex)
+    }
+    return this
+        .pointerInput(profile) {
+            detectTapGestures { offset -> onSelect(indexAt(offset.x, size.width, DOT_RADIUS.toPx())) }
+        }
+        .pointerInput(profile) {
+            detectHorizontalDragGestures { change, _ ->
+                onSelect(indexAt(change.position.x, size.width, DOT_RADIUS.toPx()))
+            }
+        }
 }
 
 private val PROFILE_HEIGHT = 96.dp

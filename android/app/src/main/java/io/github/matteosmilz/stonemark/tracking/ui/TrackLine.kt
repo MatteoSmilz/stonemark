@@ -33,11 +33,14 @@ object TrackLine {
     private const val KIND = "kind"
     private const val START = "start"
     private const val FINISH = "finish"
+    private const val MARKER_SOURCE = "recorded-track-marker"
+    private const val MARKER = "recorded-track-marker"
 
     private const val LINE_WIDTH = 4.5f
     private const val HALO_WIDTH = 8f
     private const val END_RADIUS = 6f
     private const val END_STROKE = 2.5f
+    private const val MARKER_RADIUS = 7f
 
     data class Ends(val start: Int, val finish: Int)
 
@@ -64,6 +67,25 @@ object TrackLine {
         }
     }
 
+    fun showMarker(map: MapController, lat: Double?, lon: Double?, color: Int, haloColor: Int) {
+        map.getStyle { style ->
+            val source = source(style, MARKER_SOURCE)
+            if (lat == null || lon == null) {
+                source.setGeoJson(FeatureCollection.fromFeatures(emptyList()))
+                return@getStyle
+            }
+            source.setGeoJson(Feature.fromGeometry(Point.fromLngLat(lon, lat)))
+            if (style.getLayer(MARKER) != null) return@getStyle
+            val marker = CircleLayer(MARKER, MARKER_SOURCE).withProperties(
+                circleRadius(MARKER_RADIUS),
+                circleColor(color),
+                circleStrokeColor(haloColor),
+                circleStrokeWidth(END_STROKE),
+            )
+            if (style.getLayer(ENDS) != null) style.addLayerAbove(marker, ENDS) else style.addLayer(marker)
+        }
+    }
+
     fun clear(map: MapController) {
         map.getStyle { style ->
             val empty = FeatureCollection.fromFeatures(emptyList())
@@ -71,6 +93,7 @@ object TrackLine {
                 SOURCE,
                 REMOVED_SOURCE,
                 ENDS_SOURCE,
+                MARKER_SOURCE,
             )) {
                 style.getSourceAs<GeoJsonSource>(id)?.setGeoJson(empty)
             }
