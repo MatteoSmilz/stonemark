@@ -331,7 +331,7 @@ check-android:
 
 # Tutti i controlli veloci, senza correggere niente (l'APK lo verifica già just run)
 [group('controlli')]
-check: check-core check-tiles check-profile
+check: check-core check-tiles check-profile check-android check-lengths
 
 # Corregge il core quanto può, poi lo controlla come la CI
 [group('controlli')]
@@ -362,7 +362,12 @@ fix-android:
 
 # Corregge e controlla tutto: da lanciare prima di ogni commit
 [group('controlli')]
-fix: fix-core fix-tiles fix-profile fix-android
+fix: fix-core fix-tiles fix-profile fix-android check-lengths
+
+# Lunghezza massima dei file di codice, per linguaggio (limiti in scripts/check/file_lengths.toml)
+[group('controlli')]
+check-lengths:
+    python3 scripts/check/file_lengths.py
 
 # Misura la velocità della mappa su un'area (build profile già installata)
 [group('misure')]

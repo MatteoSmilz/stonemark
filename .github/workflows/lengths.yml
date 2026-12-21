@@ -1,0 +1,14 @@
+name: lengths
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+jobs:
+    lengths:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - name: File lengths
+              run: python3 scripts/check/file_lengths.py

@@ -1,0 +1,27 @@
+[limits]
+kotlin = 300
+rust = 300
+rust_tests = 500
+python = 300
+shell = 100
+just = 150
+java = 300
+javascript = 300
+
+[languages]
+kotlin = ["*.kt", "*.kts"]
+rust = ["*.rs"]
+python = ["*.py"]
+shell = ["*.sh"]
+just = ["justfile", "*.just"]
+java = ["*.java"]
+javascript = ["*.js", "*.mjs"]
+
+[exceptions]
+"justfile" = { limit = 408, reason = "da dividere" }
+"android/app/src/main/java/io/github/matteosmilz/stonemark/map/online/ReadyScreen.kt" = { limit = 417, reason = "da dividere" }
+"android/app/src/main/java/io/github/matteosmilz/stonemark/tracking/service/RecordingService.kt" = { limit = 396, reason = "da dividere" }
+"core/ffi/src/tracking.rs" = { limit = 544, reason = "da dividere" }
+"core/ffi/src/offline.rs" = { limit = 377, reason = "da dividere" }
+"core/tracking/src/storage/store.rs" = { limit = 392, reason = "da dividere" }
+"core/search/src/index/national.rs" = { limit = 304, reason = "da dividere" }

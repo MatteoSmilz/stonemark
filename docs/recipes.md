@@ -79,6 +79,7 @@ poi `upload`.
 | `check-android` | formato del Kotlin e APK di debug, come la CI (veloce se `run` è appena passato) |
 | `fix-android` | corregge il formato del Kotlin dell'app, poi compila l'APK |
 | `fix-profile` | corregge il formato del profilo Planetiler, poi lo controlla |
+| `check-lengths` | la lunghezza massima dei file per linguaggio; limiti ed eccezioni in `scripts/check/file_lengths.toml` |
 
 ## Misure
 | Ricetta | Cosa fa |
