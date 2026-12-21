@@ -78,6 +78,12 @@ pub struct Split {
 }
 
 #[derive(uniffi::Record)]
+pub struct InterruptedActivity {
+    pub info: ActivityInfo,
+    pub last_point_ms: Option<i64>,
+}
+
+#[derive(uniffi::Record)]
 pub struct ActivityInsights {
     pub ascent_rate: Option<f64>,
     pub descent_rate: Option<f64>,
@@ -374,6 +380,41 @@ impl ActivityStore {
             &store.pressure(id)?,
         );
         Ok(tracking::gpx(&name, activity.started_ms, &segments))
+    }
+
+    pub fn interrupted(&self) -> Result<Option<InterruptedActivity>, TrackingError> {
+        let store = self.lock();
+        let Some(activity) = store.current()? else {
+            return Ok(None);
+        };
+        let last_point_ms = store.last_point_ms(activity.id)?;
+        Ok(Some(InterruptedActivity {
+            info: activity.into(),
+            last_point_ms,
+        }))
+    }
+
+    pub fn last_point_ms(&self, id: i64) -> Result<Option<i64>, TrackingError> {
+        Ok(self.lock().last_point_ms(id)?)
+    }
+
+    pub fn finish_interrupted(&self, id: i64) -> Result<(), TrackingError> {
+        let ended_ms = {
+            let store = self.lock();
+            let activity = store.activity(id)?.ok_or(TrackingError::NotFound)?;
+            let last_point = store.last_point_ms(id)?;
+            let open_pause = store
+                .pauses(id)?
+                .last()
+                .filter(|p| p.end_ms.is_none())
+                .map(|p| p.start_ms);
+            [Some(activity.started_ms), last_point, open_pause]
+                .into_iter()
+                .flatten()
+                .max()
+                .unwrap_or(activity.started_ms)
+        };
+        self.finish(id, ended_ms)
     }
 }
 

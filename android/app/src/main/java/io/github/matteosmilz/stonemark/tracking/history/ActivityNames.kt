@@ -33,3 +33,8 @@ fun activitySpan(info: ActivityInfo): String {
     val sameDay = format("yyyyMMdd", info.startedMs) == format("yyyyMMdd", end)
     return start + "–" + format(if (sameDay) "HH:mm" else "d MMMM, HH:mm", end)
 }
+
+fun whenAt(ms: Long): String {
+    val today = format("yyyyMMdd", System.currentTimeMillis()) == format("yyyyMMdd", ms)
+    return if (today) "alle ${format("HH:mm", ms)}" else "il ${format("d MMMM", ms)} alle ${format("HH:mm", ms)}"
+}

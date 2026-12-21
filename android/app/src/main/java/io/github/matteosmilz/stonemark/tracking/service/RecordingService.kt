@@ -15,6 +15,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import io.github.matteosmilz.stonemark.tracking.Activities
+import io.github.matteosmilz.stonemark.tracking.Gap
 import io.github.matteosmilz.stonemark.tracking.Recording
 import io.github.matteosmilz.stonemark.tracking.RecordingState
 import java.util.concurrent.Executors
@@ -40,6 +41,9 @@ class RecordingService : Service() {
     @Volatile
     private var visible = false
 
+    @Volatile
+    private var gap: Gap? = null
+
     private val visibility = object : DefaultLifecycleObserver {
         override fun onStart(owner: LifecycleOwner) = setVisible(true)
 
@@ -48,7 +52,9 @@ class RecordingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        running = true
         notification = RecordingNotification(this)
+        notification.clearInterrupted()
         ProcessLifecycleOwner.get().lifecycle.addObserver(visibility)
     }
 
@@ -75,6 +81,7 @@ class RecordingService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         ProcessLifecycleOwner.get().lifecycle.removeObserver(visibility)
         executor.execute { stopRecorder() }
         executor.shutdown()
@@ -138,6 +145,7 @@ class RecordingService : Service() {
         }
         activity = null
         paused = false
+        gap = null
         Recording.publish(RecordingState.Idle)
         stopEverything()
     }
@@ -150,9 +158,22 @@ class RecordingService : Service() {
         }
         activity = current
         paused = store.pauses(current.id).lastOrNull()?.let { it.endMs == null } ?: false
-        if (!paused) startRecorder()
+        if (!paused) {
+            coverGap(current.id)
+            startRecorder()
+        }
         refresh()
-        Log.i(TAG, "Attività ${current.id}: ripresa dopo la chiusura del processo")
+        Log.i(TAG, "Attività ${current.id}: ripresa dopo l'interruzione")
+    }
+
+    private fun coverGap(id: Long) {
+        val last = store.lastPointMs(id) ?: return
+        val now = System.currentTimeMillis()
+        if (now - last < GAP_AS_PAUSE_MS) return
+        store.pause(id, last)
+        store.resume(id, now)
+        gap = Gap(last, now)
+        Log.i(TAG, "Attività $id: ${(now - last) / 1000} s senza registrazione, segnati come pausa")
     }
 
     private fun startRecorder() {
@@ -198,7 +219,7 @@ class RecordingService : Service() {
     private fun refresh() {
         val current = activity ?: return
         val summary = store.summary(current.id)
-        Recording.publish(RecordingState.Active(current.id, current.startedMs, paused, summary))
+        Recording.publish(RecordingState.Active(current.id, current.startedMs, paused, summary, gap))
         notification.update(current.startedMs, paused, summary.stats)
     }
 
@@ -215,6 +236,11 @@ class RecordingService : Service() {
         const val ACTION_RESUME = "io.github.matteosmilz.stonemark.recording.RESUME"
         const val ACTION_FINISH = "io.github.matteosmilz.stonemark.recording.FINISH"
         private const val TAG = "StonemarkTracking"
+        private const val GAP_AS_PAUSE_MS = 2 * 60 * 1000L
+
+        @Volatile
+        var running = false
+            private set
 
         fun send(context: Context, action: String) {
             ContextCompat.startForegroundService(

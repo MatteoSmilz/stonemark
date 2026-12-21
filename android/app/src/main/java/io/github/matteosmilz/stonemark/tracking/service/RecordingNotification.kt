@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.matteosmilz.stonemark.MainActivity
 import io.github.matteosmilz.stonemark.R
+import io.github.matteosmilz.stonemark.tracking.history.whenAt
 import java.util.Locale
 import kotlin.math.roundToInt
 import uniffi.stonemark_ffi.ActivityStats
@@ -55,6 +56,22 @@ class RecordingNotification(private val context: Context) {
         }
     }
 
+    fun showInterrupted(stoppedMs: Long) {
+        val shown = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_footprints)
+            .setContentTitle("Registrazione interrotta")
+            .setContentText("Si è fermata ${whenAt(stoppedMs)}: tocca per riprendere")
+            .setContentIntent(openApp())
+            .setAutoCancel(true)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(INTERRUPTED_ID, shown)
+        } catch (_: SecurityException) {
+        }
+    }
+
+    fun clearInterrupted() = NotificationManagerCompat.from(context).cancel(INTERRUPTED_ID)
+
     private fun summary(stats: ActivityStats): String =
         String.format(Locale.ITALY, "%.1f km · salita %d m", stats.distanceM / 1000, stats.gainM.roundToInt())
 
@@ -76,6 +93,6 @@ class RecordingNotification(private val context: Context) {
         const val ID = 2_000_000
         private const val CHANNEL = "recording_v2"
         private const val OLD_CHANNEL = "recording"
-
+        private const val INTERRUPTED_ID = ID + 1
     }
 }

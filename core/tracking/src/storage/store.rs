@@ -275,6 +275,14 @@ impl Store {
         Ok(())
     }
 
+    pub fn last_point_ms(&self, id: i64) -> Result<Option<i64>> {
+        Ok(self.conn.query_row(
+            "SELECT max(time_ms) FROM point WHERE activity = ?1",
+            [id],
+            |row| row.get(0),
+        )?)
+    }
+
     fn ensure_recording(&self, id: i64) -> Result<()> {
         match self.activity(id)? {
             None => Err(Error::NotFound(id)),
@@ -584,5 +592,14 @@ mod tests {
         let wal = path.with_file_name("activities.sqlite-wal");
         let size = std::fs::metadata(&wal).map(|m| m.len()).unwrap_or(0);
         assert_eq!(size, 0, "WAL di {size} byte");
+    }
+
+    #[test]
+    fn the_last_point_of_an_activity() {
+        let mut store = Store::open(database("last")).unwrap();
+        let id = store.start(0).unwrap();
+        assert_eq!(store.last_point_ms(id).unwrap(), None);
+        store.add_points(id, &[point(2000), point(1000)]).unwrap();
+        assert_eq!(store.last_point_ms(id).unwrap(), Some(2000));
     }
 }

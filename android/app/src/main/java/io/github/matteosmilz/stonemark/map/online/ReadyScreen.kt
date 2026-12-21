@@ -59,19 +59,28 @@ import io.github.matteosmilz.stonemark.offline.download.rememberNotificationAcce
 import io.github.matteosmilz.stonemark.search.SearchBox
 import io.github.matteosmilz.stonemark.search.SearchMarker
 import io.github.matteosmilz.stonemark.search.SearchService
+import io.github.matteosmilz.stonemark.tracking.Activities
 import io.github.matteosmilz.stonemark.tracking.Recording
 import io.github.matteosmilz.stonemark.tracking.RecordingState
+import io.github.matteosmilz.stonemark.tracking.history.clockTime
+import io.github.matteosmilz.stonemark.tracking.record.InterruptedDialog
 import io.github.matteosmilz.stonemark.tracking.record.RecordButton
 import io.github.matteosmilz.stonemark.tracking.record.RecordingBadge
 import io.github.matteosmilz.stonemark.tracking.record.RecordingPanel
+import io.github.matteosmilz.stonemark.tracking.record.findInterrupted
+import io.github.matteosmilz.stonemark.tracking.record.isRecent
+import io.github.matteosmilz.stonemark.tracking.service.RecordingNotification
 import io.github.matteosmilz.stonemark.tracking.ui.TrackLine
 import io.github.matteosmilz.stonemark.ui.theme.Spacing
 import io.github.matteosmilz.stonemark.ui.theme.StonemarkTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap as MapController
+import uniffi.stonemark_ffi.InterruptedActivity
 
 @Composable
 internal fun ReadyScreen(
@@ -92,6 +101,7 @@ internal fun ReadyScreen(
     var layers by remember { mutableStateOf(MapLayers.load(context)) }
     var follow by remember { mutableStateOf(Follow.Off) }
     var place by remember { mutableStateOf<Place?>(null) }
+    var interrupted by remember { mutableStateOf<InterruptedActivity?>(null) }
     val recording by Recording.state.collectAsState()
     val active = recording as? RecordingState.Active
     var panelHeight by remember { mutableStateOf(0.dp) }
@@ -110,7 +120,7 @@ internal fun ReadyScreen(
     val service = remember(state) { SearchService(context, state.client, state.catalog, offline = state.saved) }
     val snackbar = remember { SnackbarHostState() }
 
-    val startRecording: () -> Unit = {
+    val beginRecording: () -> Unit = {
         location.request {
             if (!hasPreciseLocation(context)) {
                 scope.launch {
@@ -122,6 +132,15 @@ internal fun ReadyScreen(
                     follow = Follow.Position
                 }
             }
+        }
+    }
+    val handleInterrupted: (InterruptedActivity) -> Unit = { found ->
+        if (isRecent(found)) beginRecording() else interrupted = found
+    }
+    val startRecording: () -> Unit = {
+        scope.launch {
+            val found = findInterrupted(context)
+            if (found != null) handleInterrupted(found) else beginRecording()
         }
     }
 
@@ -148,6 +167,20 @@ internal fun ReadyScreen(
         val current = map ?: return@LaunchedEffect
         val bottom = with(density) { bottomSpace.toPx() }.toDouble()
         current.moveCamera(CameraUpdateFactory.paddingTo(0.0, 0.0, 0.0, bottom))
+    }
+
+    LaunchedEffect(Unit) {
+        delay(INTERRUPTED_CHECK_DELAY_MS)
+        findInterrupted(context)?.let(handleInterrupted)
+    }
+
+    LaunchedEffect(active?.gap) {
+        val gap = active?.gap ?: return@LaunchedEffect
+        if (!Recording.notice(gap)) return@LaunchedEffect
+        snackbar.showSnackbar(
+            "La registrazione si è fermata dalle ${clockTime(gap.fromMs)} alle ${clockTime(gap.toMs)}",
+            duration = SnackbarDuration.Long,
+        )
     }
 
     DisposableEffect(map) {
@@ -276,6 +309,24 @@ internal fun ReadyScreen(
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+        interrupted?.let { found ->
+            InterruptedDialog(
+                interrupted = found,
+                onResume = {
+                    interrupted = null
+                    beginRecording()
+                },
+                onFinish = {
+                    interrupted = null
+                    scope.launch {
+                        withContext(Dispatchers.IO) { Activities.store(context).finishInterrupted(found.info.id) }
+                        RecordingNotification(context).clearInterrupted()
+                        onActivityFinished(found.info.id)
+                    }
+                },
+                onDismiss = { interrupted = null },
+            )
+        }
         SnackbarHost(
             snackbar,
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp + bottomSpace),
@@ -350,3 +401,4 @@ private const val NOTIFIED_VERSION = "notified_version"
 private val TAP_RADIUS = 22.dp
 private const val DETAIL_ATTEMPTS = 8
 private const val DETAIL_WAIT_MS = 250L
+private const val INTERRUPTED_CHECK_DELAY_MS = 1_500L
