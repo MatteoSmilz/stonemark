@@ -1,52 +1,27 @@
+mod file;
+
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use flate2::read::GzDecoder;
-use serde::Deserialize;
-
 use super::feature::Feature;
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::query::Query;
+use file::{Directory, HEADER_LENGTH};
 
 pub trait PieceSource: Send + Sync {
     fn read(&self, start: u64, length: u64) -> Result<Vec<u8>>;
 }
 
-const MAGIC: &[u8] = b"SMSI";
-const FORMAT_VERSION: u32 = 1;
-const HEADER_LENGTH: u64 = 16;
 const MIN_PREFIX: usize = 3;
 pub const MAX_FETCH_BYTES: u64 = 600 * 1024;
 const MEMORY_PIECES: usize = 64;
-
-#[derive(Deserialize)]
-struct Directory {
-    classes: HashMap<String, String>,
-    importance: HashMap<String, (i64, i64)>,
-    shards: HashMap<String, (u64, u64)>,
-}
 
 struct Loaded {
     directory: Directory,
     data_start: u64,
 }
-
-type Row = (
-    String,
-    String,
-    String,
-    String,
-    Vec<String>,
-    f64,
-    f64,
-    Option<i64>,
-    Option<i64>,
-    i64,
-    i64,
-);
 
 pub enum Lookup {
     Found(Vec<Feature>),
@@ -115,6 +90,10 @@ impl NationalIndex {
         loaded.as_ref()?.directory.classes.get(class).cloned()
     }
 
+    pub fn load_class_label(&self, class: &str) -> Option<String> {
+        self.load().ok()?.directory.classes.get(class).cloned()
+    }
+
     fn load(&self) -> Result<Arc<Loaded>> {
         let mut slot = self.loaded.lock().expect("indice nazionale");
         if let Some(loaded) = slot.as_ref() {
@@ -124,17 +103,16 @@ impl NationalIndex {
         let compressed = match cached.as_ref().and_then(|path| fs::read(path).ok()) {
             Some(bytes) => bytes,
             None => {
-                let length = parse_header(&self.source.read(0, HEADER_LENGTH)?)?;
-                let bytes = exact(self.source.read(HEADER_LENGTH, length)?, length)?;
+                let length = file::parse_header(&self.source.read(0, HEADER_LENGTH)?)?;
+                let bytes = file::exact(self.source.read(HEADER_LENGTH, length)?, length)?;
                 if let Some(path) = &cached {
-                    save(path, &bytes);
+                    file::save(path, &bytes);
                 }
                 bytes
             }
         };
-        let directory: Directory = serde_json::from_slice(&gunzip(&compressed)?).map_err(format)?;
         let loaded = Arc::new(Loaded {
-            directory,
+            directory: file::directory(&compressed)?,
             data_start: HEADER_LENGTH + compressed.len() as u64,
         });
         *slot = Some(loaded.clone());
@@ -153,7 +131,7 @@ impl NationalIndex {
         let cached = self
             .cache_dir
             .as_ref()
-            .map(|dir| dir.join(format!("{}.gz", hex(prefix))));
+            .map(|dir| dir.join(format!("{}.gz", file::hex(prefix))));
         let compressed = match cached
             .as_ref()
             .and_then(|path| fs::read(path).ok())
@@ -161,27 +139,23 @@ impl NationalIndex {
         {
             Some(bytes) => bytes,
             None => {
-                let bytes = exact(
+                let bytes = file::exact(
                     self.source.read(loaded.data_start + offset, length)?,
                     length,
                 )?;
                 if let Some(path) = &cached {
-                    save(path, &bytes);
+                    file::save(path, &bytes);
                 }
                 bytes
             }
         };
-        let features = Arc::new(decode(&compressed)?);
+        let features = Arc::new(file::decode(&compressed)?);
         let mut pieces = self.pieces.lock().expect("pezzi");
         if pieces.len() >= MEMORY_PIECES {
             pieces.clear();
         }
         pieces.insert(prefix.to_owned(), features.clone());
         Ok(features)
-    }
-
-    pub fn load_class_label(&self, class: &str) -> Option<String> {
-        self.load().ok()?.directory.classes.get(class).cloned()
     }
 }
 
@@ -216,91 +190,6 @@ fn total(shards: &[(String, (u64, u64))]) -> u64 {
     shards.iter().map(|(_, (_, length))| length).sum()
 }
 
-fn parse_header(bytes: &[u8]) -> Result<u64> {
-    if bytes.len() < HEADER_LENGTH as usize || &bytes[0..4] != MAGIC {
-        return Err(Error::Format(
-            "indice nazionale: intestazione mancante".into(),
-        ));
-    }
-    let version = u32::from_le_bytes(bytes[4..8].try_into().expect("4 byte"));
-    if version != FORMAT_VERSION {
-        return Err(Error::Format(format!(
-            "indice nazionale: versione {version} non supportata"
-        )));
-    }
-    Ok(u64::from_le_bytes(bytes[8..16].try_into().expect("8 byte")))
-}
-
-fn decode(compressed: &[u8]) -> Result<Vec<Feature>> {
-    let rows: Vec<Row> = serde_json::from_slice(&gunzip(compressed)?).map_err(format)?;
-    Ok(rows
-        .into_iter()
-        .map(
-            |(
-                osm,
-                layer,
-                class,
-                name,
-                other_names,
-                lon,
-                lat,
-                ele,
-                population,
-                weight,
-                importance,
-            )| Feature {
-                osm,
-                layer,
-                class,
-                name,
-                other_names,
-                lon,
-                lat,
-                ele,
-                population,
-                weight,
-                importance,
-            },
-        )
-        .collect())
-}
-
-fn exact(bytes: Vec<u8>, length: u64) -> Result<Vec<u8>> {
-    if bytes.len() as u64 != length {
-        return Err(Error::Format(format!(
-            "indice nazionale: {} byte invece di {length}",
-            bytes.len()
-        )));
-    }
-    Ok(bytes)
-}
-
-fn gunzip(bytes: &[u8]) -> Result<Vec<u8>> {
-    let mut out = Vec::new();
-    GzDecoder::new(bytes)
-        .read_to_end(&mut out)
-        .map_err(|error| Error::Format(format!("indice nazionale illeggibile: {error}")))?;
-    Ok(out)
-}
-
-fn format(error: serde_json::Error) -> Error {
-    Error::Format(format!("indice nazionale: {error}"))
-}
-
-fn hex(prefix: &str) -> String {
-    prefix.bytes().map(|byte| format!("{byte:02x}")).collect()
-}
-
-fn save(path: &Path, bytes: &[u8]) {
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-    let temporary = path.with_extension("tmp");
-    if fs::write(&temporary, bytes).is_ok() {
-        let _ = fs::rename(&temporary, path);
-    }
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
     use std::io::Write;
@@ -310,6 +199,7 @@ pub(crate) mod tests {
     use flate2::write::GzEncoder;
     use serde_json::{Value, json};
 
+    use super::file::{FORMAT_VERSION, MAGIC};
     use super::*;
 
     fn gz(bytes: &[u8]) -> Vec<u8> {

@@ -20,4 +20,3 @@ javascript = ["*.js", "*.mjs"]
 [exceptions]
 "android/app/src/main/java/io/github/matteosmilz/stonemark/map/online/ReadyScreen.kt" = { limit = 417, reason = "da dividere" }
 "android/app/src/main/java/io/github/matteosmilz/stonemark/tracking/service/RecordingService.kt" = { limit = 396, reason = "da dividere" }
-"core/search/src/index/national.rs" = { limit = 304, reason = "da dividere" }
