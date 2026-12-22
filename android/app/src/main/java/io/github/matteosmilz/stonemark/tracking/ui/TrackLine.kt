@@ -35,6 +35,7 @@ object TrackLine {
     private const val FINISH = "finish"
     private const val MARKER_SOURCE = "recorded-track-marker"
     private const val MARKER = "recorded-track-marker"
+    private const val LOCATION_LAYERS = "mapbox-location"
 
     private const val LINE_WIDTH = 4.5f
     private const val HALO_WIDTH = 8f
@@ -49,7 +50,7 @@ object TrackLine {
             val lines = lines(track)
             source(style, SOURCE).setGeoJson(Feature.fromGeometry(MultiLineString.fromLngLats(lines)))
             if (style.getLayer(LINE) == null) {
-                val above = style.layers.lastOrNull { it !is SymbolLayer }?.id
+                val above = anchor(style)
                 val halo = line(HALO, SOURCE, haloColor, HALO_WIDTH)
                 if (above != null) style.addLayerAbove(halo, above) else style.addLayer(halo)
                 style.addLayerAbove(line(LINE, SOURCE, color, LINE_WIDTH), HALO)
@@ -139,4 +140,12 @@ object TrackLine {
         lineCap(Property.LINE_CAP_ROUND),
         lineJoin(Property.LINE_JOIN_ROUND),
     )
+
+    private fun anchor(style: Style): String? = style.layers
+        .filterNot { it.id.startsWith(LOCATION_LAYERS) }
+        .lastOrNull { it !is SymbolLayer || it.isLineDecoration() }
+        ?.id
+
+    private fun SymbolLayer.isLineDecoration(): Boolean =
+        symbolPlacement.value?.startsWith(Property.SYMBOL_PLACEMENT_LINE) == true && textField.isNull
 }
