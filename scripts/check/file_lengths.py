@@ -39,7 +39,7 @@ def measure(path: str, language: str) -> Length:
     lines = text.count("\n")
     if language != "rust":
         return Length(lines)
-    if "tests" in Path(path).parts[:-1]:
+    if "tests" in Path(path).parts[:-1] or Path(path).name == "tests.rs":
         return Length(0, lines)
     found = RUST_TESTS.search(text)
     if found is None:
