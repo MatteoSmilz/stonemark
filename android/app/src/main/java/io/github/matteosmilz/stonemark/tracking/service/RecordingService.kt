@@ -3,8 +3,6 @@ package io.github.matteosmilz.stonemark.tracking.service
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
-import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -16,7 +14,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import io.github.matteosmilz.stonemark.tracking.Activities
 import io.github.matteosmilz.stonemark.tracking.Gap
-import io.github.matteosmilz.stonemark.tracking.GpsStatus
 import io.github.matteosmilz.stonemark.tracking.Recording
 import io.github.matteosmilz.stonemark.tracking.RecordingState
 import java.util.concurrent.Executors
@@ -30,8 +27,8 @@ class RecordingService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private val store by lazy { Activities.store(this) }
     private lateinit var notification: RecordingNotification
-    private var recorder: LocationRecorder? = null
-    private var pressure: PressureRecorder? = null
+    private lateinit var sensors: Sensors
+    private lateinit var alerts: PauseAlerts
 
     @Volatile
     private var activity: ActivityInfo? = null
@@ -40,20 +37,10 @@ class RecordingService : Service() {
     private var paused = false
 
     @Volatile
-    private var visible = false
-
-    @Volatile
     private var gap: Gap? = null
 
     @Volatile
     private var drivingSinceMs: Long? = null
-
-    private var drivingNotified = false
-    private var drivingIgnored = false
-    private var pauseDrivingNotified = false
-    private var walkingNotified = false
-    private var walkingDismissed = false
-    private var stillSinceMs: Long? = null
 
     private val visibility = object : DefaultLifecycleObserver {
         override fun onStart(owner: LifecycleOwner) = setVisible(true)
@@ -66,11 +53,13 @@ class RecordingService : Service() {
         running = true
         notification = RecordingNotification(this)
         notification.clearInterrupted()
+        sensors = Sensors(this, executor, ::save, ::savePressure)
+        alerts = PauseAlerts(ServiceAlertSink(notification, sensors))
         ProcessLifecycleOwner.get().lifecycle.addObserver(visibility)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!enterForeground()) {
+        if (!notification.startForeground(this, activity?.startedMs ?: System.currentTimeMillis(), paused)) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -100,25 +89,12 @@ class RecordingService : Service() {
     override fun onDestroy() {
         running = false
         ProcessLifecycleOwner.get().lifecycle.removeObserver(visibility)
-        executor.execute { stopRecorder() }
+        executor.execute { sensors.stop() }
         executor.shutdown()
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
-
-    private fun enterForeground(): Boolean = try {
-        val shown = notification.build(activity?.startedMs ?: System.currentTimeMillis(), paused, null)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(RecordingNotification.ID, shown, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-        } else {
-            startForeground(RecordingNotification.ID, shown)
-        }
-        true
-    } catch (error: Exception) {
-        Log.e(TAG, "Il servizio non può andare in primo piano", error)
-        false
-    }
 
     private fun begin() {
         if (activity != null) return
@@ -130,10 +106,8 @@ class RecordingService : Service() {
         }
         activity = store.activity(id)
         paused = false
-        drivingNotified = false
-        drivingIgnored = false
-        resetPauseAlerts()
-        fullRecording()
+        alerts.start()
+        sensors.full()
         refresh()
         Log.i(TAG, "Attività $id: inizio")
     }
@@ -143,8 +117,8 @@ class RecordingService : Service() {
         if (paused) return
         store.pause(current.id, System.currentTimeMillis())
         paused = true
-        resetPauseAlerts()
-        lightRecording()
+        alerts.resetPause()
+        sensors.light()
         refresh()
     }
 
@@ -169,50 +143,38 @@ class RecordingService : Service() {
 
     private fun backToRecording() {
         paused = false
-        resetPauseAlerts()
+        alerts.resetPause()
         notification.clearAlert()
-        fullRecording()
+        sensors.full()
         refresh()
     }
 
     private fun stayPaused() {
-        walkingDismissed = true
-        recorder?.setLight(true)
+        alerts.stayPaused()
+        sensors.setLight(true)
         notification.clearAlert()
     }
 
     private fun ignoreDriving() {
-        drivingIgnored = true
+        alerts.ignoreDriving()
         notification.clearAlert()
     }
 
     private fun finish() {
-        val current = activity
-        if (current != null) {
-            stopRecorder()
+        activity?.let { current ->
+            sensors.stop()
             store.finish(current.id, System.currentTimeMillis())
             Log.i(TAG, "Attività ${current.id}: fine")
         }
-        activity = null
-        paused = false
-        gap = null
-        notification.clearAlert()
-        Recording.publish(RecordingState.Idle)
-        stopEverything()
+        close()
     }
 
     private fun discard() {
         val current = activity ?: return
-        stopRecorder()
+        sensors.stop()
         store.delete(current.id)
         Log.i(TAG, "Attività ${current.id}: scartata")
-        activity = null
-        paused = false
-        gap = null
-        drivingSinceMs = null
-        notification.clearAlert()
-        Recording.publish(RecordingState.Idle)
-        stopEverything()
+        close()
     }
 
     private fun finishAt(cutMs: Long) {
@@ -220,6 +182,16 @@ class RecordingService : Service() {
         finish()
         store.trim(current.id, current.startedMs, cutMs)
         Log.i(TAG, "Attività ${current.id}: tolto quello che viene dopo $cutMs")
+    }
+
+    private fun close() {
+        activity = null
+        paused = false
+        gap = null
+        drivingSinceMs = null
+        notification.clearAlert()
+        Recording.publish(RecordingState.Idle)
+        stopEverything()
     }
 
     private fun resumeAfterRestart() {
@@ -231,10 +203,10 @@ class RecordingService : Service() {
         activity = current
         paused = store.pauses(current.id).lastOrNull()?.let { it.endMs == null } ?: false
         if (paused) {
-            lightRecording()
+            sensors.light()
         } else {
             coverGap(current.id)
-            fullRecording()
+            sensors.full()
         }
         refresh()
         Log.i(TAG, "Attività ${current.id}: ripresa dopo l'interruzione")
@@ -252,37 +224,8 @@ class RecordingService : Service() {
 
     private fun openPauseStart(id: Long): Long? = store.pauses(id).lastOrNull()?.takeIf { it.endMs == null }?.startMs
 
-    private fun fullRecording() {
-        recorder?.setLight(false) ?: run {
-            recorder = LocationRecorder(this, executor, visible, false, ::save).also { it.start() }
-        }
-        if (pressure == null) {
-            pressure = PressureRecorder.create(this, executor, visible, ::savePressure)?.also { it.start() }
-        }
-    }
-
-    private fun lightRecording() {
-        pressure?.stop()
-        pressure = null
-        recorder?.setLight(true) ?: run {
-            recorder = LocationRecorder(this, executor, visible, true, ::save).also { it.start() }
-        }
-    }
-
-    private fun stopRecorder() {
-        recorder?.stop()
-        recorder = null
-        pressure?.stop()
-        pressure = null
-        Recording.publishGps(GpsStatus())
-    }
-
     private fun setVisible(value: Boolean) {
-        visible = value
-        executor.execute {
-            recorder?.setVisible(value)
-            pressure?.setVisible(value)
-        }
+        executor.execute { sensors.setVisible(value) }
     }
 
     private fun save(points: List<RecordedPoint>) {
@@ -307,48 +250,9 @@ class RecordingService : Service() {
     }
 
     private fun checkAlerts(id: Long) {
-        val alerts = store.alerts(id)
-        drivingSinceMs = if (paused) null else alerts.drivingSinceMs
-        if (!paused) {
-            val since = alerts.drivingSinceMs ?: return
-            if (drivingNotified || drivingIgnored) return
-            drivingNotified = true
-            notification.driving(since)
-            return
-        }
-        if (alerts.drivingInPauseSinceMs != null) {
-            if (!pauseDrivingNotified && !drivingIgnored) {
-                pauseDrivingNotified = true
-                notification.drivingInPause()
-            }
-            return
-        }
-        val walking = alerts.walkingInPauseSinceMs
-        if (walking == null) {
-            if (walkingNotified || walkingDismissed) {
-                val now = System.currentTimeMillis()
-                val since = stillSinceMs ?: now.also { stillSinceMs = it }
-                if (now - since >= REARM_AFTER_MS) {
-                    walkingNotified = false
-                    walkingDismissed = false
-                    stillSinceMs = null
-                    recorder?.setLight(true)
-                }
-            }
-            return
-        }
-        stillSinceMs = null
-        if (walkingNotified || walkingDismissed) return
-        walkingNotified = true
-        recorder?.setLight(false)
-        notification.walkingInPause(walking)
-    }
-
-    private fun resetPauseAlerts() {
-        pauseDrivingNotified = false
-        walkingNotified = false
-        walkingDismissed = false
-        stillSinceMs = null
+        val found = store.alerts(id)
+        drivingSinceMs = if (paused) null else found.drivingSinceMs
+        alerts.check(found, paused)
     }
 
     private fun refresh() {
@@ -380,7 +284,6 @@ class RecordingService : Service() {
 
         private const val TAG = "StonemarkTracking"
         private const val GAP_AS_PAUSE_MS = 2 * 60 * 1000L
-        private const val REARM_AFTER_MS = 3 * 60 * 1000L
 
         @Volatile
         var running = false

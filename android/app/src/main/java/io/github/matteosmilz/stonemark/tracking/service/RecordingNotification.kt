@@ -4,8 +4,12 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.matteosmilz.stonemark.MainActivity
@@ -99,6 +103,19 @@ class RecordingNotification(private val context: Context) {
         NotificationCompat.Action(0, "Termina", command(RecordingService.ACTION_FINISH)),
         NotificationCompat.Action(0, "Ignora", command(RecordingService.ACTION_IGNORE_DRIVING)),
     )
+
+    fun startForeground(service: Service, startedMs: Long, paused: Boolean): Boolean = try {
+        val shown = build(startedMs, paused, null)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            service.startForeground(ID, shown, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        } else {
+            service.startForeground(ID, shown)
+        }
+        true
+    } catch (error: Exception) {
+        Log.e("StonemarkTracking", "Il servizio non può andare in primo piano", error)
+        false
+    }
 
     fun clearAlert() = NotificationManagerCompat.from(context).cancel(ALERT_ID)
 
